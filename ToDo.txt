@@ -1,2 +1,0 @@
-Tim:
-- fix error page relocation - partially DONE (check profileSelected setting correct at all times)
