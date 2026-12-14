@@ -1,11 +1,10 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { AlertService } from './alert.service';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { BehaviorSubject, finalize } from 'rxjs';
 import { RestService } from './rest.service';
 import { ProfileService } from './profile.service';
+import { ErrorService } from './error.service';
 
 import * as Interfaces from '../interfaces';
-import * as Models from '../models';
 
 @Injectable({
   providedIn: 'root',
@@ -17,57 +16,80 @@ export class VideoService {
   private videoLoadingSubject = new BehaviorSubject<boolean>(false);
   readonly videoLoading$ = this.videoLoadingSubject.asObservable();
 
-  private videoData: Interfaces.VideoData[] = [];
-  private thumbnailUrls: string[] = [];
+  private videoData: Interfaces.Video[] = [];
+  private videosLoading: boolean = false;
 
+  /** Watchlist ("My list") of the selected profile. */
+  readonly watchlist = signal<Interfaces.Video[]>([]);
+  readonly watchlistKeys = computed(() => new Set(this.watchlist().map((video) => video.key)));
   readonly updatingViewList = signal(false);
-  videoDataLoaded: boolean = false;
 
   private readonly rest = inject(RestService);
-  private readonly alert = inject(AlertService);
+  private readonly error = inject(ErrorService);
   private readonly profileService = inject(ProfileService);
 
-  /** Loads video list once (or again if forced), ends app loading. */
-  fetchVideoData(forceReload: boolean = false): void {
-    if (this.videoData.length > 0 && !forceReload) return;
-
-    this.rest.getVideoData().subscribe({
-      next: (data: Interfaces.VideoData[]) => {
-        this.videoData = data;
-        this.thumbnailUrls = data.map(video => video.posterUrlGcs ?? '');
-        setTimeout(() => {
-          this.videoDataLoaded = true;
-          this.setAppLoading(false);
-        }, 1000);
-      },
-      error: (err) => console.warn('Video data could not be loaded', err)
+  constructor() {
+    this.profileService.currentProfile$.subscribe((profile) => {
+      if (profile?.id) {
+        this.loadWatchlist(profile.id);
+      } else {
+        this.watchlist.set([]);
+      }
     });
   }
 
-  /** Adds/removes video from liked list of current profile. */
-  toggleVideoInViewList(url: string) {
-    const currentProfile = this.profileService.currentProfileSubject.value;
-    if (!url || !currentProfile) return;
+  /** Loads film list once (or again if forced), ends app loading. */
+  fetchVideoData(forceReload: boolean = false): void {
+    if (this.videosLoading) return;
+    if (this.videoData.length > 0 && !forceReload) {
+      this.setAppLoading(false);
+      return;
+    }
 
-    const likedList = currentProfile.liked_list ?? [];
-    currentProfile.liked_list = likedList.includes(url)
-      ? likedList.filter(listUrl => listUrl !== url)
-      : [...likedList, url];
-
-    this.updateViewList(currentProfile);
+    this.videosLoading = true;
+    this.rest.getVideos().pipe(finalize(() => this.videosLoading = false)).subscribe({
+      next: (data: Interfaces.Video[]) => {
+        this.videoData = data;
+        setTimeout(() => this.setAppLoading(false), 1000);
+      },
+      error: (err) => {
+        this.error.handleError(err);
+        this.setAppLoading(false);
+      }
+    });
   }
 
-  /** PATCHes liked list of profile. */
-  updateViewList(profile: Models.Profile) {
-    if (!profile.id) return;
+  /** Loads watchlist of profile. */
+  loadWatchlist(profileId: number): void {
+    this.rest.getWatchlist(profileId).subscribe({
+      next: (videos) => this.watchlist.set(videos),
+      error: (err) => this.error.handleError(err)
+    });
+  }
+
+  /** True if video is on the watchlist of the selected profile. */
+  isOnWatchlist(video: Interfaces.Video | null | undefined): boolean {
+    return !!video && this.watchlistKeys().has(video.key);
+  }
+
+  /** Adds/removes video from the watchlist of the selected profile. */
+  toggleVideoInViewList(video: Interfaces.Video): void {
+    const profileId = this.profileService.currentProfileSubject.value?.id;
+    if (!profileId || this.updatingViewList()) return;
+
+    const onList = this.isOnWatchlist(video);
+    const request = onList
+      ? this.rest.removeFromWatchlist(profileId, video.key)
+      : this.rest.addToWatchlist(profileId, video.key);
+
     this.updatingViewList.set(true);
-    this.rest.updateProfile(profile.id, { liked_list: profile.liked_list }).subscribe({
-      next: (updated: Models.Profile) => {
-        if (!updated) this.alert.showError('View List could not be updated');
+    request.subscribe({
+      next: () => {
+        this.watchlist.update((list) => onList ? list.filter((v) => v.key !== video.key) : [video, ...list]);
         this.updatingViewList.set(false);
       },
-      error: () => {
-        this.alert.showError('View List could not be updated');
+      error: (err) => {
+        this.error.handleError(err);
         this.updatingViewList.set(false);
       }
     });
@@ -115,20 +137,24 @@ export class VideoService {
     this.videoLoadingSubject.next(isLoading);
   }
 
-  getVideoData(): Interfaces.VideoData[] {
+  /** All films. */
+  getVideoData(): Interfaces.Video[] {
     return this.videoData;
   }
 
+  /** Thumbnails of all films (for the slideshow background). */
   getThumbnailUrls(): string[] {
-    return this.thumbnailUrls;
+    return this.videoData.map((video) => video.thumbnail_url).filter((url): url is string => !!url);
   }
 
-  getVideoDataByCategory(category: string): Interfaces.VideoData[] {
-    return this.videoData.filter(video => video.category === category);
+  /** Films of a category (category key). */
+  getVideoDataByCategory(category: string): Interfaces.Video[] {
+    return this.videoData.filter((video) => video.categories.includes(category));
   }
 
-  getVideoDataByUrls(urls: string[]): Interfaces.VideoData[] {
-    if (!urls?.length) return [];
-    return this.videoData.filter(video => urls.includes(video.hlsPlaylistUrl));
+  /** Drops cached films (e.g. after logout). */
+  clear(): void {
+    this.videoData = [];
+    this.watchlist.set([]);
   }
 }

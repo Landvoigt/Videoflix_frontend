@@ -1,7 +1,8 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, Input, OnDestroy, ViewChild, inject } from '@angular/core';
 import videojs from 'video.js';
 import { VideoService } from '../services/video.service';
-import { ProfileService } from '../services/profile.service';
+
+import { formatDuration, formatResolution } from '../utils/format';
 
 import * as Interfaces from '../interfaces';
 
@@ -16,7 +17,7 @@ type Player = ReturnType<typeof videojs>;
 })
 export class VideoComponent implements AfterViewInit, OnDestroy {
   @ViewChild('videoPlayer') videoPlayer!: ElementRef<HTMLVideoElement>;
-  @Input({ required: true }) video!: Interfaces.VideoData;
+  @Input({ required: true }) video!: Interfaces.Video;
 
   readonly HOVER_DELAY: number = 1000;
   readonly PLAY_DURATION: number = 30000;
@@ -26,6 +27,9 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
   private videoStopTimeout?: ReturnType<typeof setTimeout>;
   private volumeInterval?: ReturnType<typeof setInterval>;
 
+  readonly formatDuration = formatDuration;
+  readonly formatResolution = formatResolution;
+
   hovering: boolean = false;
   fullscreen: boolean = false;
   thumbnailVisible: boolean = true;
@@ -33,7 +37,6 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
   infoVisible: boolean = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly profileService = inject(ProfileService);
   readonly videoService = inject(VideoService);
 
   /** Creates video.js player. */
@@ -44,7 +47,7 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
       muted: true,
       fluid: true,
       disablePictureInPicture: true,
-      sources: [{ src: this.video.hlsPlaylistUrl, type: 'application/x-mpegURL' }]
+      sources: [{ src: this.video.hls_url, type: 'application/x-mpegURL' }]
     });
     this.videoJsPlayer.on('fullscreenchange', () => this.handleFullscreenChange());
     this.videoJsPlayer.volume(0.4);
@@ -135,12 +138,6 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
   stopVideo(): void {
     this.videoJsPlayer?.pause();
     this.videoJsPlayer?.currentTime(0);
-  }
-
-  /** True if video is in the liked list. */
-  liked(): boolean {
-    const likedList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
-    return likedList.includes(this.video.hlsPlaylistUrl);
   }
 
   showInfo(): void {

@@ -8,7 +8,7 @@
 <div class="w-full flex random-video-wrapper">
   <div animate.enter="fade-in-super-slow" class="random-video-container relative w-full h-full overflow-hidden">
     @if (thumbnailVisible) {
-      <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="thumbnailVisible ? previewVideoData?.posterUrlGcs : ''"
+      <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="thumbnailVisible ? previewVideoData?.thumbnail_url : ''"
         class="absolute z-20 w-full h-full object-cover w-full h-44" [attr.draggable]="false"
         (dragstart)="$event.preventDefault()">
     }
@@ -26,11 +26,11 @@
           <span class="text-xl text-textColorPrimary text-shadow-xl sm:text-xl md:text-2xl lg:text-2xl">{{
           previewVideoData.description }}</span>
           <div class="text-xl text-textColorPrimary text-shadow-lg sm:text-xl md:text-2xl lg:text-2xl flex gap-6">
-            <span>{{ previewVideoData.category === 'film' ? 'Film' : 'Serie' }}</span>
-            <span>{{ previewVideoData.release_date }}</span>
+            <span>{{ previewVideoData.series ? 'Serie' : 'Film' }}</span>
+            <span>{{ previewVideoData.release_year }}</span>
             <span
               class="resolution flex justify-center items-center px-2 py-0 text-sm leading-4 border border-textColorPrimary rounded-md">{{
-            previewVideoData.resolution }}</span>
+            formatResolution(previewVideoData.max_resolution) }}</span>
           </div>
           <div class="flex items-center justify-center gap-x-4 sm:gap-x-4 md:gap-x-9 lg:gap-x-9">
                     <a (click)="enterFullscreen()" class="rounded-md bg-accentColor w-44  
@@ -45,17 +45,17 @@
               [class.disabled]="videoService.updatingViewList()"
               [style.pointer-events]="videoService.updatingViewList() ? 'none' : 'auto'"
               [style.opacity]="videoService.updatingViewList() ? 0.7 : 1">
-              <span class="hidden sm:hidden md:flex lg:flex">{{ liked() ? 'Remove from' : 'Add to' }} my
+              <span class="hidden sm:hidden md:flex lg:flex">{{ videoService.isOnWatchlist(previewVideoData) ? 'Remove from' : 'Add to' }} my
               list</span>
               <span aria-hidden="true"
                 class="flex sm:flex md:hidden lg:hidden pb-0.5 text-xl sm:text-xl md:text-2xl lg:text-2xl">{{
-              liked() ? '-' : '+' }}</span>
+              videoService.isOnWatchlist(previewVideoData) ? '-' : '+' }}</span>
             </a>
           </div>
           <div
                     class="fsk-logo absolute h-8 sm:h-8 md:h-12 lg:h-12 w-20 sm:w-20 md:w-28 lg:w-28 flex justify-start items-center 
                         text-textColorPrimary text-xl sm:text-xl md:text-2xl lg:text-2xl pl-5 sm:pl-5 md:pl-8 lg:pl-8 border-l-2 border-textColorPrimary">
-          {{ previewVideoData.age }}+</div>
+          {{ previewVideoData.age_rating }}+</div>
         </div>
       }
     </div>

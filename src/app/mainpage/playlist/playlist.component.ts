@@ -1,9 +1,6 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { VideoComponent } from '../../video/video.component';
 import { VideoService } from '../../services/video.service';
-import { ProfileService } from '../../services/profile.service';
-
-import * as Interfaces from '../../interfaces';
 
 @Component({
   selector: 'app-playlist',
@@ -12,19 +9,13 @@ import * as Interfaces from '../../interfaces';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './playlist.component.scss'
 })
-export class PlaylistComponent implements OnInit {
-  videoData: Interfaces.VideoData[] = [];
-  viewList: string[] = [];
-  loading: boolean = true;
+export class PlaylistComponent {
+  readonly loading: boolean = false;
 
-  private readonly videoService = inject(VideoService);
-  private readonly profileService = inject(ProfileService);
+  /** Watchlist of the selected profile (updates live when toggled). */
+  readonly videoService = inject(VideoService);
 
-  /** Reads liked videos of current profile from cache (fetches if empty). */
-  ngOnInit(): void {
-    this.viewList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
-    this.videoData = this.videoService.getVideoDataByUrls(this.viewList);
-    if (this.videoData.length === 0) this.videoService.fetchVideoData(true);
-    this.loading = false;
+  get videoData() {
+    return this.videoService.watchlist();
   }
 }

@@ -4,7 +4,7 @@ import { finalize } from 'rxjs';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
-import { EmailRegex, PasswordRegex } from '../utils/regex';
+import { EmailRegex, PasswordRegex, UsernameRegex } from '../utils/regex';
 import { passwordMatchValidator } from '../utils/validators';
 
 import * as Interfaces from '../interfaces';
@@ -20,6 +20,7 @@ export class RegisterComponent {
   readonly registerForm = new FormGroup<Interfaces.RegisterFormModel>(
     {
       email: new FormControl(null, [Validators.required, Validators.pattern(EmailRegex)]),
+      username: new FormControl(null, [Validators.required, Validators.pattern(UsernameRegex)]),
       password: new FormControl(null, [Validators.required, Validators.pattern(PasswordRegex)]),
       confirmPassword: new FormControl(null, [Validators.required]),
     },
@@ -37,6 +38,10 @@ export class RegisterComponent {
     return this.registerForm.get('email');
   }
 
+  get usernameFormField() {
+    return this.registerForm.get('username');
+  }
+
   get passwordFormField() {
     return this.registerForm.get('password');
   }
@@ -45,17 +50,17 @@ export class RegisterComponent {
     return this.registerForm.get('confirmPassword');
   }
 
-  /** Registers user, opens confirmation page. */
+  /** Registers user (backend sends verification email), opens confirmation page. */
   onSubmit() {
     if (this.registerForm.invalid) return;
 
-    const { email, password } = this.registerForm.value;
+    const { email, username, password } = this.registerForm.value;
     this.setLoading(true);
-    this.rest.register(email!, password!)
+    this.rest.register(email!.trim(), username!.trim(), password!)
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
         next: () => this.navService.registerSuccess(),
-        error: (err) => this.error.handleRegisterError(err)
+        error: (err) => this.error.handleError(err)
       });
   }
 

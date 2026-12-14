@@ -3,7 +3,7 @@
   (mouseenter)="onHover()" (mouseleave)="onLeave()">
   <h2 class="video-logo-small logo-text absolute text-xl">V</h2>
   @if (thumbnailVisible) {
-<img animate.leave="fade-out-xslow" [src]="thumbnailVisible ? video.posterUrlGcs : ''" class="video-thumbnail absolute w-full h-44 border 
+<img animate.leave="fade-out-xslow" [src]="thumbnailVisible ? video.thumbnail_url : ''" class="video-thumbnail absolute w-full h-44 border 
    border-borderColorVideoBox" [attr.draggable]="false" (dragstart)="$event.preventDefault()">
   }
   <div class="video-wrapper relative w-full flex flex-col justify-center items-center">
@@ -18,21 +18,21 @@
           <div animate.enter="fade-in-slow" class="flex items-center gap-2">
             <span>{{ video.title }}</span>
             <span class="resolution flex justify-center items-center px-0.5 border border-textColorPrimary rounded-xs">
-            {{ video.resolution }}</span>
-            <span class="duration italic">{{ video.video_duration }}</span>
+            {{ formatResolution(video.max_resolution) }}</span>
+            <span class="duration italic">{{ formatDuration(video.duration) }}</span>
           </div>
         }
         @if (!infoVisible) {
           <div animate.enter="fade-in-slow" class="flex justify-between items-center gap-4">
             <div class="flex justify-start items-center gap-4">
-              <span>{{ video.release_date }}</span>
+              <span>{{ video.release_year }}</span>
               <span>FSK</span>
                <div class="age-container w-5 h-5 flex justify-center items-center text-xs border 
-               border-textColorPrimary rounded-full">{{ video.age }}</div>
+               border-textColorPrimary rounded-full">{{ video.age_rating }}</div>
             </div>
-            @if (!videoService.updatingViewList() && !liked()) {
+            @if (!videoService.updatingViewList() && !videoService.isOnWatchlist(video)) {
               <div
-               (click)="videoService.toggleVideoInViewList(video.hlsPlaylistUrl)" class="animate flex justify-end items-center gap-0.5 border border-borderColorVideoBox 
+               (click)="videoService.toggleVideoInViewList(video)" class="animate flex justify-end items-center gap-0.5 border border-borderColorVideoBox 
                rounded-md px-2 py-0.5 pr-1 cursor-pointer hover:text-accentColorHover hover:border-accentColorHover">
                 <span class="text-xs">add to my list</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
@@ -56,8 +56,8 @@
           </div>
         }
       </div>
-      @if (liked()) {
-        <div (click)="videoService.toggleVideoInViewList(video.hlsPlaylistUrl)"
+      @if (videoService.isOnWatchlist(video)) {
+        <div (click)="videoService.toggleVideoInViewList(video)"
           class="heart-icon absolute cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
             class="size-5 fill-videoflixRed stroke-textColorPrimary" stroke-width="1.2"

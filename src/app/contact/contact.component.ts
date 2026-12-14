@@ -71,14 +71,14 @@ export class ContactComponent {
 
     const { firstName, lastName, company, email, message } = this.contactForm.value;
     this.setLoading(true);
-    this.rest.contact(firstName!, lastName!, company ?? '', email!, message!)
+    this.rest.contact(firstName!.trim(), lastName!.trim(), company?.trim() ?? '', email!.trim(), message!)
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
-        next: () => {
-          this.alert.showAlert('Thank you for your message!', 'success');
+        next: (response) => {
+          this.alert.showAlert(response.detail, 'success');
           this.contactForm.reset();
         },
-        error: (err) => this.error.handleContactError(err)
+        error: (err) => this.error.handleError(err)
       });
   }
 

@@ -3,8 +3,10 @@ import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angula
 import { finalize } from 'rxjs';
 import { RestService } from '../services/rest.service';
 import { AlertService } from '../services/alert.service';
+import { AuthService } from '../services/auth.service';
 import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
+import { UsernameRegex } from '../utils/regex';
 
 import * as Interfaces from '../interfaces';
 
@@ -17,7 +19,7 @@ import * as Interfaces from '../interfaces';
 })
 export class UpdateUsernameComponent {
   readonly updateUsernameForm = new FormGroup<Interfaces.UpdateUsernameFormModel>({
-    username: new FormControl(null, [Validators.required, Validators.minLength(3)]),
+    username: new FormControl(null, [Validators.required, Validators.pattern(UsernameRegex)]),
   });
 
   loading: boolean = false;
@@ -26,6 +28,7 @@ export class UpdateUsernameComponent {
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
   private readonly alert = inject(AlertService);
+  private readonly auth = inject(AuthService);
   readonly navService = inject(NavigationService);
 
   get usernameFormField() {
@@ -38,14 +41,15 @@ export class UpdateUsernameComponent {
 
     const { username } = this.updateUsernameForm.value;
     this.setLoading(true);
-    this.rest.updateUsername(username!)
+    this.rest.updateAccount({ username: username!.trim() })
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
-        next: () => {
+        next: (user) => {
+          this.auth.user.set(user);
           this.alert.showAlert('Username updated successfully!', 'success');
           this.navService.profiles();
         },
-        error: (err) => this.error.handleUpdateUsernameError(err)
+        error: (err) => this.error.handleError(err)
       });
   }
 

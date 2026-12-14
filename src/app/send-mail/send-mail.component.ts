@@ -39,14 +39,14 @@ export class SendMailComponent {
 
     const { email } = this.sendMailForm.value;
     this.setLoading(true);
-    this.rest.sendMail(email!)
+    this.rest.requestPasswordReset(email!.trim())
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
-        next: () => {
-          this.alert.showAlert('Email sent successfully!', 'success');
+        next: (response) => {
+          this.alert.showAlert(response.detail, 'success');
           this.navService.login();
         },
-        error: (err) => this.error.handleSendMailError(err)
+        error: (err) => this.error.handleError(err)
       });
   }
 

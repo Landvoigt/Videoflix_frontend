@@ -17,7 +17,7 @@
   <div class="video-slideshow">
     @if (!loading) {
       <div #slide class="slide" (scroll)="checkScroll()">
-        @for (video of videoData; track video.hlsPlaylistUrl) {
+        @for (video of videoData; track video.key) {
           <app-video
             [video]="video"
             (mouseenter)="onElementHover($event)"

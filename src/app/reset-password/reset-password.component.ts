@@ -11,6 +11,7 @@ import { passwordMatchValidator } from '../utils/validators';
 
 import * as Interfaces from '../interfaces';
 
+/** Target of the link in the reset email: `/reset-password?uid=…&token=…`. */
 @Component({
   selector: 'app-reset-password',
   imports: [ReactiveFormsModule],
@@ -27,6 +28,7 @@ export class ResetPasswordComponent implements OnInit {
     { validators: passwordMatchValidator('password', 'confirmPassword') }
   );
 
+  uid: string | null = null;
   token: string | null = null;
   loading: boolean = false;
 
@@ -45,38 +47,30 @@ export class ResetPasswordComponent implements OnInit {
     return this.resetPasswordForm.get('confirmPassword');
   }
 
-  /** Validates token from URL, opens error page if invalid. */
+  /** Reads uid + token from the link (backend checks them on submit). */
   ngOnInit(): void {
+    this.uid = this.route.snapshot.queryParamMap.get('uid');
     this.token = this.route.snapshot.queryParamMap.get('token');
-    if (!this.token) {
-      this.navService.error({ queryParams: { message: 'Token not provided' } });
-      return;
+    if (!this.uid || !this.token) {
+      this.alert.showError('This link is invalid or has expired.');
+      this.navService.sendMail();
     }
-
-    this.rest.validateResetToken(this.token).subscribe({
-      next: (response) => {
-        if (!response.valid) {
-          this.navService.error({ queryParams: { message: 'Invalid or expired token' } });
-        }
-      },
-      error: () => this.navService.error({ queryParams: { message: 'Error validating token' } })
-    });
   }
 
   /** Sets new password, opens login. */
   onSubmit(): void {
-    if (this.resetPasswordForm.invalid || !this.token) return;
+    if (this.resetPasswordForm.invalid || !this.uid || !this.token) return;
 
     const { password } = this.resetPasswordForm.value;
     this.setLoading(true);
-    this.rest.resetPassword(this.token, password!)
+    this.rest.confirmPasswordReset(this.uid, this.token, password!)
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
-        next: () => {
-          this.alert.showAlert('Password reset successfully!', 'success');
+        next: (response) => {
+          this.alert.showAlert(response.detail, 'success');
           this.navService.login();
         },
-        error: (err) => this.error.handleResetPasswordError(err)
+        error: (err) => this.error.handleError(err)
       });
   }
 

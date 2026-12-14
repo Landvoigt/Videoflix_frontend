@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
 import { RestService } from '../services/rest.service';
+import { ErrorService } from '../services/error.service';
+import { ProfileService } from '../services/profile.service';
 
 import * as Models from '../models';
 
@@ -29,6 +31,8 @@ export class DialogCreateProfileComponent implements OnInit {
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly rest = inject(RestService);
+  private readonly error = inject(ErrorService);
+  private readonly profileService = inject(ProfileService);
 
   /** Loads profile when editing. */
   ngOnInit(): void {
@@ -41,7 +45,7 @@ export class DialogCreateProfileComponent implements OnInit {
         this.selectedImage = this.profileImages[this.selectedImageIndex];
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error fetching profile:', err)
+      error: (err) => this.error.handleError(err)
     });
   }
 
@@ -60,16 +64,18 @@ export class DialogCreateProfileComponent implements OnInit {
   createOrEdit() {
     this.profile.avatar_id = this.selectedImageIndex ?? 0;
     if (this.isEdit) {
-      this.run('edit', this.rest.updateProfile(this.profile.id!, this.profile));
+      const { name, avatar_id } = this.profile;
+      this.run('edit', this.rest.updateProfile(this.profile.id!, { name: name.trim(), avatar_id }));
     } else {
-      const { id, ...payload } = this.profile;
-      this.run('add', this.rest.addProfile(payload));
+      const { name, avatar_id, language } = this.profile;
+      this.run('add', this.rest.addProfile({ name: name.trim(), avatar_id, language }));
     }
   }
 
   /** Deletes profile. */
   delete() {
-    this.run('delete', this.rest.deleteProfile(this.profile.id!));
+    const id = this.profile.id!;
+    this.run('delete', this.rest.deleteProfile(id), () => this.profileService.onProfileDeleted(id));
   }
 
   /** Closes dialog without saving. */
@@ -78,7 +84,7 @@ export class DialogCreateProfileComponent implements OnInit {
   }
 
   /** Runs request with loading state on given button, closes dialog on success. */
-  private run(button: 'add' | 'edit' | 'delete', request: Observable<unknown>): void {
+  private run(button: 'add' | 'edit' | 'delete', request: Observable<unknown>, onSuccess?: () => void): void {
     this.loading = true;
     this.loadingBtn = button;
     this.cdr.detectChanges();
@@ -89,8 +95,11 @@ export class DialogCreateProfileComponent implements OnInit {
         this.cdr.detectChanges();
       }))
       .subscribe({
-        next: () => this.closeDialog.emit(),
-        error: (error) => console.error(`Error (${button}) profile:`, error)
+        next: () => {
+          onSuccess?.();
+          this.closeDialog.emit();
+        },
+        error: (err) => this.error.handleError(err)
       });
   }
 }

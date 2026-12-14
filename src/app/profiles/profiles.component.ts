@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { DialogCreateProfileComponent } from '../dialog-create-profile/dialog-create-profile.component';
 import { NavigationService } from '../services/navigation.service';
-import { AlertService } from '../services/alert.service';
+import { ErrorService } from '../services/error.service';
 import { ProfileService } from '../services/profile.service';
 import { VideoService } from '../services/video.service';
 
@@ -27,29 +27,26 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   loading: boolean = false;
   hoveredIndex: number | null = null;
 
-  private subscriptions = new Subscription();
+  private profilesSub?: Subscription;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly profileService = inject(ProfileService);
-  private readonly alert = inject(AlertService);
+  private readonly error = inject(ErrorService);
   readonly navService = inject(NavigationService);
   readonly videoService = inject(VideoService);
 
-  /** Listens to profiles + current profile, loads them. */
+  /** Listens to profiles, loads them. */
   ngOnInit(): void {
-    this.subscriptions.add(
-      this.profileService.profiles$.subscribe((profiles: Models.Profile[]) => {
-        this.profiles = profiles;
-        this.cdr.detectChanges();
-      })
-    );
-    this.subscriptions.add(
-      this.profileService.currentProfile$.subscribe((profile: Models.Profile | null) => {
-        this.currentProfileId = profile?.id ?? null;
-        this.cdr.detectChanges();
-      })
-    );
-    this.profileService.loadProfilesAndSetCurrent(this.currentProfileId);
+    this.profilesSub = this.profileService.profiles$.subscribe((profiles: Models.Profile[]) => {
+      this.profiles = profiles;
+      this.cdr.detectChanges();
+    });
+    this.loadProfiles();
+  }
+
+  /** Fetches profiles of the account. */
+  loadProfiles(): void {
+    this.profileService.loadProfiles().subscribe({ error: (err) => this.error.handleError(err) });
   }
 
   /** Shows edit button of hovered tile. */
@@ -60,6 +57,7 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   /** Opens dialog in create mode. */
   openCreateProfile() {
     this.isEdit = false;
+    this.currentProfileId = null;
     this.isDialogOpen = true;
   }
 
@@ -73,26 +71,17 @@ export class ProfilesComponent implements OnInit, OnDestroy {
 
   /** Closes dialog, reloads profiles. */
   closeDialog() {
-    this.profileService.loadProfilesAndSetCurrent(this.currentProfileId);
+    this.loadProfiles();
     this.isEdit = false;
     this.isDialogOpen = false;
   }
 
-  /** Activates profile, loads videos, opens main page. */
-  startApp(profileId: number) {
+  /** Selects profile, loads videos, opens main page. */
+  startApp(profile: Models.Profile) {
+    this.profileService.setProfile(profile);
     this.videoService.setAppLoading(true);
-    this.profileService.updateProfile(profileId, { active: true })
-      .subscribe((profile: Models.Profile) => {
-        if (profile) {
-          this.profileService.setProfile(profile);
-          this.profileService.profileSelected = true;
-          this.videoService.fetchVideoData(true);
-          this.navService.main();
-        } else {
-          this.videoService.setAppLoading(false);
-          this.alert.showError('Profile could not be loaded');
-        }
-      });
+    this.videoService.fetchVideoData(true);
+    this.navService.main();
   }
 
   /** Avatar path for id. */
@@ -101,6 +90,6 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
+    this.profilesSub?.unsubscribe();
   }
 }

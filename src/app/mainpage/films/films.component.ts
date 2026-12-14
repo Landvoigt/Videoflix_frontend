@@ -12,15 +12,14 @@ import * as Interfaces from '../../interfaces';
   styleUrl: './films.component.scss'
 })
 export class FilmsComponent implements OnInit {
-  videoData: Interfaces.VideoData[] = [];
-  category: string = 'film';
+  videoData: Interfaces.Video[] = [];
   loading: boolean = true;
 
   private readonly videoService = inject(VideoService);
 
-  /** Reads videos of category from cache (fetches if empty). */
+  /** Reads films from cache (fetches if empty). */
   ngOnInit(): void {
-    this.videoData = this.videoService.getVideoDataByCategory(this.category);
+    this.videoData = this.videoService.getVideoData();
     if (this.videoData.length === 0) this.videoService.fetchVideoData(true);
     this.loading = false;
   }

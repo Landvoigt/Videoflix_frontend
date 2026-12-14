@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDe
 import videojs from 'video.js';
 import { SlideshowComponent } from './slideshow/slideshow.component';
 import { VideoService } from '../../services/video.service';
-import { ProfileService } from '../../services/profile.service';
+
+import { formatResolution } from '../../utils/format';
 
 import * as Interfaces from '../../interfaces';
 
@@ -19,10 +20,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   @ViewChild('previewVideo', { static: true }) previewVideo!: ElementRef<HTMLVideoElement>;
   videoJsPlayer?: Player;
 
-  videoData: Interfaces.VideoData[] = [];
-  oddVideoData: Interfaces.VideoData[] = [];
-  evenVideoData: Interfaces.VideoData[] = [];
-  previewVideoData?: Interfaces.VideoData;
+  videoData: Interfaces.Video[] = [];
+  oddVideoData: Interfaces.Video[] = [];
+  evenVideoData: Interfaces.Video[] = [];
+  previewVideoData?: Interfaces.Video;
 
   readonly START_DELAY: number = 2500;
   readonly PLAY_DURATION: number = 30000;
@@ -33,6 +34,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private restartTimeout?: ReturnType<typeof setTimeout>;
   private startTimeout?: ReturnType<typeof setTimeout>;
 
+  readonly formatResolution = formatResolution;
+
   previewVideoMuted: boolean = false;
   thumbnailVisible: boolean = true;
   loading: boolean = true;
@@ -40,7 +43,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private lastMuted: boolean = true;
 
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly profileService = inject(ProfileService);
   readonly videoService = inject(VideoService);
 
   ngOnInit(): void {
@@ -73,7 +75,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       muted: true,
       fluid: true,
       disablePictureInPicture: true,
-      sources: [{ src: this.previewVideoData.hlsPlaylistUrl, type: 'application/x-mpegURL' }]
+      sources: [{ src: this.previewVideoData.hls_url, type: 'application/x-mpegURL' }]
     });
     this.videoJsPlayer.on('fullscreenchange', () => this.handleFullscreenChange());
     this.videoJsPlayer.volume(0);
@@ -214,14 +216,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Adds/removes preview video from the liked list. */
   toggleVideoInViewList() {
     if (this.previewVideoData && !this.videoService.updatingViewList()) {
-      this.videoService.toggleVideoInViewList(this.previewVideoData.hlsPlaylistUrl);
+      this.videoService.toggleVideoInViewList(this.previewVideoData);
     }
-  }
-
-  /** True if preview video is in the liked list. */
-  liked(): boolean {
-    const likedList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
-    return !!this.previewVideoData && likedList.includes(this.previewVideoData.hlsPlaylistUrl);
   }
 
   /** Re-renders mute icon when muted state changes (also from timers). */

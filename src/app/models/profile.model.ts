@@ -1,16 +1,12 @@
+/** Viewer profile of an account (backend `ProfileSerializer`). */
 export class Profile {
     id?: number;
-    user?: any;
     name: string;
-    description?: string;
     avatar_id: number;
-    active?: boolean;
     language: string;
-    created_at?: any;
-    view_list?: string[];
-    liked_list?: string[];
+    created_at?: string;
 
-    constructor(name: string, avatar_id: number, language: string = 'eng', id?: number) {
+    constructor(name: string, avatar_id: number, language: string = 'en', id?: number) {
         this.name = name;
         this.avatar_id = avatar_id;
         this.language = language;

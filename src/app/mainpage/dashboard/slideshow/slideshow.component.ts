@@ -13,7 +13,7 @@ import * as Interfaces from '../../../interfaces';
   styleUrl: './slideshow.component.scss'
 })
 export class SlideshowComponent implements OnInit {
-  @Input() videoData: Interfaces.VideoData[] = [];
+  @Input() videoData: Interfaces.Video[] = [];
   @Input() animationClass: string = '';
 
   @ViewChild('slide') slide?: ElementRef<HTMLDivElement>;

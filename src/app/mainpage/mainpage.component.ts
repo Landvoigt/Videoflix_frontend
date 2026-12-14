@@ -8,6 +8,9 @@ import { MainPage, NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
 import { VideoService } from '../services/video.service';
 import { StorageService } from '../services/storage.service';
+import { ProfileService } from '../services/profile.service';
+import { NavigationService } from '../services/navigation.service';
+import { ErrorService } from '../services/error.service';
 
 @Component({
   selector: 'app-mainpage',
@@ -22,12 +25,26 @@ export class MainpageComponent implements OnInit {
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly storage = inject(StorageService);
+  private readonly profileService = inject(ProfileService);
+  private readonly nav = inject(NavigationService);
+  private readonly error = inject(ErrorService);
   readonly videoService = inject(VideoService);
 
-  /** Restores last section, loads videos. */
+  /** Restores last section and (after a reload) the selected profile, loads videos. */
   ngOnInit() {
     this.currentPage = this.storage.getString('currentPage', 'dashboard') as MainPage;
-    this.videoService.fetchVideoData();
+
+    if (this.profileService.profileSelected) {
+      this.videoService.fetchVideoData();
+      return;
+    }
+    this.profileService.restoreProfile().subscribe({
+      next: (restored) => restored ? this.videoService.fetchVideoData() : this.nav.profiles(),
+      error: (err) => {
+        this.error.handleError(err);
+        this.nav.profiles();
+      }
+    });
   }
 
   /** Section switched in navbar. */

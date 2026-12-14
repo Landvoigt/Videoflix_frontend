@@ -49,6 +49,26 @@
             }
           </div>
         </div>
+      <div>
+        <label for="usernameRegister"
+          class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">Username</label>
+        <div class="mt-2 relative">
+          <input id="usernameRegister" formControlName="username" type="text" autocomplete="username" required maxlength="30"
+                        class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
+                        placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
+            @if ((usernameFormField?.dirty || usernameFormField?.touched)) {
+              <span
+                class="input-error absolute form-control-sm text-danger">
+                @if (usernameFormField?.hasError('required')) {
+                  <span>* Username is required</span>
+                }
+                @if (usernameFormField?.hasError('pattern')) {
+                  <span>* 3-30 letters, digits, . _ or -</span>
+                }
+              </span>
+            }
+          </div>
+        </div>
 
         <div>
           <div class="flex items-center justify-between">

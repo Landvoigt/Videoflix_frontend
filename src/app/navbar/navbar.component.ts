@@ -90,7 +90,7 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   /** Avatar of current profile or default. */
   getProfileImage(): string {
     const avatarId = this.currentProfile?.avatar_id;
-    return (avatarId && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
+    return (avatarId != null && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
   }
 
   ngOnDestroy(): void {

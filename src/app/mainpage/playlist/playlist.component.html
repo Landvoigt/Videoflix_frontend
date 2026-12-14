@@ -8,7 +8,7 @@
 @if (!loading) {
   <div class="flex flex-wrap p-10 gap-6">
     @if (videoData.length > 0) {
-      @for (video of videoData; track video.hlsPlaylistUrl) {
+      @for (video of videoData; track video.key) {
         <app-video class="videoInFilms" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 100"></app-video>
       }
     } @else {

@@ -32,7 +32,7 @@
     </div>
     <div class="tile-wrapper flex justify-center content-center gap-8 mb-60 z-10">
       @for (profile of profiles; track profile.id; let i = $index) {
-        <div (click)="startApp(profile.id!)"
+        <div (click)="startApp(profile)"
           (mouseover)="toggleEditBtn(i)" (mouseleave)="toggleEditBtn(null)" class="selection-tile"
           id="profile{{ i }}">
           <div class="selection-tile-img-box">

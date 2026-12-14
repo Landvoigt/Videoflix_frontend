@@ -1,12 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AuthService } from './auth.service';
-import { ErrorService } from './error.service';
 
 import * as Interfaces from '../interfaces';
 import * as Models from '../models';
+
+/** Backend answer with a message for the user. */
+export interface DetailResponse {
+  detail: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -16,92 +19,118 @@ export class RestService {
   private readonly apiBaseUrl: string = environment.API_BASE_URL;
 
   private readonly http = inject(HttpClient);
-  private readonly auth = inject(AuthService);
-  private readonly error = inject(ErrorService);
 
   /** Backend base URL (for media). */
   getBaseUrl(): string {
     return this.baseUrl;
   }
 
-  /** POST register. */
-  register(email: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiBaseUrl}/register/`, { email, password });
+  // ---- auth (refresh token travels as httpOnly cookie, see auth interceptor) ----
+
+  /** POST register; sends verification email. */
+  register(email: string, username: string, password: string): Observable<DetailResponse> {
+    return this.http.post<DetailResponse>(`${this.apiBaseUrl}/auth/register/`, { email, username, password });
   }
 
-  /** POST login, returns token. */
-  login(identifier: string, password: string): Observable<{ token: string }> {
-    return this.http.post<{ token: string }>(`${this.apiBaseUrl}/login/`, { identifier, password });
+  /** POST confirm email address from the link in the verification email. */
+  verifyEmail(uid: string, token: string): Observable<DetailResponse> {
+    return this.http.post<DetailResponse>(`${this.apiBaseUrl}/auth/verify-email/`, { uid, token });
   }
 
-  /** POST request password reset mail. */
-  sendMail(email: string): Observable<any> {
-    return this.http.post(`${this.apiBaseUrl}/password_reset/`, { email });
+  /** POST login with email or username; starts session. */
+  login(login: string, password: string): Observable<Interfaces.Session> {
+    return this.http.post<Interfaces.Session>(`${this.apiBaseUrl}/auth/login/`, { login, password });
   }
 
-  /** POST validate password reset token. */
-  validateResetToken(token: string): Observable<{ valid: boolean }> {
-    return this.http.post<{ valid: boolean }>(`${this.apiBaseUrl}/password_reset/validate/`, { token });
+  /** POST new access token from refresh cookie. */
+  refresh(): Observable<{ access: string }> {
+    return this.http.post<{ access: string }>(`${this.apiBaseUrl}/auth/refresh/`, null);
   }
 
-  /** POST set new password. */
-  resetPassword(token: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiBaseUrl}/password_reset/confirm/`, { token, password });
+  /** POST end session (blacklists refresh token, deletes cookie). */
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/auth/logout/`, null);
   }
 
-  /** POST new username. */
-  updateUsername(new_username: string): Observable<any> {
-    return this.http.post(`${this.apiBaseUrl}/update_username/`, { new_username }, { headers: this.getHeaders() })
-      .pipe(catchError(this.error.handleApiError));
+  /** POST request password reset email. */
+  requestPasswordReset(email: string): Observable<DetailResponse> {
+    return this.http.post<DetailResponse>(`${this.apiBaseUrl}/auth/password-reset/`, { email });
   }
 
-  /** GET profiles of user. */
+  /** POST set new password from the link in the reset email. */
+  confirmPasswordReset(uid: string, token: string, password: string): Observable<DetailResponse> {
+    return this.http.post<DetailResponse>(`${this.apiBaseUrl}/auth/password-reset/confirm/`, { uid, token, password });
+  }
+
+  // ---- account ----
+
+  /** GET logged-in account. */
+  getAccount(): Observable<Interfaces.User> {
+    return this.http.get<Interfaces.User>(`${this.apiBaseUrl}/user/account/`);
+  }
+
+  /** PATCH account (username, first/last name). */
+  updateAccount(payload: Partial<Pick<Interfaces.User, 'username' | 'first_name' | 'last_name'>>): Observable<Interfaces.User> {
+    return this.http.patch<Interfaces.User>(`${this.apiBaseUrl}/user/account/`, payload);
+  }
+
+  // ---- profiles ----
+
+  /** GET profiles of account. */
   getProfiles(): Observable<Models.Profile[]> {
-    return this.http.get<Models.Profile[]>(`${this.apiBaseUrl}/profiles/`, { headers: this.getHeaders() })
-      .pipe(catchError(this.error.handleApiError));
+    return this.http.get<Models.Profile[]>(`${this.apiBaseUrl}/profiles/`);
   }
 
   /** GET single profile. */
   getProfile(id: number): Observable<Models.Profile> {
-    return this.http.get<Models.Profile>(`${this.apiBaseUrl}/profiles/${id}/`, { headers: this.getHeaders() })
-      .pipe(catchError(this.error.handleApiError));
+    return this.http.get<Models.Profile>(`${this.apiBaseUrl}/profiles/${id}/`);
   }
 
-  /** POST new profile. */
-  addProfile(payload: Partial<Models.Profile>): Observable<any> {
-    return this.http.post(`${this.apiBaseUrl}/profiles/`, payload, { headers: this.getHeaders() })
-      .pipe(catchError(this.error.handleApiError));
+  /** POST new profile (max 3 per account). */
+  addProfile(payload: Partial<Models.Profile>): Observable<Models.Profile> {
+    return this.http.post<Models.Profile>(`${this.apiBaseUrl}/profiles/`, payload);
   }
 
   /** PATCH profile. */
   updateProfile(id: number, payload: Partial<Models.Profile>): Observable<Models.Profile> {
-    return this.http.patch<Models.Profile>(`${this.apiBaseUrl}/profiles/${id}/`, payload, { headers: this.getHeaders() })
-      .pipe(catchError(this.error.handleApiError));
+    return this.http.patch<Models.Profile>(`${this.apiBaseUrl}/profiles/${id}/`, payload);
   }
 
   /** DELETE profile. */
-  deleteProfile(id: number): Observable<any> {
-    return this.http.delete(`${this.apiBaseUrl}/profiles/${id}/`, { headers: this.getHeaders() })
-      .pipe(catchError(this.error.handleApiError));
+  deleteProfile(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiBaseUrl}/profiles/${id}/`);
   }
 
-  /** GET video info list. */
-  getVideoData(): Observable<Interfaces.VideoData[]> {
-    return this.http.get<Interfaces.VideoData[]>(`${this.apiBaseUrl}/video/info/`)
-      .pipe(catchError(this.error.handleApiError));
+  // ---- videos ----
+
+  /** GET films visible to the user (optionally of one category). */
+  getVideos(category?: string): Observable<Interfaces.Video[]> {
+    const params: Record<string, string> = category ? { category } : {};
+    return this.http.get<Interfaces.Video[]>(`${this.apiBaseUrl}/videos/`, { params });
   }
 
-  /** POST contact form. */
-  contact(firstName: string, lastName: string, company: string, email: string, message: string): Observable<any> {
-    return this.http.post(`${this.apiBaseUrl}/contact/`, { firstName, lastName, company, email, message });
+  // ---- watchlist ("My list") ----
+
+  /** GET watchlist videos of profile, newest first. */
+  getWatchlist(profileId: number): Observable<Interfaces.Video[]> {
+    return this.http.get<Interfaces.Video[]>(`${this.apiBaseUrl}/profiles/${profileId}/watchlist/`);
   }
 
-  /** JSON headers with `Authorization` if logged in. */
-  private getHeaders(): HttpHeaders {
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    const token = this.auth.getAuthenticationToken();
-    if (token) headers = headers.set('Authorization', token);
-    return headers;
+  /** POST add video to watchlist. */
+  addToWatchlist(profileId: number, videoKey: string): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/profiles/${profileId}/watchlist/`, { video_key: videoKey });
+  }
+
+  /** DELETE video from watchlist. */
+  removeFromWatchlist(profileId: number, videoKey: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiBaseUrl}/profiles/${profileId}/watchlist/${videoKey}/`);
+  }
+
+  // ---- contact ----
+
+  /** POST contact form (public). */
+  contact(first_name: string, last_name: string, company: string, email: string, message: string): Observable<DetailResponse> {
+    return this.http.post<DetailResponse>(`${this.apiBaseUrl}/contact/`, { first_name, last_name, company, email, message });
   }
 
 }

@@ -1,9 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
 import { AlertService } from './alert.service';
-
-type ErrorHandlers = { [status: number]: (error: HttpErrorResponse) => void };
 
 @Injectable({
   providedIn: 'root'
@@ -11,84 +8,61 @@ type ErrorHandlers = { [status: number]: (error: HttpErrorResponse) => void };
 export class ErrorService {
   readonly UNEXPECTED_ERROR: string = 'An unexpected error occurred. Please try again later.';
   readonly NO_RESPONSE: string = 'The server did not respond. Please check your connection.';
+  readonly TOO_MANY_REQUESTS: string = 'Too many attempts. Please wait a moment and try again.';
 
   private readonly alert = inject(AlertService);
 
-  /** `catchError` handler for authorized API calls: alerts on 401, rethrows. */
-  readonly handleApiError = (error: HttpErrorResponse): Observable<never> => {
-    if (error.status === 401) {
-      this.alert.showError('You are not authorized!');
-    }
-    return throwError(() => error);
-  };
+  /** Shows the backend's message for this error (or a generic one). */
+  handleError(error: unknown): void {
+    this.log(error);
+    this.alert.showError(this.messageOf(error));
+  }
 
-  /** Runs handler for status; falls back to generic messages. */
-  handleHttpError(error: HttpErrorResponse, errorHandlers: ErrorHandlers): void {
-    if (error.status === 0) {
-      this.alert.showError(this.NO_RESPONSE);
-      return;
+  /**
+   * User-facing text from a DRF error response:
+   * `detail`, `non_field_errors` or the first field error ("Username: This username is already taken.").
+   */
+  messageOf(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) return this.UNEXPECTED_ERROR;
+    if (error.status === 0) return this.NO_RESPONSE;
+    if (error.status === 429) return this.TOO_MANY_REQUESTS;
+    if (error.status >= 500) return this.UNEXPECTED_ERROR;
+    return this.firstMessage(error.error) ?? this.UNEXPECTED_ERROR;
+  }
+
+  /** First readable message in a DRF error body. */
+  private firstMessage(body: unknown, field?: string): string | null {
+    if (typeof body === 'string') {
+      return field && field !== 'detail' && field !== 'non_field_errors' ? `${this.label(field)}: ${body}` : body;
     }
-    const errorHandler = errorHandlers[error.status];
-    if (errorHandler) {
-      errorHandler(error);
+    if (Array.isArray(body)) {
+      return body.length ? this.firstMessage(body[0], field) : null;
+    }
+    if (body && typeof body === 'object') {
+      const entries = Object.entries(body).filter(([key]) => key !== 'code');
+      for (const [key, value] of entries) {
+        const message = this.firstMessage(value, key);
+        if (message) return message;
+      }
+    }
+    return null;
+  }
+
+  /** `first_name` -> `First name`. */
+  private label(field: string): string {
+    const text = field.replace(/_/g, ' ');
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  /** 5xx/network -> console.error; other HTTP errors -> warn only. */
+  private log(error: unknown): void {
+    if (!(error instanceof HttpErrorResponse)) {
+      console.error(error);
+    } else if (error.status === 0 || error.status >= 500) {
+      console.error(error);
     } else {
-      this.alert.showError(this.UNEXPECTED_ERROR);
+      console.warn(`HTTP ${error.status}: ${error.url}`);
     }
-  }
-
-  /** Register errors. */
-  handleRegisterError(error: HttpErrorResponse): void {
-    this.handleHttpError(error, {
-      400: () => this.alert.showError('Email and password are required.'),
-      409: () => this.alert.showError('This user already exists.'),
-      500: () => this.alert.showError('Error creating user. Please try again later.'),
-    });
-  }
-
-  /** Login errors. */
-  handleLoginError(error: HttpErrorResponse): void {
-    this.handleHttpError(error, {
-      400: (err) => {
-        const messages: Record<string, string> = {
-          'Please provide email or username and password': 'Please provide email or username and password.',
-          'Invalid email': 'Invalid email!',
-          'Invalid username': 'Invalid username!',
-        };
-        this.alert.showError(messages[err.error?.error] ?? this.UNEXPECTED_ERROR);
-      },
-      401: () => this.alert.showError('Invalid password!'),
-      403: () => this.alert.showError('Not verified. Please verify your email first.'),
-    });
-  }
-
-  /** Password reset mail errors. */
-  handleSendMailError(error: HttpErrorResponse): void {
-    this.handleHttpError(error, {
-      400: () => this.alert.showError('No existing user with the given email.'),
-    });
-  }
-
-  /** Password reset errors. */
-  handleResetPasswordError(error: HttpErrorResponse): void {
-    this.handleHttpError(error, {
-      400: () => this.alert.showError('No existing user with the given email.'),
-    });
-  }
-
-  /** Username update errors. */
-  handleUpdateUsernameError(error: HttpErrorResponse): void {
-    this.handleHttpError(error, {
-      400: () => this.alert.showError('New username is required.'),
-      409: () => this.alert.showError('Username already taken.'),
-    });
-  }
-
-  /** Contact form errors. */
-  handleContactError(error: HttpErrorResponse): void {
-    this.handleHttpError(error, {
-      400: () => this.alert.showError('Invalid data submitted. Please check your inputs.'),
-      500: () => this.alert.showError('Server error. Please try again later.'),
-    });
   }
 
 }
