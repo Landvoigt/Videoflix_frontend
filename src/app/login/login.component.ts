@@ -1,68 +1,37 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ReactiveFormsModule, FormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
-import { RestService } from '@services/rest.service';
-import { ErrorService } from '@services/error.service';
-import { LoginFormModel } from '../interfaces/auth.interface';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../auth/auth.service';
-import { fadeIn } from '@utils/animations';
-import { AlertService } from '@services/alert.service';
-import { NavigationService } from '@services/navigation.service';
+import { ReactiveFormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { RestService } from '../services/rest.service';
+import { ErrorService } from '../services/error.service';
+import { AuthService } from '../services/auth.service';
+import { AlertService } from '../services/alert.service';
+import { NavigationService } from '../services/navigation.service';
+
+import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './login.component.scss'
 })
 export class LoginComponent implements OnInit {
+  readonly loginForm = new FormGroup<Interfaces.LoginFormModel>({
+    identifier: new FormControl(null, [Validators.required]),
+    password: new FormControl(null, [Validators.required]),
+  });
 
-  public loginForm: FormGroup<LoginFormModel> = new FormGroup<LoginFormModel>(
-    {
-      identifier: new FormControl(null, [Validators.required]),
-      password: new FormControl(null, [Validators.required]),
-    }
-  );
-
-  verified: boolean = false;
   loading: boolean = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    public navService: NavigationService,
-    private restService: RestService,
-    private errorService: ErrorService,
-    private authService: AuthService,
-    private alertService: AlertService) { }
-
-  ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      if (params['verified'] === 'true') {
-        this.alertService.showAlert('User verified successfully! You can now login', 'success');
-      }
-    });
-  }
-
-  onSubmit() {
-    if (this.loginForm.valid) {
-      const { identifier, password } = this.loginForm.value;
-      this.loading = true;
-      this.restService.login(identifier!, password!).subscribe({
-        next: (response) => {
-          const token = response.token;
-          this.authService.login(token);
-          this.loading = false;
-        },
-        error: (err) => {
-          this.errorService.handleLoginError(err);
-          this.loading = false;
-        }
-      });
-    }
-  }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly rest = inject(RestService);
+  private readonly error = inject(ErrorService);
+  private readonly auth = inject(AuthService);
+  private readonly alert = inject(AlertService);
+  readonly navService = inject(NavigationService);
 
   get identifierFormField() {
     return this.loginForm.get('identifier');
@@ -70,5 +39,32 @@ export class LoginComponent implements OnInit {
 
   get passwordFormField() {
     return this.loginForm.get('password');
+  }
+
+  /** Shows success alert after email verification. */
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('verified') === 'true') {
+      this.alert.showAlert('User verified successfully! You can now login', 'success');
+    }
+  }
+
+  /** Logs in, stores token. */
+  onSubmit() {
+    if (this.loginForm.invalid) return;
+
+    const { identifier, password } = this.loginForm.value;
+    this.setLoading(true);
+    this.rest.login(identifier!, password!)
+      .pipe(finalize(() => this.setLoading(false)))
+      .subscribe({
+        next: (response) => this.auth.login(response.token),
+        error: (err) => this.error.handleLoginError(err)
+      });
+  }
+
+  /** Sets loading flag, re-renders. */
+  private setLoading(value: boolean): void {
+    this.loading = value;
+    this.cdr.detectChanges();
   }
 }

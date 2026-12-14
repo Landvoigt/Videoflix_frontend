@@ -1,36 +1,27 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { VideoService } from '@services/video.service';
-import { VideoComponent } from '@video/video.component';
-import { VideoData } from '@interfaces/video.interface';
-import { fadeInOut, staggeredFadeIn } from '@utils/animations';
+import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { VideoComponent } from '../../video/video.component';
+import { VideoService } from '../../services/video.service';
+
+import * as Interfaces from '../../interfaces';
 
 @Component({
   selector: 'app-series',
-  standalone: true,
-  imports: [CommonModule, VideoComponent],
+  imports: [VideoComponent],
   templateUrl: './series.component.html',
-  styleUrl: './series.component.scss',
-  animations: [staggeredFadeIn, fadeInOut]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './series.component.scss'
 })
 export class SeriesComponent implements OnInit {
-  videoData: VideoData[] = [];
+  videoData: Interfaces.VideoData[] = [];
   category: string = 'film';
   loading: boolean = true;
 
-  constructor(private videoService: VideoService) { }
+  private readonly videoService = inject(VideoService);
 
+  /** Reads videos of category from cache (fetches if empty). */
   ngOnInit(): void {
-    this.getVideoDataByCategory();
-  }
-
-  getVideoDataByCategory(): void {
     this.videoData = this.videoService.getVideoDataByCategory(this.category);
-
-    if (this.videoData.length === 0) {
-      this.videoService.fetchVideoData(true);
-    }
-
+    if (this.videoData.length === 0) this.videoService.fetchVideoData(true);
     this.loading = false;
   }
 }

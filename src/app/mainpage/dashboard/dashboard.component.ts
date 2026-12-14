@@ -1,312 +1,251 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { VideoData } from '@interfaces/video.interface';
-import { VideoComponent } from '@video/video.component';
-import { VideoService } from '@services/video.service';
-import { AuthService } from 'src/app/auth/auth.service';
-import { SlideshowComponent } from './slideshow/slideshow.component';
-import { ProfileService } from '@services/profile.service';
-import { fadeInOut, fadeInOutSuperSlow, fadeInSuperSlow, fadeOutSuperSlow } from '@utils/animations';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import videojs from 'video.js';
+import { SlideshowComponent } from './slideshow/slideshow.component';
+import { VideoService } from '../../services/video.service';
+import { ProfileService } from '../../services/profile.service';
+
+import * as Interfaces from '../../interfaces';
+
+type Player = ReturnType<typeof videojs>;
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, VideoComponent, SlideshowComponent],
+  imports: [SlideshowComponent],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss',
-  animations: [fadeInSuperSlow, fadeOutSuperSlow, fadeInOut, fadeInOutSuperSlow]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   @ViewChild('previewVideo', { static: true }) previewVideo!: ElementRef<HTMLVideoElement>;
-  videoJsPlayer: any;
+  videoJsPlayer?: Player;
 
-  videoData: VideoData[] = [];
-  previewVideoData!: VideoData;
+  videoData: Interfaces.VideoData[] = [];
+  oddVideoData: Interfaces.VideoData[] = [];
+  evenVideoData: Interfaces.VideoData[] = [];
+  previewVideoData?: Interfaces.VideoData;
 
-  volumeInterval: any;
-  fadeOutTimeout: any;
-  restartTimeout: any;
+  readonly START_DELAY: number = 2500;
+  readonly PLAY_DURATION: number = 30000;
+  readonly REPLAY_DELAY: number = 10000;
 
-  previewVideoPlaying: boolean = false;
+  private volumeInterval?: ReturnType<typeof setInterval>;
+  private fadeOutTimeout?: ReturnType<typeof setTimeout>;
+  private restartTimeout?: ReturnType<typeof setTimeout>;
+  private startTimeout?: ReturnType<typeof setTimeout>;
+
   previewVideoMuted: boolean = false;
   thumbnailVisible: boolean = true;
   loading: boolean = true;
   fullscreen: boolean = false;
+  private lastMuted: boolean = true;
 
-  constructor(
-    public authService: AuthService,
-    private profileService: ProfileService,
-    public videoService: VideoService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly profileService = inject(ProfileService);
+  readonly videoService = inject(VideoService);
 
   ngOnInit(): void {
     this.loadVideos();
   }
 
+  /** Reads videos from cache, picks random preview and starts it. */
   loadVideos() {
     this.videoData = this.videoService.getVideoData();
+    this.oddVideoData = this.videoData.filter((_, index) => index % 2 !== 0);
+    this.evenVideoData = this.videoData.filter((_, index) => index % 2 === 0);
 
     if (this.videoData.length === 0) {
       this.videoService.fetchVideoData(true);
     } else {
-      this.getRandomPreviewVideo(this.videoData);
+      this.previewVideoData = this.videoData[Math.floor(Math.random() * this.videoData.length)];
       this.initPlayer();
     }
 
     this.loading = false;
   }
 
-  getRandomPreviewVideo(videoData: VideoData[]): void {
-    if (this.previewVideo) {
-      const randomIndex = Math.floor(Math.random() * videoData.length);
-      this.previewVideoData = videoData[randomIndex];
-    }
-  }
-
+  /** Creates video.js player for preview video. */
   initPlayer(): void {
-    const videoElement = this.previewVideo.nativeElement;
-    this.initializePlayer(videoElement);
-    this.attachEventListeners();
-    this.setInitialVolume(0);
-    this.startPreviewVideo();
-  }
+    if (!this.previewVideoData) return;
 
-  initializePlayer(videoElement: HTMLElement): void {
-    this.videoJsPlayer = videojs(videoElement, {
+    this.videoJsPlayer = videojs(this.previewVideo.nativeElement, {
       controls: false,
       preload: 'auto',
       muted: true,
       fluid: true,
       disablePictureInPicture: true,
-      sources: [
-        {
-          src: this.previewVideoData.hlsPlaylistUrl,
-          type: 'application/x-mpegURL'
-        }
-      ]
+      sources: [{ src: this.previewVideoData.hlsPlaylistUrl, type: 'application/x-mpegURL' }]
     });
-  }
-
-  startPreviewVideo() {
-    if (!this.videoJsPlayer) return;
-
+    this.videoJsPlayer.on('fullscreenchange', () => this.handleFullscreenChange());
+    this.videoJsPlayer.volume(0);
+    this.videoJsPlayer.on('volumechange', () => this.onVolumeChange());
     this.videoJsPlayer.ready(() => {
-      setTimeout(() => {
+      this.startTimeout = setTimeout(() => {
         this.playPreviewVideo();
         this.scheduleStop();
-      }, 2500);
+      }, this.START_DELAY);
     });
   }
 
+  /** Stops preview after `PLAY_DURATION`. */
   scheduleStop(): void {
     this.clearTimeouts();
-
-    this.fadeOutTimeout = setTimeout(() => {
-      this.fadeOutVolumeAndStop();
-    }, 30000);
+    this.fadeOutTimeout = setTimeout(() => this.fadeOutVolumeAndStop(), this.PLAY_DURATION);
   }
 
+  /** Fades out over 3 s, pauses, schedules replay. */
   fadeOutVolumeAndStop(): void {
-    const fadeOutDuration = 3000;
+    const player = this.videoJsPlayer;
+    if (!player) return;
+
     const steps = 10;
-    const intervalDuration = fadeOutDuration / steps;
-    let currentVolume = this.videoJsPlayer.volume();
+    let currentVolume = player.volume() ?? 0;
     const volumeDecrement = currentVolume / steps;
 
-    this.thumbnailVisible = true;
+    this.setThumbnailVisible(true);
 
     this.volumeInterval = setInterval(() => {
       currentVolume = Math.max(currentVolume - volumeDecrement, 0);
-      this.videoJsPlayer.volume(currentVolume);
+      player.volume(currentVolume);
 
       if (currentVolume <= 0) {
         clearInterval(this.volumeInterval);
-        this.videoJsPlayer.pause();
-        this.scheduleReplay();
+        player.pause();
+        this.restartTimeout = setTimeout(() => this.restartVideo(), this.REPLAY_DELAY);
       }
-    }, intervalDuration);
+    }, 3000 / steps);
   }
 
-  scheduleReplay(): void {
-    this.restartTimeout = setTimeout(() => {
-      this.restartVideo();
-    }, 10000);
-  }
-
+  /** Restarts preview from beginning. */
   restartVideo(): void {
     this.clearTimeouts();
-    this.thumbnailVisible = false;
-    this.videoJsPlayer.currentTime(0);
-    //this.fadeInVolume();
+    this.setThumbnailVisible(false);
+    this.videoJsPlayer?.currentTime(0);
     this.scheduleStop();
   }
 
-  attachEventListeners(): void {
-    this.videoJsPlayer.on('fullscreenchange', this.handleFullscreenChange.bind(this));
-  }
-
+  /** Toggles controls with fullscreen; restarts with sound when entering. */
   handleFullscreenChange(): void {
-    if (this.videoJsPlayer.isFullscreen()) {
-      this.onEnterFullscreen();
-      this.fullscreen = true;
-      this.videoJsPlayer.controls(true);
+    const player = this.videoJsPlayer;
+    if (!player) return;
+
+    this.fullscreen = !!player.isFullscreen();
+    player.controls(this.fullscreen);
+
+    if (this.fullscreen) {
+      player.muted(true);
+      player.currentTime(0);
+      this.fadeInVolume();
     } else {
-      this.onExitFullscreen();
-      this.fullscreen = false;
-      this.videoJsPlayer.controls(false);
       clearInterval(this.volumeInterval);
     }
+    this.cdr.detectChanges();
   }
 
-  onEnterFullscreen(): void {
-    if (!this.videoJsPlayer) return;
-    this.prepareFullscreen();
-    this.fadeInVolume();
-  }
-
-  onExitFullscreen(): void {
-    if (!this.videoJsPlayer) return;
-  }
-
+  /** Starts muted preview if ready and not in fullscreen. */
   playPreviewVideo(): void {
-    this.videoJsPlayer.muted(true);
-    this.clearVolumeFade();
-    this.startVideoAfterDelay();
-   
-  }
+    const player = this.videoJsPlayer;
+    if (!player) return;
 
-  enterFullscreen() {
-    this.videoJsPlayer.requestFullscreen();
-    this.videoJsPlayer.muted(false);
-  }
-
-  private clearVolumeFade(): void {
+    player.muted(true);
     clearInterval(this.volumeInterval);
-  }
 
-  private startVideoAfterDelay(): void {
-    if (this.videoJsPlayer.readyState() >= 2 && !this.fullscreen) {
-      this.videoJsPlayer.play().catch((error: any) => {
-        if (error.name === 'AbortError') {
-          console.log('Video play was interrupted due to background media restrictions.');
-        } else {
-          console.error('Error during video playback:', error);
-        }
+    if ((player.readyState() ?? 0) >= 2 && !this.fullscreen) {
+      player.play()?.catch((error: any) => {
+        if (error.name !== 'AbortError') console.error('Error during video playback:', error);
       });
       this.fadeInVolume();
-      this.hideThumbnail();
+      this.setThumbnailVisible(false);
     }
   }
 
-  private hideThumbnail(): void {
-    this.thumbnailVisible = false;
+  /** Opens preview in fullscreen with sound. */
+  enterFullscreen() {
+    this.videoJsPlayer?.requestFullscreen();
+    this.videoJsPlayer?.muted(false);
   }
 
-  private prepareFullscreen(): void {
-    this.videoJsPlayer.muted(true);
-    this.videoJsPlayer.currentTime(0);
-  }
-
+  /** Fades volume from 0.4 to 1 (unless muted by user). */
   fadeInVolume(): void {
+    const player = this.videoJsPlayer;
+    if (!player) return;
+
     if (this.previewVideoMuted) {
-      this.startPlaybackWithInitialVolume(0);
-    } else {
-      const targetVolume = 1;
-      const increment = 0.05;
-      const interval = 1000;
-      let currentVolume = 0.4;
-
-      this.startPlaybackWithInitialVolume(currentVolume);
-      this.clearVolumeInterval();
-
-      this.volumeInterval = setInterval(() => {
-        currentVolume = Math.min(currentVolume + increment, targetVolume);
-        this.adjustVolume(currentVolume, targetVolume);
-      }, interval);
+      player.play();
+      return;
     }
+
+    const targetVolume = 1;
+    let currentVolume = 0.4;
+
+    player.muted(false);
+    player.volume(currentVolume);
+    player.play();
+    clearInterval(this.volumeInterval);
+
+    this.volumeInterval = setInterval(() => {
+      currentVolume = Math.min(currentVolume + 0.05, targetVolume);
+      if (currentVolume < targetVolume) {
+        player.volume(currentVolume);
+      } else {
+        clearInterval(this.volumeInterval);
+      }
+    }, 1000);
   }
 
-  startPlaybackWithInitialVolume(volume: number): void {
-    if (volume !== 0) {
-      this.videoJsPlayer.muted(false);
-      this.setInitialVolume(volume);
-    }
-    this.videoJsPlayer.play();
-  }
-
-  adjustVolume(currentVolume: number, targetVolume: number): void {
-    if (currentVolume < targetVolume) {
-      this.videoJsPlayer.volume(currentVolume);
-    } else {
-      this.clearVolumeInterval();
-    }
-  }
-
-  setInitialVolume(volume: number): void {
-    this.videoJsPlayer.volume(volume);
-  }
-
-  clearVolumeInterval(): void {
-    if (this.volumeInterval) {
-      clearInterval(this.volumeInterval);
-    }
-  }
-
+  /** Toggles preview sound. */
   toggleMute() {
-    const videoElement = this.previewVideo.nativeElement;
-    if (videoElement.muted) {
+    if (!this.videoJsPlayer) return;
+
+    if (this.previewVideo.nativeElement.muted) {
       this.videoJsPlayer.muted(false);
-      this.setInitialVolume(0.4);
+      this.videoJsPlayer.volume(0.4);
       this.previewVideoMuted = false;
     } else {
-      this.videoJsPlayer.muted(true); 
+      this.videoJsPlayer.muted(true);
       this.previewVideoMuted = true;
     }
   }
 
-  // unused
-  unmutePreviewVideoAudio() {
-    if (!this.previewVideoMuted) {
-      const videoElement = this.previewVideo.nativeElement;
-      this.videoService.fadeAudio(videoElement, true);
-    }
-  }
-
+  /** Fades out preview sound (e.g. while hovering slideshow). */
   mutePreviewVideoAudio() {
-    const videoElement = this.previewVideo.nativeElement;
-    this.videoService.fadeAudio(videoElement, false);
+    this.videoService.fadeAudio(this.previewVideo.nativeElement, false);
   }
 
+  /** Adds/removes preview video from the liked list. */
   toggleVideoInViewList() {
-    if (!this.videoService.updatingViewList) {
+    if (this.previewVideoData && !this.videoService.updatingViewList()) {
       this.videoService.toggleVideoInViewList(this.previewVideoData.hlsPlaylistUrl);
     }
   }
 
-  clearTimeouts() {
+  /** True if preview video is in the liked list. */
+  liked(): boolean {
+    const likedList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
+    return !!this.previewVideoData && likedList.includes(this.previewVideoData.hlsPlaylistUrl);
+  }
+
+  /** Re-renders mute icon when muted state changes (also from timers). */
+  private onVolumeChange(): void {
+    const muted = this.previewVideo.nativeElement.muted;
+    if (muted === this.lastMuted) return;
+    this.lastMuted = muted;
+    this.cdr.detectChanges();
+  }
+
+  private setThumbnailVisible(visible: boolean): void {
+    this.thumbnailVisible = visible;
+    this.cdr.detectChanges();
+  }
+
+  private clearTimeouts() {
     clearTimeout(this.fadeOutTimeout);
     clearTimeout(this.restartTimeout);
     clearInterval(this.volumeInterval);
   }
 
-  getOddVideoData() {
-    return this.videoData.filter((_, index) => index % 2 !== 0);
-  }
-
-  getEvenVideoData() {
-    return this.videoData.filter((_, index) => index % 2 === 0);
-  }
-
-  liked(): boolean {
-    const likedList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
-    return likedList.includes(this.previewVideoData.hlsPlaylistUrl);
-  }
-
   ngOnDestroy(): void {
     this.clearTimeouts();
-
-    if (this.videoJsPlayer) {
-      this.videoJsPlayer.dispose();
-    }
+    clearTimeout(this.startTimeout);
+    this.videoJsPlayer?.dispose();
   }
 }

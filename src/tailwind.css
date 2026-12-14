@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* unlayered it would override every utility (e.g. `absolute` on video elements) */
+@import "video.js/dist/video-js.css" layer(components);
+
+@plugin "@tailwindcss/forms";
+
+@theme {
+  --color-defaultColor: rgb(29, 29, 29);
+  --color-accentColor: #7400c2;
+  --color-accentColorHover: #aa42f0;
+
+  --color-textColorPrimary: rgba(240, 248, 255, 0.92);
+  --color-textColorSecondary: rgba(240, 248, 255, 0.77);
+  --color-textColorHover: rgb(207 135 255);
+
+  --color-borderColorPopup: #e3d9ffb8;
+  --color-borderColorLight: #e5e7eb38;
+  --color-borderColorVideoBox: rgba(241, 248, 253, 0.2);
+
+  --color-inputColorFocus: #2528eb;
+
+  --color-navColorHover: rgb(186 213 255 / 44%);
+
+  --color-greyTransparent: #9f9f9fa3;
+  --color-greyTransparentHover: #dbdbdbe0;
+
+  --color-videoflixRed: #d90505;
+
+  /* gradient stops (from-* / to-*) */
+  --color-default-to: #320e4d;
+  --color-default-from: #000510;
+  --color-welcome-to: #3a0b4f;
+  --color-welcome-from: #000510;
+  --color-nav-to: #2c246b;
+  --color-nav-from: #9727a5cf;
+
+  /* text shadows (previously custom plugin) */
+  --text-shadow-sm: 1px 1px 2px rgba(0, 0, 0, 0.75);
+  --text-shadow-md: 2px 2px 4px rgba(0, 0, 0, 0.75);
+  --text-shadow-lg: 3px 3px 6px rgba(0, 0, 0, 1);
+  --text-shadow-xl: 4px 4px 8px rgba(0, 0, 0, 1);
+}
+
+/* v3 compatibility: default border color was gray-200, buttons had a pointer cursor */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

@@ -1,25 +1,29 @@
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, HostListener, Input, OnInit, Renderer2, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, Input, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { VideoData } from '@interfaces/video.interface';
-import { VideoService } from '@services/video.service';
-import { VideoComponent } from '@video/video.component';
+import { VideoComponent } from '../../../video/video.component';
+import { VideoService } from '../../../services/video.service';
+
+import * as Interfaces from '../../../interfaces';
 
 @Component({
   selector: 'app-slideshow',
-  standalone: true,
   imports: [CommonModule, VideoComponent],
   templateUrl: './slideshow.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './slideshow.component.scss'
 })
-export class SlideshowComponent implements OnInit, OnDestroy {
-  @Input() videoData: VideoData[];
-  @Input() animationClass: string;
+export class SlideshowComponent implements OnInit {
+  @Input() videoData: Interfaces.VideoData[] = [];
+  @Input() animationClass: string = '';
 
-  @ViewChild('slide', { static: false }) slide!: ElementRef<HTMLDivElement>;
+  @ViewChild('slide') slide?: ElementRef<HTMLDivElement>;
+
+  readonly VIDEO_WIDTH: number = 313;
+  readonly MOBILE_BREAKPOINT: number = 768;
 
   thumbnails: string[] = [];
-  loadedImages = 0;
-  imagesLoaded = false;
+  loadedImages: number = 0;
+  imagesLoaded: boolean = false;
 
   loading: boolean = false;
   hovering: boolean = false;
@@ -27,13 +31,17 @@ export class SlideshowComponent implements OnInit, OnDestroy {
   showLeftArrow: boolean = false;
   showRightArrow: boolean = true;
 
-  constructor(private renderer: Renderer2, private videoService: VideoService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly renderer = inject(Renderer2);
+  private readonly videoService = inject(VideoService);
 
+  /** Duplicates thumbnails for the endless background loop. */
   ngOnInit(): void {
-    this.thumbnails = this.videoService.getThumbnailUrls().concat(this.videoService.getThumbnailUrls());
-    window.addEventListener('resize', this.onResize.bind(this));
+    const urls = this.videoService.getThumbnailUrls();
+    this.thumbnails = [...urls, ...urls];
   }
 
+  /** Starts loop animation once all thumbnails are loaded. */
   onImageLoad() {
     this.loadedImages++;
     if (this.loadedImages === this.thumbnails.length) {
@@ -41,98 +49,83 @@ export class SlideshowComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** One scroll step: video width + half the screen. */
+  private get scrollAmount(): number {
+    return this.VIDEO_WIDTH + window.innerWidth * 0.5;
+  }
+
+  /** Scrolls one step left/right. */
   scroll(direction: 'left' | 'right'): void {
-    const screenWidth = window.innerWidth;
-    const videoWidth = 313;
-    const gapWidth = screenWidth * 0.5;
-    const scrollAmount = videoWidth + gapWidth;
+    const container = this.slide?.nativeElement;
+    if (!container) return;
 
-    if (this.slide && this.slide.nativeElement) {
-      const scrollcontainer = this.slide.nativeElement;
-      const maxScrollLeft = scrollcontainer.scrollWidth - scrollcontainer.clientWidth;
-
-      if (direction === 'left') {
-        scrollcontainer.scrollLeft = Math.max(scrollcontainer.scrollLeft - scrollAmount, 0);
-      } else {
-        scrollcontainer.scrollLeft = Math.min(scrollcontainer.scrollLeft + scrollAmount, maxScrollLeft);
-      }
-    }
+    const maxScrollLeft = container.scrollWidth - container.clientWidth;
+    container.scrollLeft = direction === 'left'
+      ? Math.max(container.scrollLeft - this.scrollAmount, 0)
+      : Math.min(container.scrollLeft + this.scrollAmount, maxScrollLeft);
   }
 
+  /** Snaps to nearest video on resize. */
+  @HostListener('window:resize')
   onResize() {
-    if (!this.hovering) {
-      const screenWidth = window.innerWidth;
-      const videoWidth = 313;
-      const gapWidth = screenWidth * 0.5;
-      const scrollAmount = videoWidth + gapWidth;
+    const container = this.slide?.nativeElement;
+    if (this.hovering || !container) return;
 
-      const scrollcontainer = this.slide?.nativeElement;
-      const currentScroll = scrollcontainer.scrollLeft;
+    const videoIndex = Math.round(container.scrollLeft / this.scrollAmount);
+    const maxScrollLeft = container.scrollWidth - container.clientWidth;
+    container.scrollLeft = Math.min(videoIndex * this.scrollAmount, maxScrollLeft);
 
-      const videoIndex = Math.round(currentScroll / scrollAmount);
-
-      const maxScrollLeft = scrollcontainer.scrollWidth - scrollcontainer.clientWidth;
-      const newScrollLeft = videoIndex * scrollAmount;
-
-      scrollcontainer.scrollLeft = Math.min(newScrollLeft, maxScrollLeft);
-
-      this.checkScroll();
-    }
+    this.checkScroll();
   }
 
+  /** Shows arrows only where scrolling is possible. */
   checkScroll() {
-    const screenWidth = window.innerWidth;
-    const scrollcontainer = this.slide?.nativeElement;
-    const videoWidth = 313;
-    const gapWidth = window.innerWidth * 0.5;
-    const scrollAmount = videoWidth + gapWidth;
+    const container = this.slide?.nativeElement;
+    if (!container) return;
 
-    this.showLeftArrow = scrollcontainer.scrollLeft > 0;
+    this.showLeftArrow = container.scrollLeft > 0;
 
-    const maxScrollLeft = scrollcontainer.scrollWidth - scrollcontainer.clientWidth;
-    const isAtEnd = scrollcontainer.scrollLeft + scrollAmount >= maxScrollLeft;
+    const maxScrollLeft = container.scrollWidth - container.clientWidth;
+    const isAtEnd = container.scrollLeft + this.scrollAmount >= maxScrollLeft;
 
-    this.showRightArrow = screenWidth > 768 ? scrollcontainer.scrollWidth > scrollcontainer.scrollLeft + scrollcontainer.clientWidth : !isAtEnd;
+    this.showRightArrow = window.innerWidth > this.MOBILE_BREAKPOINT
+      ? container.scrollWidth > container.scrollLeft + container.clientWidth
+      : !isAtEnd;
+    this.cdr.detectChanges();
   }
 
+  /** Shifts hovered video into view if it touches the edge (desktop). */
   onElementHover(event: MouseEvent): void {
     this.hovering = true;
-    const screenWidth = window.innerWidth;
+    const container = this.slide?.nativeElement;
+    if (window.innerWidth <= this.MOBILE_BREAKPOINT || !container) return;
 
-    if (screenWidth > 768) {
-      const targetElement = event.currentTarget as HTMLElement;
-      const rect = targetElement.getBoundingClientRect();
-      const containerRect = this.slide.nativeElement.getBoundingClientRect();
-      let translateX = 0;
+    const targetElement = event.currentTarget as HTMLElement;
+    const rect = targetElement.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    let translateX = 0;
 
-      if (rect.x <= containerRect.left + 30 && this.showLeftArrow) {
-        translateX = (containerRect.left - rect.x) + 30;
-      } else if ((rect.x + rect.width) >= containerRect.right - 50 && this.showRightArrow) {
-        translateX = -((rect.x + rect.width) - containerRect.right + 30);
-      }
+    if (rect.x <= containerRect.left + 30 && this.showLeftArrow) {
+      translateX = (containerRect.left - rect.x) + 30;
+    } else if ((rect.x + rect.width) >= containerRect.right - 50 && this.showRightArrow) {
+      translateX = -((rect.x + rect.width) - containerRect.right + 30);
+    }
 
-      if (translateX !== 0) {
-        this.renderer.addClass(targetElement, 'transition-slow');
-        this.renderer.setStyle(targetElement, 'transform', `translateX(${translateX}px)`);
-        this.renderer.setStyle(targetElement, 'z-index', '1000');
-      }
+    if (translateX !== 0) {
+      this.renderer.addClass(targetElement, 'transition-slow');
+      this.renderer.setStyle(targetElement, 'transform', `translateX(${translateX}px)`);
+      this.renderer.setStyle(targetElement, 'z-index', '1000');
     }
   }
 
+  /** Resets shifted video. */
   onElementLeave(event: MouseEvent): void {
-    const screenWidth = window.innerWidth;
-
-    if (screenWidth > 768) {
+    if (window.innerWidth > this.MOBILE_BREAKPOINT) {
       const targetElement = event.currentTarget as HTMLElement;
       this.renderer.removeClass(targetElement, 'transition-slow');
       this.renderer.removeStyle(targetElement, 'transform');
       this.renderer.removeStyle(targetElement, 'z-index');
     }
-
     this.hovering = false;
-  }
-
-  ngOnDestroy(): void {
-    window.removeEventListener('resize', this.onResize.bind(this));
   }
 }

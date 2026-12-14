@@ -1,57 +1,58 @@
-import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { SendMailFormModel } from '../interfaces/auth.interface';
-import { EmailRegex } from '@utils/regex';
-import { RestService } from '@services/rest.service';
-import { AlertService } from '@services/alert.service';
-import { ErrorService } from '@services/error.service';
-import { fadeIn } from '@utils/animations';
-import { NavigationService } from '@services/navigation.service';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ReactiveFormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { RestService } from '../services/rest.service';
+import { AlertService } from '../services/alert.service';
+import { ErrorService } from '../services/error.service';
+import { NavigationService } from '../services/navigation.service';
+import { EmailRegex } from '../utils/regex';
+
+import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-send-mail',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './send-mail.component.html',
-  styleUrl: './send-mail.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './send-mail.component.scss'
 })
 export class SendMailComponent {
-
-  public sendMailForm: FormGroup<SendMailFormModel> = new FormGroup<SendMailFormModel>(
-    {
-      email: new FormControl(null, [Validators.required, Validators.pattern(EmailRegex)]),
-    }
-  );
+  readonly sendMailForm = new FormGroup<Interfaces.SendMailFormModel>({
+    email: new FormControl(null, [Validators.required, Validators.pattern(EmailRegex)]),
+  });
 
   loading: boolean = false;
 
-  constructor(
-    public navService: NavigationService,
-    private restService: RestService,
-    private errorService: ErrorService,
-    private alertService: AlertService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly rest = inject(RestService);
+  private readonly error = inject(ErrorService);
+  private readonly alert = inject(AlertService);
+  readonly navService = inject(NavigationService);
 
   get emailFormField() {
     return this.sendMailForm.get('email');
   }
 
+  /** Requests password reset mail. */
   onSubmit() {
-    if (this.sendMailForm.valid) {
-      const { email } = this.sendMailForm.value;
-      this.loading = true;
-      this.restService.sendMail(email!).subscribe({
-        next: (response) => {
-          this.alertService.showAlert('Email sent successfully!', 'success');
+    if (this.sendMailForm.invalid) return;
+
+    const { email } = this.sendMailForm.value;
+    this.setLoading(true);
+    this.rest.sendMail(email!)
+      .pipe(finalize(() => this.setLoading(false)))
+      .subscribe({
+        next: () => {
+          this.alert.showAlert('Email sent successfully!', 'success');
           this.navService.login();
-          this.loading = false;
         },
-        error: (err) => {
-          this.errorService.handleSendMailError(err);
-          this.loading = false;
-        }
+        error: (err) => this.error.handleSendMailError(err)
       });
-    }
+  }
+
+  /** Sets loading flag, re-renders. */
+  private setLoading(value: boolean): void {
+    this.loading = value;
+    this.cdr.detectChanges();
   }
 }

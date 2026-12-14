@@ -1,89 +1,82 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { VideoData } from '@interfaces/video.interface';
 import { AlertService } from './alert.service';
 import { RestService } from './rest.service';
-import { Profile } from 'src/models/profile.model';
-import { ErrorService } from './error.service';
 import { ProfileService } from './profile.service';
+
+import * as Interfaces from '../interfaces';
+import * as Models from '../models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class VideoService {
   private appLoadingSubject = new BehaviorSubject<boolean>(true);
-  appLoading$ = this.appLoadingSubject.asObservable();
+  readonly appLoading$ = this.appLoadingSubject.asObservable();
 
   private videoLoadingSubject = new BehaviorSubject<boolean>(false);
-  videoLoading$ = this.videoLoadingSubject.asObservable();
+  readonly videoLoading$ = this.videoLoadingSubject.asObservable();
 
-  private videoData: VideoData[] = [];
-  private thumbnailUrls: string[];
+  private videoData: Interfaces.VideoData[] = [];
+  private thumbnailUrls: string[] = [];
 
-   //private apiVideoBaseUrl = "http://localhost:8000/api/video/";
-  private apiVideoBaseUrl = "https://videoflix.back-serv-api.com/api/video/";
-
-  updatingViewList: boolean = false;
+  readonly updatingViewList = signal(false);
   videoDataLoaded: boolean = false;
 
-  constructor(
-    private http: HttpClient,
-    private errorService: ErrorService,
-    private alertService: AlertService,
-    private restService: RestService,
-    private profileService: ProfileService) { }
+  private readonly rest = inject(RestService);
+  private readonly alert = inject(AlertService);
+  private readonly profileService = inject(ProfileService);
 
+  /** Loads video list once (or again if forced), ends app loading. */
   fetchVideoData(forceReload: boolean = false): void {
-    if (this.videoData.length === 0 || forceReload) {
-      this.http.get<VideoData[]>(`${this.apiVideoBaseUrl}info/`)
-        .pipe(catchError(this.errorService.handleApiError))
-        .subscribe((data: VideoData[]) => {
-          this.videoData = data;
-          this.thumbnailUrls = data.map(video => video.posterUrlGcs);
-          setTimeout(() => {
-            this.videoDataLoaded = true;
-            this.setAppLoading(false);
-          }, 1000);
-        });
-    }
+    if (this.videoData.length > 0 && !forceReload) return;
+
+    this.rest.getVideoData().subscribe({
+      next: (data: Interfaces.VideoData[]) => {
+        this.videoData = data;
+        this.thumbnailUrls = data.map(video => video.posterUrlGcs ?? '');
+        setTimeout(() => {
+          this.videoDataLoaded = true;
+          this.setAppLoading(false);
+        }, 1000);
+      },
+      error: (err) => console.warn('Video data could not be loaded', err)
+    });
   }
 
+  /** Adds/removes video from liked list of current profile. */
   toggleVideoInViewList(url: string) {
-    if (!url) return;
-
     const currentProfile = this.profileService.currentProfileSubject.value;
+    if (!url || !currentProfile) return;
 
-    if (currentProfile.liked_list && !currentProfile.liked_list.includes(url)) {
-      this.updatingViewList = true;
-      currentProfile.liked_list.push(url);
-      this.updateViewList(currentProfile);
-    } else if (currentProfile.liked_list.includes(url)) {
-      currentProfile.liked_list = currentProfile.liked_list.filter(listUrl => listUrl !== url);
-      this.updatingViewList = true;
-      this.updateViewList(currentProfile);
-    }
+    const likedList = currentProfile.liked_list ?? [];
+    currentProfile.liked_list = likedList.includes(url)
+      ? likedList.filter(listUrl => listUrl !== url)
+      : [...likedList, url];
+
+    this.updateViewList(currentProfile);
   }
 
-  updateViewList(profile: Profile) {
-    this.restService.updateProfile(profile.id, { liked_list: profile.liked_list })
-      .subscribe((profile: Profile) => {
-        if (profile) {
-          this.updatingViewList = false;
-        } else {
-          this.alertService.showAlert('View List could not be updated', 'error');
-          this.updatingViewList = false;
-        }
-      });
+  /** PATCHes liked list of profile. */
+  updateViewList(profile: Models.Profile) {
+    if (!profile.id) return;
+    this.updatingViewList.set(true);
+    this.rest.updateProfile(profile.id, { liked_list: profile.liked_list }).subscribe({
+      next: (updated: Models.Profile) => {
+        if (!updated) this.alert.showError('View List could not be updated');
+        this.updatingViewList.set(false);
+      },
+      error: () => {
+        this.alert.showError('View List could not be updated');
+        this.updatingViewList.set(false);
+      }
+    });
   }
 
+  /** Fades audio of video element in or out. */
   fadeAudio(videoElement: HTMLVideoElement, fadeIn: boolean) {
-    const fadeInDuration = 1000;
-    const fadeOutDuration = 50;
     const fadeSteps = 50;
-
-    const fadeInterval = fadeIn ? fadeInDuration / fadeSteps : fadeOutDuration / fadeSteps;
+    const fadeInterval = (fadeIn ? 1000 : 50) / fadeSteps;
     const volumeStep = 1 / fadeSteps;
 
     if (fadeIn) {
@@ -122,7 +115,7 @@ export class VideoService {
     this.videoLoadingSubject.next(isLoading);
   }
 
-  getVideoData(): VideoData[] {
+  getVideoData(): Interfaces.VideoData[] {
     return this.videoData;
   }
 
@@ -130,15 +123,12 @@ export class VideoService {
     return this.thumbnailUrls;
   }
 
-  getVideoDataByCategory(category: string): VideoData[] {
+  getVideoDataByCategory(category: string): Interfaces.VideoData[] {
     return this.videoData.filter(video => video.category === category);
   }
 
-  getVideoDataByUrls(urls: string[]): VideoData[] {
-    if (!urls || urls.length === 0) {
-      return [];
-    }
-
+  getVideoDataByUrls(urls: string[]): Interfaces.VideoData[] {
+    if (!urls?.length) return [];
     return this.videoData.filter(video => urls.includes(video.hlsPlaylistUrl));
   }
 }

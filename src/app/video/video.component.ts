@@ -1,28 +1,30 @@
-import { Component, ElementRef, Input, ViewChild, OnDestroy, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, Input, OnDestroy, ViewChild, inject } from '@angular/core';
 import videojs from 'video.js';
-import { VideoService } from '@services/video.service';
-import { fadeInSlow, fadeOutSuperSlow } from '@utils/animations';
-import { ProfileService } from '@services/profile.service';
-import { VideoData } from '@interfaces/video.interface';
+import { VideoService } from '../services/video.service';
+import { ProfileService } from '../services/profile.service';
+
+import * as Interfaces from '../interfaces';
+
+type Player = ReturnType<typeof videojs>;
 
 @Component({
   selector: 'app-video',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './video.component.html',
-  styleUrl: './video.component.scss',
-  animations: [fadeInSlow, fadeOutSuperSlow]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './video.component.scss'
 })
+export class VideoComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('videoPlayer') videoPlayer!: ElementRef<HTMLVideoElement>;
+  @Input({ required: true }) video!: Interfaces.VideoData;
 
-export class VideoComponent implements OnDestroy, AfterViewInit {
-  @ViewChild('videoPlayer', { static: false }) videoPlayer: ElementRef<HTMLVideoElement>
-  @Input() video: VideoData;
+  readonly HOVER_DELAY: number = 1000;
+  readonly PLAY_DURATION: number = 30000;
 
-  videoJsPlayer: any;
-  videoStartTimeout: any;
-  videoStopTimeout: any;
-  volumeInterval: any;
+  videoJsPlayer?: Player;
+  private videoStartTimeout?: ReturnType<typeof setTimeout>;
+  private videoStopTimeout?: ReturnType<typeof setTimeout>;
+  private volumeInterval?: ReturnType<typeof setInterval>;
 
   hovering: boolean = false;
   fullscreen: boolean = false;
@@ -30,190 +32,112 @@ export class VideoComponent implements OnDestroy, AfterViewInit {
   panelVisible: boolean = false;
   infoVisible: boolean = false;
 
-  constructor(public videoService: VideoService, private profileService: ProfileService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly profileService = inject(ProfileService);
+  readonly videoService = inject(VideoService);
 
+  /** Creates video.js player. */
   ngAfterViewInit(): void {
-    this.initPlayer();
-  }
-
-  initPlayer(): void {
-    const videoElement = this.videoPlayer.nativeElement;
-    this.initializePlayer(videoElement);
-    this.attachEventListeners();
-    this.setInitialVolume(0.4);
-  }
-
-  initializePlayer(videoElement: HTMLElement): void {
-    this.videoJsPlayer = videojs(videoElement, {
+    this.videoJsPlayer = videojs(this.videoPlayer.nativeElement, {
       controls: true,
       preload: 'auto',
       muted: true,
       fluid: true,
       disablePictureInPicture: true,
-      sources: [
-        {
-          src: this.video.hlsPlaylistUrl,
-          type: 'application/x-mpegURL'
-        }
-      ]
+      sources: [{ src: this.video.hlsPlaylistUrl, type: 'application/x-mpegURL' }]
     });
+    this.videoJsPlayer.on('fullscreenchange', () => this.handleFullscreenChange());
+    this.videoJsPlayer.volume(0.4);
   }
 
-  attachEventListeners(): void {
-    this.videoJsPlayer.on('fullscreenchange', this.handleFullscreenChange.bind(this));
-  }
-
+  /** Restarts with sound in fullscreen; resets tile when leaving. */
   handleFullscreenChange(): void {
-    if (this.videoJsPlayer.isFullscreen()) {
-      this.onEnterFullscreen();
-      this.fullscreen = true;
+    const player = this.videoJsPlayer;
+    if (!player) return;
+
+    this.fullscreen = !!player.isFullscreen();
+    if (this.fullscreen) {
+      player.muted(true);
+      player.currentTime(0);
+      this.fadeInVolume();
     } else {
-      this.onExitFullscreen();
-      this.fullscreen = false;
       clearInterval(this.volumeInterval);
+      this.hovering = false;
+      this.panelVisible = false;
+      this.stopVideo();
+      this.thumbnailVisible = true;
     }
+    this.cdr.detectChanges();
   }
 
-  setInitialVolume(volume: number): void {
-    this.videoJsPlayer.volume(volume);
-  }
-
+  /** Starts at 0.4 volume, fades up to 1. */
   fadeInVolume(): void {
+    const player = this.videoJsPlayer;
+    if (!player) return;
+
     const targetVolume = 1;
-    const increment = 0.05;
-    const interval = 1000;
     let currentVolume = 0.4;
 
-    this.startPlaybackWithInitialVolume(currentVolume);
-    this.clearVolumeInterval();
+    player.muted(false);
+    player.volume(currentVolume);
+    player.play();
+    clearInterval(this.volumeInterval);
 
     this.volumeInterval = setInterval(() => {
-      currentVolume = Math.min(currentVolume + increment, targetVolume);
-      this.adjustVolume(currentVolume, targetVolume);
-    }, interval);
-  }
-
-  startPlaybackWithInitialVolume(volume: number): void {
-    this.videoJsPlayer.muted(false);
-    this.setInitialVolume(volume);
-    this.videoJsPlayer.play();
-  }
-
-  adjustVolume(currentVolume: number, targetVolume: number): void {
-    if (currentVolume < targetVolume) {
-      this.videoJsPlayer.volume(currentVolume);
-    } else {
-      this.clearVolumeInterval();
-    }
-  }
-
-  clearVolumeInterval(): void {
-    if (this.volumeInterval) {
-      clearInterval(this.volumeInterval);
-    }
-  }
-
-  onEnterFullscreen(): void {
-    if (!this.videoJsPlayer) return;
-    this.prepareFullscreen();
-    this.fadeInVolume();
-  }
-
-  onExitFullscreen(): void {
-    if (!this.videoJsPlayer) return;
-    this.resetPanel();
-    this.stopVideo();
-    this.showThumbnail();
-  }
-
-  onHover(): void {
-    this.clearVolumeFade();
-    this.showPanel();
-    this.clearVideoStartTimeout();
-    this.startVideoAfterDelay();
-  }
-
-  onLeave(): void {
-    this.resetHoverState();
-    this.clearVideoStartTimeout();
-    this.clearVideoStopTimeout();
-    this.clearVolumeFade();
-    if (!this.fullscreen) {
-      this.showThumbnail();
-      this.stopVideo();
-    }
-  }
-
-  stopVideoAfterTimeout(): void {
-    this.clearVideoStopTimeout();
-    this.videoStopTimeout = setTimeout(() => {
-      if (this.videoJsPlayer && !this.fullscreen) {
-        this.pauseAndResetVideo();
-      }
-    }, 30000);
-  }
-
-  private prepareFullscreen(): void {
-    this.videoJsPlayer.muted(true);
-    this.videoJsPlayer.currentTime(0);
-  }
-
-  private resetPanel(): void {
-    this.hovering = false;
-    this.panelVisible = false;
-  }
-
-  private showPanel(): void {
-    this.panelVisible = true;
-  }
-
-  private resetHoverState(): void {
-    this.hovering = false;
-    this.panelVisible = false;
-  }
-
-  private showThumbnail(): void {
-    this.thumbnailVisible = true;
-  }
-
-  private startVideoAfterDelay(): void {
-    this.videoStartTimeout = setTimeout(() => {
-      if (this.videoJsPlayer.readyState() >= 2 && !this.fullscreen) {
-        this.hideThumbnail();
-        this.fadeInVolume();
-        this.hovering = true;
-        this.stopVideoAfterTimeout();
+      currentVolume = Math.min(currentVolume + 0.05, targetVolume);
+      if (currentVolume < targetVolume) {
+        player.volume(currentVolume);
+      } else {
+        clearInterval(this.volumeInterval);
       }
     }, 1000);
   }
 
-  private hideThumbnail(): void {
-    this.thumbnailVisible = false;
-  }
-
-  private pauseAndResetVideo(): void {
-    this.videoJsPlayer.pause();
-    this.videoJsPlayer.currentTime(0);
-  }
-
-  private clearVideoStartTimeout(): void {
-    clearTimeout(this.videoStartTimeout);
-  }
-
-  private clearVideoStopTimeout(): void {
-    clearTimeout(this.videoStopTimeout);
-  }
-
-  private clearVolumeFade(): void {
+  /** Shows panel, starts preview after `HOVER_DELAY`. */
+  onHover(): void {
     clearInterval(this.volumeInterval);
+    clearTimeout(this.videoStartTimeout);
+    this.panelVisible = true;
+
+    this.videoStartTimeout = setTimeout(() => {
+      if ((this.videoJsPlayer?.readyState() ?? 0) >= 2 && !this.fullscreen) {
+        this.thumbnailVisible = false;
+        this.fadeInVolume();
+        this.hovering = true;
+        this.stopVideoAfterTimeout();
+        this.cdr.detectChanges();
+      }
+    }, this.HOVER_DELAY);
   }
 
+  /** Hides panel, stops preview (unless fullscreen). */
+  onLeave(): void {
+    this.hovering = false;
+    this.panelVisible = false;
+    clearTimeout(this.videoStartTimeout);
+    clearTimeout(this.videoStopTimeout);
+    clearInterval(this.volumeInterval);
+    if (!this.fullscreen) {
+      this.thumbnailVisible = true;
+      this.stopVideo();
+    }
+  }
+
+  /** Pauses and rewinds preview after `PLAY_DURATION`. */
+  stopVideoAfterTimeout(): void {
+    clearTimeout(this.videoStopTimeout);
+    this.videoStopTimeout = setTimeout(() => {
+      if (!this.fullscreen) this.stopVideo();
+    }, this.PLAY_DURATION);
+  }
+
+  /** Pauses and rewinds. */
   stopVideo(): void {
-    if (!this.videoJsPlayer) return;
-    this.videoJsPlayer.pause();
-    this.videoJsPlayer.currentTime(0);
+    this.videoJsPlayer?.pause();
+    this.videoJsPlayer?.currentTime(0);
   }
 
+  /** True if video is in the liked list. */
   liked(): boolean {
     const likedList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
     return likedList.includes(this.video.hlsPlaylistUrl);
@@ -228,6 +152,9 @@ export class VideoComponent implements OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy(): void {
-    if (this.videoJsPlayer) { this.videoJsPlayer.dispose(); }
+    clearTimeout(this.videoStartTimeout);
+    clearTimeout(this.videoStopTimeout);
+    clearInterval(this.volumeInterval);
+    this.videoJsPlayer?.dispose();
   }
 }

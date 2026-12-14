@@ -1,40 +1,42 @@
-import { Component } from '@angular/core';
-import { AlertService } from '@services/alert.service';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Alert } from '../interfaces/alert.interface';
-import { fadeInAlert } from '@utils/animations';
+import { Subscription } from 'rxjs';
+import { AlertService } from '../services/alert.service';
+
+import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-alert-box',
-  standalone: true,
   imports: [CommonModule],
   templateUrl: './alert-box.component.html',
-  styleUrl: './alert-box.component.scss',
-  animations: [fadeInAlert]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './alert-box.component.scss'
 })
-
-export class AlertBoxComponent {
+export class AlertBoxComponent implements OnInit, OnDestroy {
   message: string = '';
   type: 'success' | 'error' | 'info' | 'warning' = 'info';
 
-  constructor(private alertService: AlertService) {}
+  private alertSub?: Subscription;
 
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly alert = inject(AlertService);
+
+  /** Shows incoming alerts; service clears them. */
   ngOnInit(): void {
-    this.alertService.getAlert().subscribe((alert: Alert | null) => {
-      if (alert) {
-        this.message = alert.message;
-        this.type = alert.type;
-        setTimeout(() => {
-          this.close();
-        }, 2750);
-      } else {
-        this.message = '';
-        this.type = 'info';
-      }
+    this.alertSub = this.alert.getAlert().subscribe((alert: Interfaces.Alert | null) => {
+      this.message = alert?.message ?? '';
+      this.type = alert?.type ?? 'info';
+      this.cdr.detectChanges();
     });
   }
 
+  /** Hides alert. */
   close() {
-    this.message = '';
+    this.alert.clearAlert();
+  }
+
+  /** Stops alert listener. */
+  ngOnDestroy(): void {
+    this.alertSub?.unsubscribe();
   }
 }

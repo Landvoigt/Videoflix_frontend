@@ -1,43 +1,30 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { VideoService } from '@services/video.service';
-import { VideoComponent } from '@video/video.component';
-import { VideoData } from '@interfaces/video.interface';
-import { ProfileService } from '@services/profile.service';
-import { fadeInOut, staggeredFadeIn } from '@utils/animations';
+import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { VideoComponent } from '../../video/video.component';
+import { VideoService } from '../../services/video.service';
+import { ProfileService } from '../../services/profile.service';
+
+import * as Interfaces from '../../interfaces';
 
 @Component({
   selector: 'app-playlist',
-  standalone: true,
-  imports: [CommonModule, VideoComponent],
+  imports: [VideoComponent],
   templateUrl: './playlist.component.html',
-  styleUrl: './playlist.component.scss',
-  animations: [staggeredFadeIn, fadeInOut]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './playlist.component.scss'
 })
 export class PlaylistComponent implements OnInit {
-  videoData: VideoData[] = [];
+  videoData: Interfaces.VideoData[] = [];
   viewList: string[] = [];
   loading: boolean = true;
 
-  constructor(private videoService: VideoService, private profileService: ProfileService) { }
+  private readonly videoService = inject(VideoService);
+  private readonly profileService = inject(ProfileService);
 
+  /** Reads liked videos of current profile from cache (fetches if empty). */
   ngOnInit(): void {
-    this.getViewList();
-    this.getVideoDataByCategory();
-  }
-
-  getViewList() {
-    const currentProfile = this.profileService.currentProfileSubject.value;
-    this.viewList = currentProfile.liked_list;
-  }
-
-  getVideoDataByCategory(): void {
+    this.viewList = this.profileService.currentProfileSubject.value?.liked_list ?? [];
     this.videoData = this.videoService.getVideoDataByUrls(this.viewList);
-    
-    if (this.videoData.length === 0) {
-      this.videoService.fetchVideoData(true);
-    }
-
+    if (this.videoData.length === 0) this.videoService.fetchVideoData(true);
     this.loading = false;
   }
 }

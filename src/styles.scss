@@ -1,55 +1,53 @@
-@use 'assets/scss/fonts/fonts.scss';
+@use 'sass:meta';
 
-@use 'assets/scss/keyframes/keyframes.scss';
+// Global partials live in the components layer so Tailwind utilities still win over them (as in Tailwind v3).
+@layer components {
+    @include meta.load-css('assets/scss/fonts/fonts.scss');
 
-@use 'assets/scss/utils/helper.scss';
-@use 'assets/scss/utils/scrollbar.scss';
+    @include meta.load-css('assets/scss/keyframes/keyframes.scss');
+    @include meta.load-css('assets/scss/animations/animations.scss');
 
-@use "assets/scss/elements/buttons.scss";
-@use "assets/scss/elements/inputs.scss";
-@use "assets/scss/elements/links.scss";
-@use "assets/scss/elements/loading.scss";
+    @include meta.load-css('assets/scss/utils/helper.scss');
+    @include meta.load-css('assets/scss/utils/scrollbar.scss');
 
-@use "assets/scss/core/form.scss";
-@use "assets/scss/core/logo.scss";
+    @include meta.load-css('assets/scss/elements/buttons.scss');
+    @include meta.load-css('assets/scss/elements/inputs.scss');
+    @include meta.load-css('assets/scss/elements/links.scss');
+    @include meta.load-css('assets/scss/elements/loading.scss');
 
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+    @include meta.load-css('assets/scss/core/form.scss');
+    @include meta.load-css('assets/scss/core/logo.scss');
 
-html,
-body {
-    height: 100%;
-    background-color: rgb(29, 29, 29);
-}
+    .custom-left-extra {
+        left: -40rem;
 
-.custom-left-extra {
-    left: -40rem;
+        @media(max-width: 835px) {
+            left: -30rem;
+        }
 
-    @media(max-width: 835px) {
-        left: -30rem;
+        @media(max-width: 639px) {
+            left: -20rem;
+        }
     }
 
-    @media(max-width: 639px) {
-        left: -20rem;
+    .opa-022 {
+        opacity: 0.22 !important;
+
+        @media(max-width: 639px) {
+            opacity: 0.35 !important;
+        }
+    }
+
+    .video-box-wrapper {
+        display: flex;
+        flex-wrap: wrap;
     }
 }
 
-.opa-022 {
-    opacity: 0.22 !important;
-
-    @media(max-width: 639px) {
-        opacity: 0.35 !important;
-    }
-}
-
-.video-box-wrapper {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-app-video {
-    @media(max-width: 768px) {
-        // width: calc(100% - 8.5rem);
+@layer base {
+    html,
+    body {
+        height: 100%;
+        background-color: rgb(29, 29, 29);
     }
 }

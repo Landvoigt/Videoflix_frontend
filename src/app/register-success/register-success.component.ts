@@ -1,18 +1,13 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { fadeIn } from '@utils/animations';
-import { NavigationService } from '@services/navigation.service';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { NavigationService } from '../services/navigation.service';
 
 @Component({
   selector: 'app-register-success',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './register-success.component.html',
-  styleUrl: './register-success.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './register-success.component.scss'
 })
 export class RegisterSuccessComponent {
-
-  constructor(public navService: NavigationService) { }
-
+  readonly navService = inject(NavigationService);
 }

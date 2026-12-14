@@ -1,25 +1,27 @@
-import { Component } from '@angular/core';
-import { fadeIn } from '@utils/animations';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
-import { NavigationService } from '@services/navigation.service';
+import { NavigationService } from '../services/navigation.service';
 
 @Component({
   selector: 'app-policy',
-  standalone: true,
-  imports: [CommonModule, NavbarComponent, FooterComponent],
+  imports: [NavbarComponent, FooterComponent],
   templateUrl: './policy.component.html',
-  styleUrl: './policy.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './policy.component.scss'
 })
 export class PolicyComponent {
   closeMenu: boolean = false;
 
-  constructor(public navService: NavigationService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  readonly navService = inject(NavigationService);
 
+  /** Pulses `closeMenu` so the navbar closes its menus. */
   closeUserMenu() {
     this.closeMenu = true;
-    setTimeout(() => this.closeMenu = false, 10);
+    setTimeout(() => {
+      this.closeMenu = false;
+      this.cdr.detectChanges();
+    }, 10);
   }
 }

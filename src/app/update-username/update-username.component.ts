@@ -1,55 +1,57 @@
-import { Component } from '@angular/core';
-import { fadeIn } from '@utils/animations';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-import { UpdateUsernameFormModel } from '../interfaces/auth.interface';
-import { AlertService } from '@services/alert.service';
-import { ErrorService } from '@services/error.service';
-import { NavigationService } from '@services/navigation.service';
-import { RestService } from '@services/rest.service';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { RestService } from '../services/rest.service';
+import { AlertService } from '../services/alert.service';
+import { ErrorService } from '../services/error.service';
+import { NavigationService } from '../services/navigation.service';
+
+import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-update-username',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './update-username.component.html',
-  styleUrl: './update-username.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './update-username.component.scss'
 })
 export class UpdateUsernameComponent {
-  public updateUsernameForm: FormGroup<UpdateUsernameFormModel> = new FormGroup<UpdateUsernameFormModel>(
-    {
-      username: new FormControl(null, [Validators.required]),
-    }
-  );
+  readonly updateUsernameForm = new FormGroup<Interfaces.UpdateUsernameFormModel>({
+    username: new FormControl(null, [Validators.required, Validators.minLength(3)]),
+  });
 
   loading: boolean = false;
 
-  constructor(
-    public navService: NavigationService,
-    private restService: RestService,
-    private errorService: ErrorService,
-    private alertService: AlertService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly rest = inject(RestService);
+  private readonly error = inject(ErrorService);
+  private readonly alert = inject(AlertService);
+  readonly navService = inject(NavigationService);
 
   get usernameFormField() {
     return this.updateUsernameForm.get('username');
   }
 
+  /** Saves new username, opens profile selection. */
   onSubmit() {
-    if (this.updateUsernameForm.valid) {
-      const { username } = this.updateUsernameForm.value;
-      this.loading = true;
-      this.restService.updateUsername(username!).subscribe({
+    if (this.updateUsernameForm.invalid) return;
+
+    const { username } = this.updateUsernameForm.value;
+    this.setLoading(true);
+    this.rest.updateUsername(username!)
+      .pipe(finalize(() => this.setLoading(false)))
+      .subscribe({
         next: () => {
-          this.alertService.showAlert('Username updated successfully!', 'success');
+          this.alert.showAlert('Username updated successfully!', 'success');
           this.navService.profiles();
-          this.loading = false;
         },
-        error: (err) => {
-          this.errorService.handleUpdateUsernameError(err);
-          this.loading = false;
-        }
+        error: (err) => this.error.handleUpdateUsernameError(err)
       });
-    }
+  }
+
+  /** Sets loading flag, re-renders. */
+  private setLoading(value: boolean): void {
+    this.loading = value;
+    this.cdr.detectChanges();
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
 
@@ -6,201 +6,72 @@ import { Location } from '@angular/common';
   providedIn: 'root'
 })
 export class NavigationService {
+  private readonly router = inject(Router);
+  private readonly locate = inject(Location);
 
-  constructor(private router: Router, private location: Location) { }
-
-  // back() {
-  //   this.location.back();
-  // }
-
-  // welcome() {
-  //   this.router.navigate(['/welcome']);
-  // }
-
-  // login() {
-  //   this.router.navigate(['/login']);
-  // }
-
-  // register() {
-  //   this.router.navigate(['/register']);
-  // }
-
-  // registerSuccess() {
-  //   this.router.navigate(['/register_success']);
-  // }
-
-  // sendMail() {
-  //   this.router.navigate(['/send_mail']);
-  // }
-
-  // updateUsername() {
-  //   this.router.navigate(['/update_username']);
-  // }
-
-  // profiles() {
-  //   this.router.navigate(['/selection']);
-  // }
-
-  // main() {
-  //   this.router.navigate(['/mainpage']);
-  // }
-
-  // imprint() {
-  //   this.router.navigate(['/imprint']);
-  // }
-
-  // contact() {
-  //   this.router.navigate(['/contact']);
-  // }
-
-  // policy() {
-  //   this.router.navigate(['/policy']);
-  // }
-
-  // error(params: any) {
-  //   this.router.navigate(['/error'], params);
-  // }
-
-
-
-
-  private logNavigation(action: string, success: boolean, error: any = null) {
-    if (success) {
-      console.log(`[NavigationService] Navigation to ${action} was successful.`);
-    } else {
-      console.error(`[NavigationService] Error navigating to ${action}:`, error);
-    }
-  }
-
+  /** Browser back. */
   back() {
-    try {
-      console.log('[NavigationService] Back button clicked.');
-      this.location.back();
-      this.logNavigation('back', true);
-    } catch (error) {
-      this.logNavigation('back', false, error);
-    }
+    this.locate.back();
   }
 
+  /** Opens landing page. */
   welcome() {
-    try {
-      console.log('[NavigationService] Navigating to Welcome page.');
-      this.router.navigate(['/welcome']);
-      this.logNavigation('welcome', true);
-    } catch (error) {
-      this.logNavigation('welcome', false, error);
-    }
+    this.router.navigate(['/welcome']);
   }
 
+  /** Opens login. */
   login() {
-    try {
-      console.log('[NavigationService] Navigating to Login page.');
-      this.router.navigate(['/login']);
-      this.logNavigation('login', true);
-    } catch (error) {
-      this.logNavigation('login', false, error);
-    }
+    this.router.navigate(['/login']);
   }
 
+  /** Opens registration. */
   register() {
-    try {
-      console.log('[NavigationService] Navigating to Register page.');
-      this.router.navigate(['/register']);
-      this.logNavigation('register', true);
-    } catch (error) {
-      this.logNavigation('register', false, error);
-    }
+    this.router.navigate(['/register']);
   }
 
+  /** Opens registration confirmation. */
   registerSuccess() {
-    try {
-      console.log('[NavigationService] Navigating to Register Success page.');
-      this.router.navigate(['/register_success']);
-      this.logNavigation('register_success', true);
-    } catch (error) {
-      this.logNavigation('register_success', false, error);
-    }
+    this.router.navigate(['/register_success']);
   }
 
+  /** Opens password reset request. */
   sendMail() {
-    try {
-      console.log('[NavigationService] Navigating to Send Mail page.');
-      this.router.navigate(['/send_mail']);
-      this.logNavigation('send_mail', true);
-    } catch (error) {
-      this.logNavigation('send_mail', false, error);
-    }
+    this.router.navigate(['/send_mail']);
   }
 
+  /** Opens username form. */
   updateUsername() {
-    try {
-      console.log('[NavigationService] Navigating to Update Username page.');
-      this.router.navigate(['/update_username']);
-      this.logNavigation('update_username', true);
-    } catch (error) {
-      this.logNavigation('update_username', false, error);
-    }
+    this.router.navigate(['/update_username']);
   }
 
+  /** Opens profile selection. */
   profiles() {
-    try {
-      console.log('[NavigationService] Navigating to Profiles page.');
-      this.router.navigate(['/selection']);
-      this.logNavigation('profiles', true);
-    } catch (error) {
-      this.logNavigation('profiles', false, error);
-    }
+    this.router.navigate(['/selection']);
   }
 
+  /** Opens main page. */
   main() {
-    try {
-      console.log('[NavigationService] Navigating to Main page.');
-      this.router.navigate(['/mainpage']);
-      this.logNavigation('mainpage', true);
-    } catch (error) {
-      this.logNavigation('mainpage', false, error);
-    }
+    this.router.navigate(['/mainpage']);
   }
 
+  /** Opens imprint. */
   imprint() {
-    try {
-      console.log('[NavigationService] Navigating to Imprint page.');
-      this.router.navigate(['/imprint']);
-      this.logNavigation('imprint', true);
-    } catch (error) {
-      this.logNavigation('imprint', false, error);
-    }
+    this.router.navigate(['/imprint']);
   }
 
+  /** Opens contact form. */
   contact() {
-    try {
-      console.log('[NavigationService] Navigating to Contact page.');
-      this.router.navigate(['/contact']);
-      this.logNavigation('contact', true);
-    } catch (error) {
-      this.logNavigation('contact', false, error);
-    }
+    this.router.navigate(['/contact']);
   }
 
+  /** Opens privacy policy. */
   policy() {
-    try {
-      console.log('[NavigationService] Navigating to Policy page.');
-      this.router.navigate(['/policy']);
-      this.logNavigation('policy', true);
-    } catch (error) {
-      this.logNavigation('policy', false, error);
-    }
+    this.router.navigate(['/policy']);
   }
 
+  /** Opens error page with params. */
   error(params: any) {
-    try {
-      console.log('[NavigationService] Navigating to Error page.');
-      this.router.navigate(['/error'], params);
-      this.logNavigation('error', true);
-    } catch (error) {
-      this.logNavigation('error', false, error);
-    }
+    this.router.navigate(['/error'], params);
   }
-
 
 }

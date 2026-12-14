@@ -1,48 +1,42 @@
-import { RouterModule, Routes } from '@angular/router';
-import { NgModule } from '@angular/core';
-import { MainpageComponent } from './mainpage/mainpage.component';
+import { inject } from '@angular/core';
+import { Routes } from '@angular/router';
+import { FrontpageComponent } from './frontpage/frontpage.component';
 import { LoginComponent } from './login/login.component';
 import { RegisterComponent } from './register/register.component';
-import { ResetPasswordComponent } from './reset-password/reset-password.component';
-import { VideoComponent } from './video/video.component';
-import { SendMailComponent } from './send-mail/send-mail.component';
-import { ErrorPageComponent } from './error-page/error-page.component';
-import { AuthGuard, RedirectGuard } from './auth/auth.guard';
-import { ProfilesComponent } from './profiles/profiles.component';
 import { RegisterSuccessComponent } from './register-success/register-success.component';
-import { FrontpageComponent } from './frontpage/frontpage.component';
-import { ContactComponent } from './contact/contact.component';
-import { ImprintComponent } from './imprint/imprint.component';
-import { PolicyComponent } from './policy/policy.component';
+import { SendMailComponent } from './send-mail/send-mail.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { UpdateUsernameComponent } from './update-username/update-username.component';
+import { ProfilesComponent } from './profiles/profiles.component';
+import { MainpageComponent } from './mainpage/mainpage.component';
 import { DashboardComponent } from './mainpage/dashboard/dashboard.component';
+import { VideoComponent } from './video/video.component';
+import { ErrorPageComponent } from './error-page/error-page.component';
+import { AuthService } from './services/auth.service';
+
+const loggedIn = () => inject(AuthService).canActivate();
+const loggedOut = () => inject(AuthService).redirectIfLoggedIn();
 
 export const routes: Routes = [
-    { path: '', redirectTo: '/welcome', pathMatch: 'full' },
+    { path: '', redirectTo: 'welcome', pathMatch: 'full' },
 
     { path: 'welcome', component: FrontpageComponent },
-    { path: 'login', component: LoginComponent, canActivate: [RedirectGuard] },
-    { path: 'register', component: RegisterComponent, canActivate: [RedirectGuard] },
-    { path: 'register_success', component: RegisterSuccessComponent, canActivate: [RedirectGuard] },
-    { path: 'send_mail', component: SendMailComponent, canActivate: [RedirectGuard] },
-    { path: 'reset_password', component: ResetPasswordComponent, canActivate: [RedirectGuard] },
-    { path: 'update_username', component: UpdateUsernameComponent, canActivate: [AuthGuard] },
-    { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
+    { path: 'login', component: LoginComponent, canActivate: [loggedOut] },
+    { path: 'register', component: RegisterComponent, canActivate: [loggedOut] },
+    { path: 'register_success', component: RegisterSuccessComponent, canActivate: [loggedOut] },
+    { path: 'send_mail', component: SendMailComponent, canActivate: [loggedOut] },
+    { path: 'reset_password', component: ResetPasswordComponent, canActivate: [loggedOut] },
+    { path: 'update_username', component: UpdateUsernameComponent, canActivate: [loggedIn] },
+    { path: 'dashboard', component: DashboardComponent, canActivate: [loggedIn] },
 
-    { path: 'selection', component: ProfilesComponent, canActivate: [AuthGuard] },
-    { path: 'mainpage', component: MainpageComponent, canActivate: [AuthGuard] },
-    { path: 'video', component: VideoComponent, canActivate: [AuthGuard] },
+    { path: 'selection', component: ProfilesComponent, canActivate: [loggedIn] },
+    { path: 'mainpage', component: MainpageComponent, canActivate: [loggedIn] },
+    { path: 'video', component: VideoComponent, canActivate: [loggedIn] },
 
-    { path: 'contact', component: ContactComponent },
-    { path: 'imprint', component: ImprintComponent },
-    { path: 'policy', component: PolicyComponent },
+    { path: 'contact', loadComponent: () => import('./contact/contact.component').then(m => m.ContactComponent) },
+    { path: 'imprint', loadComponent: () => import('./imprint/imprint.component').then(m => m.ImprintComponent) },
+    { path: 'policy', loadComponent: () => import('./policy/policy.component').then(m => m.PolicyComponent) },
 
     { path: 'error', component: ErrorPageComponent },
-    { path: '**', redirectTo: '/error' }
+    { path: '**', redirectTo: 'error' },
 ];
-
-@NgModule({
-    imports: [RouterModule.forRoot(routes)],
-    exports: [RouterModule]
-})
-export class AppRoutingModule { }

@@ -1,22 +1,25 @@
-import { Component } from '@angular/core';
-import { fadeIn } from '@utils/animations';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
 
 @Component({
   selector: 'app-imprint',
-  standalone: true,
-  imports: [CommonModule, NavbarComponent, FooterComponent],
+  imports: [NavbarComponent, FooterComponent],
   templateUrl: './imprint.component.html',
-  styleUrl: './imprint.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './imprint.component.scss'
 })
 export class ImprintComponent {
   closeMenu: boolean = false;
 
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  /** Pulses `closeMenu` so the navbar closes its menus. */
   closeUserMenu() {
     this.closeMenu = true;
-    setTimeout(() => this.closeMenu = false, 10);
+    setTimeout(() => {
+      this.closeMenu = false;
+      this.cdr.detectChanges();
+    }, 10);
   }
 }

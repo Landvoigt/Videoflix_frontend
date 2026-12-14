@@ -1,159 +1,94 @@
+import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { AlertService } from './alert.service';
 import { Observable, throwError } from 'rxjs';
+import { AlertService } from './alert.service';
 
-/**
- * ErrorService handles HTTP error responses and displays appropriate error messages.
- */
+type ErrorHandlers = { [status: number]: (error: HttpErrorResponse) => void };
+
 @Injectable({
   providedIn: 'root'
 })
 export class ErrorService {
+  readonly UNEXPECTED_ERROR: string = 'An unexpected error occurred. Please try again later.';
+  readonly NO_RESPONSE: string = 'The server did not respond. Please check your connection.';
 
-  constructor(private alertService: AlertService) { }
+  private readonly alert = inject(AlertService);
 
-  handleApiError(error: HttpErrorResponse): Observable<never> {
+  /** `catchError` handler for authorized API calls: alerts on 401, rethrows. */
+  readonly handleApiError = (error: HttpErrorResponse): Observable<never> => {
     if (error.status === 401) {
-      this.alertService.showAlert('You are not authorized!', 'error');
+      this.alert.showError('You are not authorized!');
     }
-    return throwError(() => { });
-  }
+    return throwError(() => error);
+  };
 
-  /**
-   * Handles HTTP errors based on status code and calls appropriate error handlers.
-   * @param error The HttpErrorResponse object containing error details.
-   * @param errorHandlers An object mapping HTTP status codes to error handling functions.
-   */
-  handleHttpError(error: HttpErrorResponse, errorHandlers: { [key: number]: (error: HttpErrorResponse) => void }): void {
+  /** Runs handler for status; falls back to generic messages. */
+  handleHttpError(error: HttpErrorResponse, errorHandlers: ErrorHandlers): void {
     if (error.status === 0) {
-      this.showAlert('The server did not respond. Please check your connection.');
+      this.alert.showError(this.NO_RESPONSE);
+      return;
+    }
+    const errorHandler = errorHandlers[error.status];
+    if (errorHandler) {
+      errorHandler(error);
     } else {
-      const errorHandler = errorHandlers[error.status];
-      if (errorHandler) {
-        errorHandler(error);
-      } else {
-        this.showAlert('An unexpected error occurred. Please try again later.');
-      }
+      this.alert.showError(this.UNEXPECTED_ERROR);
     }
   }
 
-
-  /**
-   * Handles register specific HTTP errors.
-   * @param error The HttpErrorResponse object containing register error details.
-   */
+  /** Register errors. */
   handleRegisterError(error: HttpErrorResponse): void {
-    const errorHandlers = {
-      400: (error: HttpErrorResponse) => {
-        this.showAlert('Email and password are required.');
-      },
-      409: (error: HttpErrorResponse) => {
-        this.showAlert('This user already exists.');
-      },
-      500: (error: HttpErrorResponse) => {
-        this.showAlert('Error creating user. Please try again later.');
-      }
-    };
-    this.handleHttpError(error, errorHandlers);
+    this.handleHttpError(error, {
+      400: () => this.alert.showError('Email and password are required.'),
+      409: () => this.alert.showError('This user already exists.'),
+      500: () => this.alert.showError('Error creating user. Please try again later.'),
+    });
   }
 
-
-  /**
-   * Handles login specific HTTP errors.
-   * @param error The HttpErrorResponse object containing login error details.
-   */
+  /** Login errors. */
   handleLoginError(error: HttpErrorResponse): void {
-    const errorHandlers = {
-      400: (error: HttpErrorResponse) => {
-        if (error.error.error === 'Please provide email or username and password') {
-          this.showAlert('Please provide email or username and password.');
-        } else if (error.error.error === 'Invalid email') {
-          this.showAlert('Invalid email!');
-        } else if (error.error.error === 'Invalid username') {
-          this.showAlert('Invalid username!');
-        } else {
-          this.showAlert('An unexpected error occurred. Please try again later.');
-        }
+    this.handleHttpError(error, {
+      400: (err) => {
+        const messages: Record<string, string> = {
+          'Please provide email or username and password': 'Please provide email or username and password.',
+          'Invalid email': 'Invalid email!',
+          'Invalid username': 'Invalid username!',
+        };
+        this.alert.showError(messages[err.error?.error] ?? this.UNEXPECTED_ERROR);
       },
-      401: () => {
-        this.showAlert('Invalid password!');
-      },
-      403: () => {
-        this.showAlert('Not verified. Please verify your email first.');
-      }
-    };
-    this.handleHttpError(error, errorHandlers);
+      401: () => this.alert.showError('Invalid password!'),
+      403: () => this.alert.showError('Not verified. Please verify your email first.'),
+    });
   }
 
-
-  /**
-   * Handles send mail specific HTTP errors.
-   * @param error The HttpErrorResponse object containing send mail error details.
-   */
+  /** Password reset mail errors. */
   handleSendMailError(error: HttpErrorResponse): void {
-    const errorHandlers = {
-      400: (error: HttpErrorResponse) => {
-        this.showAlert('No existing user with the given email.');
-      }
-    };
-    this.handleHttpError(error, errorHandlers);
+    this.handleHttpError(error, {
+      400: () => this.alert.showError('No existing user with the given email.'),
+    });
   }
 
-
-  /**
-   * Handles reset password specific HTTP errors.
-   * @param error The HttpErrorResponse object containing reset password error details.
-   */
+  /** Password reset errors. */
   handleResetPasswordError(error: HttpErrorResponse): void {
-    const errorHandlers = {
-      400: (error: HttpErrorResponse) => {
-        this.showAlert('No existing user with the given email.');
-      }
-    };
-    this.handleHttpError(error, errorHandlers);
+    this.handleHttpError(error, {
+      400: () => this.alert.showError('No existing user with the given email.'),
+    });
   }
 
-
-  /**
-   * Handles update username specific HTTP errors.
-   * @param {HttpErrorResponse} error - The HttpErrorResponse object containing update username error details.
-   */
+  /** Username update errors. */
   handleUpdateUsernameError(error: HttpErrorResponse): void {
-    const errorHandlers = {
-      400: (error: HttpErrorResponse) => {
-        this.alertService.showAlert('New username is required.', 'error');
-      },
-      409: (error: HttpErrorResponse) => {
-        this.alertService.showAlert('Username already taken.', 'error');
-      }
-    };
-    this.handleHttpError(error, errorHandlers);
+    this.handleHttpError(error, {
+      400: () => this.alert.showError('New username is required.'),
+      409: () => this.alert.showError('Username already taken.'),
+    });
   }
 
-
-  /**
-   * Handles contact form submission specific HTTP errors.
-   * @param {HttpErrorResponse} error - The HttpErrorResponse object containing contact form error details.
-   */
+  /** Contact form errors. */
   handleContactError(error: HttpErrorResponse): void {
-    const errorHandlers = {
-      400: (error: HttpErrorResponse) => {
-        this.alertService.showAlert('Invalid data submitted. Please check your inputs.', 'error');
-      },
-      500: (error: HttpErrorResponse) => {
-        this.alertService.showAlert('Server error. Please try again later.', 'error');
-      }
-    };
-    this.handleHttpError(error, errorHandlers);
+    this.handleHttpError(error, {
+      400: () => this.alert.showError('Invalid data submitted. Please check your inputs.'),
+      500: () => this.alert.showError('Server error. Please try again later.'),
+    });
   }
 
-
-  /**
-   * Displays an alert message using the AlertService.
-   * @param message The message to display in the alert.
-   */
-  showAlert(message: string) {
-    this.alertService.showAlert(message, 'error');
-  }
 }

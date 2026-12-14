@@ -1,50 +1,51 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { fadeIn } from '@utils/animations';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Profile, ProfileImages } from '../../models/profile.model';
-import { RestService } from '@services/rest.service';
+import { Observable, finalize } from 'rxjs';
+import { RestService } from '../services/rest.service';
+
+import * as Models from '../models';
 
 @Component({
   selector: 'app-dialog-create-profile',
-  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './dialog-create-profile.component.html',
-  styleUrl: './dialog-create-profile.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './dialog-create-profile.component.scss'
 })
 export class DialogCreateProfileComponent implements OnInit {
   @Input() isEdit: boolean = false;
   @Input() currentProfileId: number | null = null;
 
-  @Output() closeDialog = new EventEmitter<any>();
+  @Output() closeDialog = new EventEmitter<void>();
 
-  profile: Profile = new Profile('', 0);
-  profileImages: any[] = ProfileImages;
+  profile: Models.Profile = new Models.Profile('', 0);
+  profileImages: string[] = Models.ProfileImages;
 
   selectedImage: string | null = null;
   selectedImageIndex: number | null = null;
-  profileName: string = '';
   loading: boolean = false;
-  loadingBtn: string = 'add' || 'edit' || 'delete';
+  loadingBtn: 'add' | 'edit' | 'delete' = 'add';
 
-  constructor(private restService: RestService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly rest = inject(RestService);
 
+  /** Loads profile when editing. */
   ngOnInit(): void {
-    if (this.isEdit && this.currentProfileId) {
-      this.restService.getProfile(this.currentProfileId).subscribe({
-        next: (data) => {
-          this.profile = data;
-          this.selectedImageIndex = this.profile.avatar_id;
-          this.selectedImage = this.profileImages[this.selectedImageIndex];
-        },
-        error: (err) => {
-          console.error('Error fetching profile:', err);
-        }
-      });
-    }
+    if (!this.isEdit || !this.currentProfileId) return;
+
+    this.rest.getProfile(this.currentProfileId).subscribe({
+      next: (data) => {
+        this.profile = data;
+        this.selectedImageIndex = this.profile.avatar_id;
+        this.selectedImage = this.profileImages[this.selectedImageIndex];
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Error fetching profile:', err)
+    });
   }
 
+  /** Selects avatar, or deselects if already selected. */
   selectImage(index: number) {
     if (index === this.selectedImageIndex) {
       this.selectedImage = null;
@@ -55,74 +56,41 @@ export class DialogCreateProfileComponent implements OnInit {
     }
   }
 
+  /** Saves profile (create or update). */
   createOrEdit() {
+    this.profile.avatar_id = this.selectedImageIndex ?? 0;
     if (this.isEdit) {
-      this.update();
+      this.run('edit', this.rest.updateProfile(this.profile.id!, this.profile));
     } else {
-      this.create();
+      const { id, ...payload } = this.profile;
+      this.run('add', this.rest.addProfile(payload));
     }
   }
 
-  create() {
-    this.profile.avatar_id = this.selectedImageIndex ? this.selectedImageIndex : 0;
-    const profileToSend = { ...this.profile };
-    delete profileToSend.id;
-
-    this.addProfile(profileToSend);
-  }
-
-  update() {
-    this.profile.avatar_id = this.selectedImageIndex ? this.selectedImageIndex : 0;
-    this.updateProfile(this.profile.id!, this.profile);
-  }
-
+  /** Deletes profile. */
   delete() {
-    this.deleteProfile(this.profile.id!)
+    this.run('delete', this.rest.deleteProfile(this.profile.id!));
   }
 
-  addProfile(payload: any): void {
-    this.loading = true;
-    this.loadingBtn = 'add';
-    this.restService.addProfile(payload).subscribe({
-      error: (error) => {
-        console.error('Error adding profile:', error);
-      },
-      complete: () => {
-        this.loading = false;
-        this.closeDialog.emit();
-      }
-    });
-  }
-
-  updateProfile(id: number, payload: any): void {
-    this.loading = true;
-    this.loadingBtn = 'edit';
-    this.restService.updateProfile(id, payload).subscribe({
-      error: (error) => {
-        console.error(`Error updating profile ${id}:`, error);
-      },
-      complete: () => {
-        this.loading = false;
-        this.closeDialog.emit();
-      }
-    });
-  }
-
-  deleteProfile(id: number): void {
-    this.loading = true;
-    this.loadingBtn = 'delete';
-    this.restService.deleteProfile(id).subscribe({
-      error: (error) => {
-        console.error(`Error deleting profile ${id}:`, error);
-      },
-      complete: () => {
-        this.loading = false;
-        this.closeDialog.emit();
-      }
-    });
-  }
-
+  /** Closes dialog without saving. */
   close() {
-    this.closeDialog.emit(null);
+    this.closeDialog.emit();
+  }
+
+  /** Runs request with loading state on given button, closes dialog on success. */
+  private run(button: 'add' | 'edit' | 'delete', request: Observable<unknown>): void {
+    this.loading = true;
+    this.loadingBtn = button;
+    this.cdr.detectChanges();
+
+    request
+      .pipe(finalize(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      }))
+      .subscribe({
+        next: () => this.closeDialog.emit(),
+        error: (error) => console.error(`Error (${button}) profile:`, error)
+      });
   }
 }

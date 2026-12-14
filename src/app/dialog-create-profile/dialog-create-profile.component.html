@@ -1,50 +1,58 @@
-<div @fadeIn class="dialog-overlay" (click)="close()">
-    <div class="dialog text-center bg-gradient-to-r from-default-from to-default-to" (click)="$event.stopPropagation()">
+<div animate.enter="fade-in" class="dialog-overlay" (click)="close()">
+  <div class="dialog text-center bg-linear-to-r from-default-from to-default-to" (click)="$event.stopPropagation()">
 
-        <div class="btn-container px-2 py-2" (click)="close()">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class="size-5 sm:size-5 md:size-7 lg:size-7">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-            </svg>
-        </div>
+    <div class="btn-container px-2 py-2" (click)="close()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+        stroke="currentColor" class="size-5 sm:size-5 md:size-7 lg:size-7">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+      </svg>
+    </div>
 
-        <p class="text-base font-semibold text-accentColor text-2xl sm:text-2xl md:text-2xl lg:text-3xl mb-5">{{ isEdit ? 'Edit Profile' : 'Create Profile' }}</p>
-        <div class="space-y-6 mb-5 flex w-full justify-center">
-            <div class="mt-2 relative w-full input-box">
-                <input id="profileName" type="text" [(ngModel)]="profile.name" maxlength="25"
-                    placeholder="Profile Name..."
+    <p class="text-base font-semibold text-accentColor text-2xl sm:text-2xl md:text-2xl lg:text-3xl mb-5">{{ isEdit ? 'Edit Profile' : 'Create Profile' }}</p>
+    <div class="space-y-6 mb-5 flex w-full justify-center">
+      <div class="mt-2 relative w-full input-box">
+        <input id="profileName" type="text" [(ngModel)]="profile.name" maxlength="25"
+          placeholder="Profile Name..."
                     class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                     placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColor lg:text-lg lg:leading-6">
-            </div>
         </div>
-        <div class="dialog-body">
-            <ng-container *ngFor="let pic of profileImages; let i = index">
-                <div class="profile-image-wrapper">
-
-                    <!-- ToDo make slider at 768px -->
-                    <img (click)="selectImage(i)" [src]="pic" class="profile-image"
-                        [ngClass]="{'active' : selectedImage === pic, 'keep-opacity' : selectedImage === null}">
-                    <!-- -- -->
-                     
-                </div>
-            </ng-container>
+      </div>
+      <div class="dialog-body">
+        @for (pic of profileImages; track pic; let i = $index) {
+          <div class="profile-image-wrapper">
+            <!-- ToDo make slider at 768px -->
+            <img (click)="selectImage(i)" [src]="pic" class="profile-image"
+              [ngClass]="{'active' : selectedImage === pic, 'keep-opacity' : selectedImage === null}">
+              <!-- -- -->
+            </div>
+          }
         </div>
         <div class="dialog-footer" [ngClass]="{'dialog-edit-footer' : isEdit}">
-            <button *ngIf="isEdit" (click)="delete()" [disabled]="loading" class="submit-btn btn-delete flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
+          @if (isEdit) {
+<button (click)="delete()" [disabled]="loading" class="submit-btn btn-delete flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
                     leading-6 text-white shadow-lg hover:bg-accentColorHover focus-visible:outline 
                     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor 
                     disabled:opacity-60 disabled:hover:bg-accentColor">
-                <span *ngIf="!loading && loadingBtn === 'add' || 'edit'">Delete</span>
-                <div *ngIf="loading && loadingBtn === 'delete'" class="spinner"></div>
+              @if (!loading || loadingBtn !== 'delete') {
+                <span>Delete</span>
+              }
+              @if (loading && loadingBtn === 'delete') {
+                <div class="spinner"></div>
+              }
             </button>
-            <button (click)="createOrEdit()" [disabled]="!selectedImage || profile.name.length <= 2 || loading"
+          }
+          <button (click)="createOrEdit()" [disabled]="!selectedImage || profile.name.length <= 2 || loading"
                 [ngClass]="{'w-50' : !isEdit}" class="submit-btn flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
                     leading-6 text-white shadow-lg hover:bg-accentColorHover focus-visible:outline 
                     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor 
                     disabled:opacity-60 disabled:hover:bg-accentColor">
-                <span *ngIf="!loading || loadingBtn === 'delete'">{{ isEdit ? 'Edit' : 'Create' }}</span>
-                <div *ngIf="loading && loadingBtn !== 'delete'" class="spinner"></div>
-            </button>
+            @if (!loading || loadingBtn === 'delete') {
+              <span>{{ isEdit ? 'Edit' : 'Create' }}</span>
+            }
+            @if (loading && loadingBtn !== 'delete') {
+              <div class="spinner"></div>
+            }
+          </button>
         </div>
+      </div>
     </div>
-</div>

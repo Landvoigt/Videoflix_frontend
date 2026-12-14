@@ -1,40 +1,37 @@
-import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormsModule, FormGroup, Validators, AbstractControl, ValidatorFn, FormControl } from '@angular/forms';
-import { RestService } from '@services/rest.service';
-import { CommonModule } from '@angular/common';
-import { EmailRegex, PasswordRegex } from '@utils/regex';
-import { RegisterFormModel } from '../interfaces/auth.interface';
-import { ErrorService } from '@services/error.service';
-import { fadeIn } from '@utils/animations';
-import { NavigationService } from '@services/navigation.service';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ReactiveFormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { RestService } from '../services/rest.service';
+import { ErrorService } from '../services/error.service';
+import { NavigationService } from '../services/navigation.service';
+import { EmailRegex, PasswordRegex } from '../utils/regex';
+import { passwordMatchValidator } from '../utils/validators';
+
+import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-register',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './register.component.scss'
 })
 export class RegisterComponent {
-
-  public registerForm: FormGroup<RegisterFormModel> = new FormGroup<RegisterFormModel>(
+  readonly registerForm = new FormGroup<Interfaces.RegisterFormModel>(
     {
       email: new FormControl(null, [Validators.required, Validators.pattern(EmailRegex)]),
       password: new FormControl(null, [Validators.required, Validators.pattern(PasswordRegex)]),
       confirmPassword: new FormControl(null, [Validators.required]),
     },
-    {
-      validators: this.passwordMatchValidator('password', 'confirmPassword')
-    }
+    { validators: passwordMatchValidator('password', 'confirmPassword') }
   );
 
   loading: boolean = false;
 
-  constructor(
-    public navService: NavigationService,
-    private restService: RestService,
-    private errorService: ErrorService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly rest = inject(RestService);
+  private readonly error = inject(ErrorService);
+  readonly navService = inject(NavigationService);
 
   get emailFormField() {
     return this.registerForm.get('email');
@@ -48,35 +45,23 @@ export class RegisterComponent {
     return this.registerForm.get('confirmPassword');
   }
 
-  passwordMatchValidator(controlName: string, matchingControlName: string): ValidatorFn {
-    return (abstractControl: AbstractControl) => {
-      const control = abstractControl.get(controlName);
-      const matchingControl = abstractControl.get(matchingControlName);
+  /** Registers user, opens confirmation page. */
+  onSubmit() {
+    if (this.registerForm.invalid) return;
 
-      if (control && matchingControl && control.value !== matchingControl.value) {
-        matchingControl.setErrors({ passwordsDoNotMatch: true });
-        return { passwordsDoNotMatch: true };
-      } else {
-        matchingControl?.setErrors(null);
-        return null;
-      }
-    }
+    const { email, password } = this.registerForm.value;
+    this.setLoading(true);
+    this.rest.register(email!, password!)
+      .pipe(finalize(() => this.setLoading(false)))
+      .subscribe({
+        next: () => this.navService.registerSuccess(),
+        error: (err) => this.error.handleRegisterError(err)
+      });
   }
 
-  onSubmit() {
-    if (this.registerForm.valid) {
-      const { email, password } = this.registerForm.value;
-      this.loading = true;
-      this.restService.register(email!, password!).subscribe({
-        next: (response) => {
-          this.navService.registerSuccess();
-          this.loading = false;
-        },
-        error: (err) => {
-          this.errorService.handleRegisterError(err);
-          this.loading = false;
-        }
-      });
-    }
+  /** Sets loading flag, re-renders. */
+  private setLoading(value: boolean): void {
+    this.loading = value;
+    this.cdr.detectChanges();
   }
 }

@@ -1,68 +1,63 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
-import { VideoService } from '@services/video.service';
-import { fadeInOut } from '@utils/animations';
+import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { NavigationService } from '../services/navigation.service';
+import { VideoService } from '../services/video.service';
 
 @Component({
   selector: 'app-loading-screen',
-  standalone: true,
   imports: [],
   templateUrl: './loading-screen.component.html',
-  styleUrl: './loading-screen.component.scss',
-  animations: [fadeInOut]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './loading-screen.component.scss'
 })
-export class LoadingScreenComponent implements OnDestroy, AfterViewInit {
-  @ViewChild('loadingOverlay', { static: true }) loadingOverlay!: ElementRef;
+export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('loadingOverlay', { static: true }) loadingOverlay!: ElementRef<HTMLElement>;
 
-  private loadingTimeout!: any;
-  private hideLoadingTimeout!: any;
-  
-  private appLoadingSubscription!: Subscription;
+  readonly MAX_LOADING_TIME: number = 10000;
 
-  constructor(private videoService: VideoService, private router: Router) { }
+  private loadingTimeout?: ReturnType<typeof setTimeout>;
+  private hideLoadingTimeout?: ReturnType<typeof setTimeout>;
+  private appLoadingSub?: Subscription;
 
+  private readonly videoService = inject(VideoService);
+  private readonly nav = inject(NavigationService);
+
+  /** Shows/hides overlay with app loading state. */
   ngAfterViewInit() {
-    this.appLoadingSubscription = this.videoService.appLoading$.subscribe(isLoading => {
+    this.appLoadingSub = this.videoService.appLoading$.subscribe(isLoading => {
       if (isLoading) {
-        this.showLoadingAnimation();
+        this.show();
         this.startLoadingTimeout();
       } else {
-        this.hideLoadingAnimation();
-        this.clearLoadingTimeout();
+        this.hide();
+        clearTimeout(this.loadingTimeout);
       }
     });
   }
 
-  showLoadingAnimation() {
+  private show() {
+    clearTimeout(this.hideLoadingTimeout);
     this.loadingOverlay.nativeElement.classList.add('active');
   }
 
-  hideLoadingAnimation() {
+  private hide() {
     this.hideLoadingTimeout = setTimeout(() => {
       this.loadingOverlay.nativeElement.classList.remove('active');
     }, 500);
   }
 
-  startLoadingTimeout() {
+  /** Gives up after `MAX_LOADING_TIME`, opens error page. */
+  private startLoadingTimeout() {
+    clearTimeout(this.loadingTimeout);
     this.loadingTimeout = setTimeout(() => {
-      this.router.navigate(['/error']);
+      this.nav.error({});
       this.videoService.setAppLoading(false);
-    }, 10000);
-  }
-
-  clearLoadingTimeout() {
-    if (this.loadingTimeout) {
-      clearTimeout(this.loadingTimeout);
-    }
+    }, this.MAX_LOADING_TIME);
   }
 
   ngOnDestroy() {
-    if (this.appLoadingSubscription) {
-      this.appLoadingSubscription.unsubscribe();
-    }
-    if (this.hideLoadingTimeout) {
-      clearTimeout(this.hideLoadingTimeout);
-    }
+    this.appLoadingSub?.unsubscribe();
+    clearTimeout(this.hideLoadingTimeout);
+    clearTimeout(this.loadingTimeout);
   }
 }

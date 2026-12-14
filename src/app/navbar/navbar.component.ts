@@ -1,37 +1,50 @@
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { Profile, ProfileImages } from '../../models/profile.model';
-import { NavigationService } from '@services/navigation.service';
-import { fadeIn, fadeInSlow, fadeInSlowDelayed, slideUpDownSlow } from '@utils/animations';
 import { Subscription } from 'rxjs';
-import { ProfileService } from '@services/profile.service';
-import { AuthService } from '../auth/auth.service';
+import { NavigationService } from '../services/navigation.service';
+import { ProfileService } from '../services/profile.service';
+import { AuthService } from '../services/auth.service';
+import { StorageService } from '../services/storage.service';
+
+import * as Models from '../models';
+
+export type MainPage = 'dashboard' | 'films' | 'series' | 'playlist';
 
 @Component({
   selector: 'navbar',
-  standalone: true,
   imports: [CommonModule],
   templateUrl: './navbar.component.html',
-  styleUrl: './navbar.component.scss',
-  animations: [fadeIn, slideUpDownSlow]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent implements OnInit, OnDestroy {
+export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() closeMenu: boolean = false;
-  @Input() currentPage: 'dashboard' | 'films' | 'series' | 'playlist';
-  @Output() pageChanged: EventEmitter<'dashboard' | 'films' | 'series' | 'playlist'> = new EventEmitter<'dashboard' | 'films' | 'series' | 'playlist'>();
+  @Input() currentPage: MainPage | null = null;
+  @Output() pageChanged = new EventEmitter<MainPage>();
+
+  readonly DEFAULT_AVATAR: string = '/assets/svg/default_avatar.svg';
 
   userMenuOpen: boolean = false;
   mobileMenuOpen: boolean = false;
 
-  currentProfile: Profile | null = null;
-  private profileSubscription: Subscription = new Subscription();
+  currentProfile: Models.Profile | null = null;
+  private profileSub?: Subscription;
 
-  constructor(public authService: AuthService, public navService: NavigationService, public profileService: ProfileService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly storage = inject(StorageService);
+  readonly authService = inject(AuthService);
+  readonly navService = inject(NavigationService);
+  readonly profileService = inject(ProfileService);
 
+  /** Tracks current profile. */
   ngOnInit(): void {
-    this.setupProfileListener();
+    this.profileSub = this.profileService.currentProfile$.subscribe((profile: Models.Profile | null) => {
+      this.currentProfile = profile;
+      this.cdr.detectChanges();
+    });
   }
 
+  /** Parent pulses `closeMenu` to close all menus. */
   ngOnChanges() {
     if (this.closeMenu) {
       this.closeUserMenu();
@@ -39,22 +52,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  setupProfileListener() {
-    this.profileSubscription.add(
-      this.profileService.currentProfile$.subscribe((profile: Profile) => {
-        this.currentProfile = profile;
-      })
-    );
-  }
-
   toggleUserMenu() {
     this.userMenuOpen = !this.userMenuOpen;
   }
 
   closeUserMenu() {
-    if (this.userMenuOpen) {
-      this.userMenuOpen = false;
-    }
+    this.userMenuOpen = false;
   }
 
   toggleMobileMenu() {
@@ -65,16 +68,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.mobileMenuOpen = false;
   }
 
-  changePage(page: 'dashboard' | 'films' | 'series' | 'playlist') {
+  /** Switches main page section, remembers it. */
+  changePage(page: MainPage) {
     this.closeUserMenu();
     this.closeMobileMenu();
     this.navService.main();
     this.currentPage = page;
     this.pageChanged.emit(page);
-    localStorage.setItem('currentPage', page);
+    this.storage.set('currentPage', page);
   }
 
-  activePage(page: 'dashboard' | 'films' | 'series' | 'playlist') {
+  /** True if section is active. */
+  activePage(page: MainPage): boolean {
     return this.currentPage === page;
   }
 
@@ -82,13 +87,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.navService.profiles();
   }
 
+  /** Avatar of current profile or default. */
   getProfileImage(): string {
-    return this.currentProfile && this.currentProfile.avatar_id
-      ? ProfileImages[this.currentProfile.avatar_id] || "/assets/svg/default_avatar.svg"
-      : "/assets/svg/default_avatar.svg";
+    const avatarId = this.currentProfile?.avatar_id;
+    return (avatarId && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
   }
 
   ngOnDestroy(): void {
-    this.profileSubscription.unsubscribe();
+    this.profileSub?.unsubscribe();
   }
 }

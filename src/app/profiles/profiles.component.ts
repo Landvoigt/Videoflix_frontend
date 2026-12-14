@@ -1,26 +1,24 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { fadeIn } from '@utils/animations';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DialogCreateProfileComponent } from '../dialog-create-profile/dialog-create-profile.component';
 import { Subscription } from 'rxjs';
-import { Profile, ProfileImages } from '../../models/profile.model';
-import { NavigationService } from '@services/navigation.service';
-import { AlertService } from '@services/alert.service';
-import { ProfileService } from '@services/profile.service';
-import { VideoService } from '@services/video.service';
-import { LoadingScreenComponent } from '../loading-screen/loading-screen.component';
+import { DialogCreateProfileComponent } from '../dialog-create-profile/dialog-create-profile.component';
+import { NavigationService } from '../services/navigation.service';
+import { AlertService } from '../services/alert.service';
+import { ProfileService } from '../services/profile.service';
+import { VideoService } from '../services/video.service';
+
+import * as Models from '../models';
 
 @Component({
   selector: 'app-profiles',
-  standalone: true,
-  imports: [CommonModule, DialogCreateProfileComponent, LoadingScreenComponent],
+  imports: [CommonModule, DialogCreateProfileComponent],
   templateUrl: './profiles.component.html',
-  styleUrl: './profiles.component.scss',
-  animations: [fadeIn]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './profiles.component.scss'
 })
 export class ProfilesComponent implements OnInit, OnDestroy {
-  profiles: Profile[];
-  profileImages: string[] = ProfileImages;
+  profiles: Models.Profile[] = [];
+  profileImages: string[] = Models.ProfileImages;
 
   isDialogOpen: boolean = false;
   isEdit: boolean = false;
@@ -29,45 +27,43 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   loading: boolean = false;
   hoveredIndex: number | null = null;
 
-  private subscriptions: Subscription = new Subscription();
+  private subscriptions = new Subscription();
 
-  constructor(
-    public navService: NavigationService,
-    public videoService: VideoService,
-    private profileService: ProfileService,
-    private alertService: AlertService) { }
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly profileService = inject(ProfileService);
+  private readonly alert = inject(AlertService);
+  readonly navService = inject(NavigationService);
+  readonly videoService = inject(VideoService);
 
+  /** Listens to profiles + current profile, loads them. */
   ngOnInit(): void {
-    this.addProfilesListener();
-    this.addCurrentProfileListener();
-    this.profileService.loadProfilesAndSetCurrent(this.currentProfileId!);
-  }
-
-  addProfilesListener() {
     this.subscriptions.add(
-      this.profileService.profiles$.subscribe((profiles: Profile[]) => {
+      this.profileService.profiles$.subscribe((profiles: Models.Profile[]) => {
         this.profiles = profiles;
+        this.cdr.detectChanges();
       })
     );
-  }
-
-  addCurrentProfileListener() {
     this.subscriptions.add(
-      this.profileService.currentProfile$.subscribe((profile: Profile) => {
-        this.currentProfileId = profile ? profile.id : null;
+      this.profileService.currentProfile$.subscribe((profile: Models.Profile | null) => {
+        this.currentProfileId = profile?.id ?? null;
+        this.cdr.detectChanges();
       })
     );
+    this.profileService.loadProfilesAndSetCurrent(this.currentProfileId);
   }
 
+  /** Shows edit button of hovered tile. */
   toggleEditBtn(index: number | null) {
     this.hoveredIndex = index;
   }
 
+  /** Opens dialog in create mode. */
   openCreateProfile() {
     this.isEdit = false;
     this.isDialogOpen = true;
   }
 
+  /** Opens dialog in edit mode. */
   openEditProfile(event: MouseEvent, profileId: number): void {
     event.stopPropagation();
     this.currentProfileId = profileId;
@@ -75,16 +71,18 @@ export class ProfilesComponent implements OnInit, OnDestroy {
     this.isDialogOpen = true;
   }
 
+  /** Closes dialog, reloads profiles. */
   closeDialog() {
-    this.profileService.loadProfilesAndSetCurrent(this.currentProfileId!);
+    this.profileService.loadProfilesAndSetCurrent(this.currentProfileId);
     this.isEdit = false;
     this.isDialogOpen = false;
   }
 
+  /** Activates profile, loads videos, opens main page. */
   startApp(profileId: number) {
     this.videoService.setAppLoading(true);
     this.profileService.updateProfile(profileId, { active: true })
-      .subscribe((profile: Profile) => {
+      .subscribe((profile: Models.Profile) => {
         if (profile) {
           this.profileService.setProfile(profile);
           this.profileService.profileSelected = true;
@@ -92,12 +90,13 @@ export class ProfilesComponent implements OnInit, OnDestroy {
           this.navService.main();
         } else {
           this.videoService.setAppLoading(false);
-          this.alertService.showAlert('Profile could not be loaded', 'error');
+          this.alert.showError('Profile could not be loaded');
         }
       });
   }
 
-  getProfileImage(avatarId: number) {
+  /** Avatar path for id. */
+  getProfileImage(avatarId: number): string {
     return this.profileImages[avatarId];
   }
 

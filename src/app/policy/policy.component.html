@@ -1,10 +1,10 @@
 <navbar [closeMenu]="closeMenu"></navbar>
 <div class="privacy-content">
-    <div @fadeIn (click)="closeUserMenu()"
-        class="bg-gradient-to-r from-default-from to-default-to px-6 py-12 lg:px-8" style="height: calc(100% - 66px);">
+    <div animate.enter="fade-in" (click)="closeUserMenu()"
+        class="bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8" style="height: calc(100% - 66px);">
         <div class="absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]"
             aria-hidden="true">
-            <div class="relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem]"
+            <div class="relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem]"
                 style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)">
             </div>
         </div>
@@ -13,7 +13,7 @@
             <div class="text-center">
                 <h2 class="text-3xl font-bold tracking-tight text-textColorPrimary sm:text-4xl">Privacy Policy</h2>
             </div>
-            <div class="text-md sm:text-lg font-medium leading-6 text-textColorSecondary text-center !mt-10">
+            <div class="text-md sm:text-lg font-medium leading-6 text-textColorSecondary text-center mt-10!">
                 <p>Last updated: July 04, 2024</p>
                 <br>
                 <p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of
@@ -394,7 +394,7 @@
                 </p>
                 <div class="mt-10 flex items-center justify-center gap-x-6">
                     <a (click)="navService.contact()" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
-                        text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-sm 
+                        text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-xs 
                         hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 
                         focus-visible:outline-accentColor cursor-pointer">Click
                         here</a>
