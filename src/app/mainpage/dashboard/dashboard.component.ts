@@ -124,7 +124,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       controls: false,
       preload: 'auto',
       muted: true,
-      fluid: true,
+      fill: true,
       disablePictureInPicture: true,
       sources: [{ src: this.previewVideoData.hls_url, type: 'application/x-mpegURL' }]
     });
