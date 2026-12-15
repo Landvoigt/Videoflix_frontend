@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, effect, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, effect, inject, signal } from '@angular/core';
 import videojs from 'video.js';
 import { VideoRowComponent } from '../../video-row/video-row.component';
 import { TilePreviewService } from '../../services/tile-preview.service';
@@ -24,9 +24,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Preview starts after this delay (ms). */
   readonly START_DELAY: number = 2500;
   /** Preview plays this long before fading out (ms). */
-  readonly PLAY_DURATION: number = 30000;
+  readonly PLAY_DURATION: number = 60000;
   /** Pause between two preview runs (ms). */
-  readonly REPLAY_DELAY: number = 10000;
+  readonly REPLAY_DELAY: number = 60000;
 
   readonly formatResolution = formatResolution;
 
@@ -38,9 +38,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** User muted the preview. */
   previewVideoMuted: boolean = false;
   thumbnailVisible: boolean = true;
+  /** Actual muted state of the player (mirrored from video.js, drives the mute icon). */
+  readonly heroMuted = signal(true);
 
   private player?: Player;
-  private lastMuted: boolean = true;
   private volumeInterval?: ReturnType<typeof setInterval>;
   private fadeOutTimeout?: ReturnType<typeof setTimeout>;
   private restartTimeout?: ReturnType<typeof setTimeout>;
@@ -89,7 +90,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   toggleMute(): void {
     if (!this.player) return;
 
-    if (this.previewVideo.nativeElement.muted) {
+    // the icon mirrors the player, so toggle what it shows
+    if (this.heroMuted()) {
       this.player.muted(false);
       this.player.volume(0.4);
       this.previewVideoMuted = false;
@@ -129,7 +131,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       sources: [{ src: this.previewVideoData.hls_url, type: 'application/x-mpegURL' }]
     });
     this.player.volume(0);
-    this.player.on('volumechange', () => this.onVolumeChange());
+    // always mirror the real state (also changes from timers, the tile preview or the browser)
+    const player = this.player;
+    player.on('volumechange', () => this.heroMuted.set(!!player.muted()));
+    player.ready(() => this.heroMuted.set(!!player.muted()));
     this.player.ready(() => {
       this.startTimeout = setTimeout(() => {
         this.startPreview();
@@ -138,16 +143,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Plays the preview (once it can play) and hides the thumbnail. */
+  /** Plays the preview once it can play (waits for `canplay` if it is still loading). */
   private startPreview(): void {
     const player = this.player;
-    if (!player || (player.readyState() ?? 0) < 2) return;
-
-    player.play()?.catch((error: any) => {
-      if (error.name !== 'AbortError') console.error('Error during video playback:', error);
-    });
-    this.fadeInVolume();
-    this.setThumbnailVisible(false);
+    if (!player) return;
+    if ((player.readyState() ?? 0) < 2) {
+      player.one('canplay', () => this.startPreview());
+      return;
+    }
+    this.playPreview();
   }
 
   /** Stops preview after `PLAY_DURATION`. */
@@ -182,46 +186,53 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Starts the preview again from the beginning. */
   private restart(): void {
     this.clearTimers();
-    this.setThumbnailVisible(false);
     this.player?.currentTime(0);
-    this.fadeInVolume();
+    this.playPreview();
     this.scheduleStop();
   }
 
-  /** Starts playback; fades volume from 0.4 to 1 unless the user muted the preview. */
-  private fadeInVolume(): void {
+  /**
+   * Plays with sound fading in from 0.4 to 1, unless the user muted the preview or the browser
+   * doesn't allow sound yet (no click on the page so far, e.g. after a reload): then it plays muted
+   * instead of not at all. The thumbnail only goes once the video really runs.
+   */
+  private playPreview(): void {
     const player = this.player;
     if (!player) return;
 
-    if (this.previewVideoMuted) {
-      player.play();
+    player.one('playing', () => this.setThumbnailVisible(false));
+    clearInterval(this.volumeInterval);
+
+    const soundAllowed = navigator.userActivation?.hasBeenActive ?? true;
+    if (this.previewVideoMuted || !soundAllowed) {
+      this.playMuted(player);
       return;
     }
 
     const targetVolume = 1;
     let currentVolume = 0.4;
-
     player.muted(false);
     player.volume(currentVolume);
-    player.play();
-    clearInterval(this.volumeInterval);
 
-    this.volumeInterval = setInterval(() => {
-      currentVolume = Math.min(currentVolume + 0.05, targetVolume);
-      if (currentVolume < targetVolume) {
-        player.volume(currentVolume);
-      } else {
-        clearInterval(this.volumeInterval);
-      }
-    }, 1000);
+    const attempt = player.play();
+    if (!attempt) return;
+    attempt.then(() => {
+      this.volumeInterval = setInterval(() => {
+        currentVolume = Math.min(currentVolume + 0.05, targetVolume);
+        if (currentVolume < targetVolume) {
+          player.volume(currentVolume);
+        } else {
+          clearInterval(this.volumeInterval);
+        }
+      }, 1000);
+    }).catch(() => this.playMuted(player)); // sound blocked by the browser
   }
 
-  /** Re-renders the mute icon when the muted state changes (also from timers). */
-  private onVolumeChange(): void {
-    const muted = this.previewVideo.nativeElement.muted;
-    if (muted === this.lastMuted) return;
-    this.lastMuted = muted;
-    this.cdr.detectChanges();
+  private playMuted(player: Player): void {
+    player.muted(true);
+    player.play()?.catch((error: any) => {
+      if (error?.name !== 'AbortError') console.warn('Preview could not be played', error);
+    });
   }
 
   private setThumbnailVisible(visible: boolean): void {

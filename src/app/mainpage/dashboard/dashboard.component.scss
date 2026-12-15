@@ -11,10 +11,20 @@
   .random-video-container {
     transition: opacity 2s ease-in-out;
 
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 25; // above video (10) and thumbnail (20), below the info (30)
+      pointer-events: none;
+      // from the bottom, where the info sits
+      background: linear-gradient(to top, rgba(0, 5, 16, 0.92) 0%, rgba(0, 5, 16, 0.7) 25%, rgba(0, 5, 16, 0.3) 50%, transparent 70%);
+    }
+
     .random-video-overlay {
       left: 0;
-      padding: 5%;
-      padding-top: 15%;
+      top: 0;
+      // info at the bottom, its lower edge level with the mute button (bottom: 50px)
+      padding: 0 5% 50px;
 
       .fsk-logo {
         top: 0;
@@ -29,7 +39,7 @@
       right: 50px;
       bottom: 50px;
       z-index: 100;
-      border-radius: 8px;
+      border-radius: 9999px; // round, like the tile preview buttons
     }
   }
 }
