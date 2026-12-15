@@ -13,3 +13,11 @@ export function formatDuration(duration: string | null | undefined): string {
 export function formatResolution(resolution: number | null | undefined): string {
     return resolution ? `${resolution}p` : '';
 }
+
+/** Django duration (`HH:MM:SS`, `D HH:MM:SS`, with fractions) in seconds (0 while unknown). */
+export function durationSeconds(duration: string | null | undefined): number {
+    if (!duration) return 0;
+    const [dayPart, timePart] = duration.includes(' ') ? duration.split(' ') : ['0', duration];
+    const [h, m, s] = timePart.split(':').map((part) => Number(part) || 0);
+    return Number(dayPart) * 86400 + h * 3600 + m * 60 + s;
+}

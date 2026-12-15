@@ -8,7 +8,15 @@ import { StorageService } from '../services/storage.service';
 
 import * as Models from '../models';
 
-export type MainPage = 'dashboard' | 'films' | 'series' | 'playlist';
+export type MainPage = 'dashboard' | 'films' | 'series' | 'watchlist';
+
+/** Sections of the main page, in navbar order. */
+export const MAIN_PAGES: { key: MainPage; label: string }[] = [
+  { key: 'dashboard', label: 'Dashboard' },
+  { key: 'films', label: 'Films' },
+  { key: 'series', label: 'Series' },
+  { key: 'watchlist', label: 'Watchlist' },
+];
 
 @Component({
   selector: 'navbar',
@@ -22,6 +30,7 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() currentPage: MainPage | null = null;
   @Output() pageChanged = new EventEmitter<MainPage>();
 
+  readonly pages = MAIN_PAGES;
   readonly DEFAULT_AVATAR: string = '/assets/svg/default_avatar.svg';
 
   userMenuOpen: boolean = false;
@@ -85,6 +94,11 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
 
   goToProfiles() {
     this.navService.profiles();
+  }
+
+  goToAccount() {
+    this.closeUserMenu();
+    this.navService.account();
   }
 
   /** Avatar of current profile or default. */

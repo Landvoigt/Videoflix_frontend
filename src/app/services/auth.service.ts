@@ -31,11 +31,20 @@ export class AuthService {
 
   /** Logs in with email or username, starts session. */
   login(login: string, password: string): Observable<Interfaces.Session> {
-    return this.rest.login(login, password).pipe(
-      tap((session) => {
-        this.accessToken.set(session.access);
-        this.user.set(session.user);
-        this.sessionChecked = true;
+    return this.rest.login(login, password).pipe(tap((session) => this.startSession(session)));
+  }
+
+  /** Changes password; the backend ends all other sessions and returns a fresh one. */
+  changePassword(currentPassword: string, password: string): Observable<Interfaces.Session> {
+    return this.rest.changePassword(currentPassword, password).pipe(tap((session) => this.startSession(session)));
+  }
+
+  /** Deletes the account, clears local state, opens landing page. */
+  deleteAccount(password: string): Observable<void> {
+    return this.rest.deleteAccount(password).pipe(
+      tap(() => {
+        this.clearSession();
+        this.nav.welcome();
       })
     );
   }
@@ -96,6 +105,13 @@ export class AuthService {
     this.clearSession();
     this.alert.showError('Your session has expired. Please log in again.');
     this.nav.login();
+  }
+
+  /** Keeps the access token and user of a new session. */
+  private startSession(session: Interfaces.Session): void {
+    this.accessToken.set(session.access);
+    this.user.set(session.user);
+    this.sessionChecked = true;
   }
 
   /** Forgets token, user and selected profile. */

@@ -74,6 +74,16 @@ export class RestService {
     return this.http.patch<Interfaces.User>(`${this.apiBaseUrl}/user/account/`, payload);
   }
 
+  /** POST change password; ends all other sessions and starts a new one. */
+  changePassword(current_password: string, password: string): Observable<Interfaces.Session> {
+    return this.http.post<Interfaces.Session>(`${this.apiBaseUrl}/user/account/password/`, { current_password, password });
+  }
+
+  /** DELETE account (needs the password). */
+  deleteAccount(password: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiBaseUrl}/user/account/`, { body: { password } });
+  }
+
   // ---- profiles ----
 
   /** GET profiles of account. */
@@ -107,6 +117,39 @@ export class RestService {
   getVideos(category?: string): Observable<Interfaces.Video[]> {
     const params: Record<string, string> = category ? { category } : {};
     return this.http.get<Interfaces.Video[]>(`${this.apiBaseUrl}/videos/`, { params });
+  }
+
+  /** GET film or episode by key (fresh signed stream URL). */
+  getVideo(key: string): Observable<Interfaces.Video> {
+    return this.http.get<Interfaces.Video>(`${this.apiBaseUrl}/videos/${key}/`);
+  }
+
+  /** GET series visible to the user (optionally of one category). */
+  getSeries(category?: string): Observable<Interfaces.Series[]> {
+    const params: Record<string, string> = category ? { category } : {};
+    return this.http.get<Interfaces.Series[]>(`${this.apiBaseUrl}/series/`, { params });
+  }
+
+  /** GET series with its episodes. */
+  getSeriesDetail(key: string): Observable<Interfaces.SeriesDetail> {
+    return this.http.get<Interfaces.SeriesDetail>(`${this.apiBaseUrl}/series/${key}/`);
+  }
+
+  // ---- playback ----
+
+  /** GET saved position (404 if never watched). */
+  getProgress(profileId: number, videoKey: string): Observable<Interfaces.WatchProgress> {
+    return this.http.get<Interfaces.WatchProgress>(`${this.apiBaseUrl}/profiles/${profileId}/progress/${videoKey}/`);
+  }
+
+  /** PUT position in seconds (backend marks >= 95 % as completed). */
+  saveProgress(profileId: number, videoKey: string, position: number): Observable<Interfaces.WatchProgress> {
+    return this.http.put<Interfaces.WatchProgress>(`${this.apiBaseUrl}/profiles/${profileId}/progress/${videoKey}/`, { position });
+  }
+
+  /** GET unfinished films / next episodes, newest first. */
+  getContinueWatching(profileId: number): Observable<Interfaces.ContinueWatchingItem[]> {
+    return this.http.get<Interfaces.ContinueWatchingItem[]>(`${this.apiBaseUrl}/profiles/${profileId}/continue-watching/`);
   }
 
   // ---- watchlist ("My list") ----

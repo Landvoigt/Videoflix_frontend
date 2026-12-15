@@ -17,3 +17,38 @@ export interface Video {
   thumbnail_url: string | null;
   created_at: string;
 }
+
+/** Saved position of a profile in a video (`/profiles/<id>/progress/<key>/`). */
+export interface WatchProgress {
+  /** Seconds. */
+  position: number;
+  completed: boolean;
+  updated_at: string;
+}
+
+/** Entry of `/profiles/<id>/continue-watching/` (unfinished film or next episode). */
+export interface ContinueWatchingItem {
+  video: Video;
+  /** Seconds. */
+  position: number;
+  updated_at: string;
+}
+
+/** Series in `/api/series/` (backend `SeriesSerializer`). */
+export interface Series {
+  key: string;
+  title: string;
+  description: string;
+  age_rating: number;
+  release_year: number | null;
+  categories: string[];
+  thumbnail_url: string | null;
+  season_count: number;
+  episode_count: number;
+  created_at: string;
+}
+
+/** Series with its available episodes in episode order (`/api/series/<key>/`). */
+export interface SeriesDetail extends Series {
+  episodes: Video[];
+}

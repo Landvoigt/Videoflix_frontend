@@ -1,6 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, Input, OnDestroy, ViewChild, inject } from '@angular/core';
 import videojs from 'video.js';
 import { VideoService } from '../services/video.service';
+import { NavigationService } from '../services/navigation.service';
 
 import { formatDuration, formatResolution } from '../utils/format';
 
@@ -38,6 +39,7 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
 
   private readonly cdr = inject(ChangeDetectorRef);
   readonly videoService = inject(VideoService);
+  private readonly nav = inject(NavigationService);
 
   /** Creates video.js player. */
   ngAfterViewInit(): void {
@@ -138,6 +140,12 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
   stopVideo(): void {
     this.videoJsPlayer?.pause();
     this.videoJsPlayer?.currentTime(0);
+  }
+
+  /** Opens the player for this video. */
+  play(): void {
+    this.stopVideo();
+    this.nav.watch(this.video.key);
   }
 
   showInfo(): void {

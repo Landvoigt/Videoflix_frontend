@@ -13,12 +13,14 @@ function withToken(req: HttpRequest<unknown>, token: string | null): HttpRequest
 }
 
 /**
- * API requests: auth endpoints send the refresh cookie, all others the access token.
+ * API requests: always with credentials (the refresh cookie is path-scoped to /api/auth/, but
+ * cookie-setting responses like a password change must be accepted), plus the access token.
  * On 401 the access token is refreshed once and the request retried.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(API)) return next(req);
-  if (req.url.startsWith(AUTH_ENDPOINTS)) return next(req.clone({ withCredentials: true }));
+  req = req.clone({ withCredentials: true });
+  if (req.url.startsWith(AUTH_ENDPOINTS)) return next(req);
 
   const auth = inject(AuthService);
   const hadToken = !!auth.accessToken();

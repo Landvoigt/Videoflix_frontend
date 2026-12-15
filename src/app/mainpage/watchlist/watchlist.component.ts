@@ -3,13 +3,13 @@ import { VideoComponent } from '../../video/video.component';
 import { VideoService } from '../../services/video.service';
 
 @Component({
-  selector: 'app-playlist',
+  selector: 'app-watchlist',
   imports: [VideoComponent],
-  templateUrl: './playlist.component.html',
+  templateUrl: './watchlist.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './playlist.component.scss'
+  styleUrl: './watchlist.component.scss'
 })
-export class PlaylistComponent {
+export class WatchlistComponent {
   readonly loading: boolean = false;
 
   /** Watchlist of the selected profile (updates live when toggled). */

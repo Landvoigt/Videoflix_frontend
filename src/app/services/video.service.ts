@@ -24,6 +24,11 @@ export class VideoService {
   readonly watchlistKeys = computed(() => new Set(this.watchlist().map((video) => video.key)));
   readonly updatingViewList = signal(false);
 
+  /** Unfinished films / next episodes of the selected profile. */
+  readonly continueWatching = signal<Interfaces.ContinueWatchingItem[]>([]);
+  /** Set after watching, so the list is reloaded next time it is shown. */
+  continueWatchingStale: boolean = true;
+
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
   private readonly profileService = inject(ProfileService);
@@ -32,8 +37,10 @@ export class VideoService {
     this.profileService.currentProfile$.subscribe((profile) => {
       if (profile?.id) {
         this.loadWatchlist(profile.id);
+        this.loadContinueWatching(profile.id);
       } else {
         this.watchlist.set([]);
+        this.continueWatching.set([]);
       }
     });
   }
@@ -65,6 +72,21 @@ export class VideoService {
       next: (videos) => this.watchlist.set(videos),
       error: (err) => this.error.handleError(err)
     });
+  }
+
+  /** Loads "continue watching" of profile. */
+  loadContinueWatching(profileId: number): void {
+    this.continueWatchingStale = false;
+    this.rest.getContinueWatching(profileId).subscribe({
+      next: (items) => this.continueWatching.set(items),
+      error: (err) => console.warn('Continue watching could not be loaded', err)
+    });
+  }
+
+  /** Reloads "continue watching" if something was watched since. */
+  refreshContinueWatching(): void {
+    const profileId = this.profileService.currentProfileSubject.value?.id;
+    if (profileId && this.continueWatchingStale) this.loadContinueWatching(profileId);
   }
 
   /** True if video is on the watchlist of the selected profile. */
@@ -156,5 +178,6 @@ export class VideoService {
   clear(): void {
     this.videoData = [];
     this.watchlist.set([]);
+    this.continueWatching.set([]);
   }
 }

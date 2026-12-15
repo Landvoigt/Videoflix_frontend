@@ -1,0 +1,29 @@
+<div class="watch-page" (mousemove)="showOverlay()" (touchstart)="showOverlay()">
+  <video #player playsinline class="video-js vjs-big-play-centered"></video>
+
+  @if (loading) {
+    <div class="watch-loading"><img src="assets/svg/rings.svg" alt="Loading"></div>
+  }
+
+  @if (overlayVisible) {
+    <div animate.enter="fade-in" animate.leave="fade-out" class="watch-overlay">
+      <button type="button" (click)="back()" class="watch-back" aria-label="Back">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        </svg>
+      </button>
+      @if (video) {
+        <div class="watch-title">
+          <h1>{{ video.title }}</h1>
+          <div class="watch-meta">
+            @if (video.series) { <span class="watch-badge">{{ episodeLabel(video) }}</span> }
+            @if (video.release_year) { <span>{{ video.release_year }}</span> }
+            @if (video.duration) { <span>{{ formatDuration(video.duration) }}</span> }
+            @if (video.max_resolution) { <span class="watch-badge">{{ formatResolution(video.max_resolution) }}</span> }
+            <span class="watch-badge">{{ video.age_rating }}+</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

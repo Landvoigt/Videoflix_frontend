@@ -33,7 +33,7 @@
             formatResolution(previewVideoData.max_resolution) }}</span>
           </div>
           <div class="flex items-center justify-center gap-x-4 sm:gap-x-4 md:gap-x-9 lg:gap-x-9">
-                    <a (click)="enterFullscreen()" class="rounded-md bg-accentColor w-44  
+                    <a (click)="play()" class="rounded-md bg-accentColor w-44  
                     px-9 py-2 sm:py-2 md:py-2.5 lg:py-2.5 text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white text-center
                     hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 shadow-md
                     focus-visible:outline-accentColor cursor-pointer whitespace-nowrap">
@@ -82,6 +82,31 @@
         </div>
       </div>
     </div>
+
+    @if (videoService.continueWatching().length) {
+      <section animate.enter="fade-in-slow" class="continue-watching">
+        <h3 class="continue-watching-title">Continue watching</h3>
+        <div class="continue-watching-row">
+          @for (item of videoService.continueWatching(); track item.video.key) {
+            <button type="button" class="continue-card" (click)="resume(item)" [attr.aria-label]="'Continue ' + item.video.title">
+              <div class="continue-card-image">
+                @if (item.video.thumbnail_url) {
+                  <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
+                }
+                <div class="continue-card-play">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+                </div>
+                <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
+              </div>
+              <div class="continue-card-text">
+                <span class="truncate">{{ item.video.title }}</span>
+                <span class="continue-card-left">{{ remaining(item) }}</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+    }
 
     @if (videoData.length) {
       <app-slideshow [videoData]="oddVideoData" [animationClass]="'slide-left-animation'"

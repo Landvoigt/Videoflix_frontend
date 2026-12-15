@@ -1,0 +1,155 @@
+<navbar [closeMenu]="closeMenu"></navbar>
+<div animate.enter="fade-in" (click)="closeUserMenu()"
+  class="relative isolate overflow-hidden min-h-[calc(100vh-66px)] bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8">
+  <div class="pointer-events-none absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]" aria-hidden="true">
+    <div class="relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem]"
+      style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)">
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-2xl">
+    <h2 class="text-3xl font-bold tracking-tight text-textColorPrimary sm:text-4xl">Account</h2>
+    <p class="mt-2 text-md text-textColorSecondary">
+      Your login details. They apply to all profiles of this account.
+    </p>
+
+    @if (loading) {
+      <div class="mt-16 flex justify-center"><div class="spinner"></div></div>
+    } @else if (user) {
+      <!-- Details -->
+      <section class="account-card mt-10">
+        <h3 class="account-card-title">Personal details</h3>
+        <form [formGroup]="detailsForm" (ngSubmit)="saveDetails()" class="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="accountEmail" class="account-label">Email</label>
+            <div class="mt-2">
+              <input id="accountEmail" type="email" [value]="user.email" disabled
+                class="account-input cursor-not-allowed bg-gray-200! text-gray-500!">
+            </div>
+            <p class="mt-1 text-sm text-textColorSecondary">Member since {{ user.created_at.slice(0, 10) }}</p>
+          </div>
+
+          <div class="sm:col-span-2 relative">
+            <label for="accountUsername" class="account-label">Username</label>
+            <div class="mt-2">
+              <input id="accountUsername" formControlName="username" type="text" autocomplete="username" maxlength="30" class="account-input">
+            </div>
+            @if (hasError(detailsForm, 'username', 'required')) {
+              <span class="input-error absolute text-danger">* Username is required</span>
+            }
+            @if (hasError(detailsForm, 'username', 'pattern')) {
+              <span class="input-error absolute text-danger">* 3-30 letters, digits, . _ or -</span>
+            }
+          </div>
+
+          <div>
+            <label for="accountFirstName" class="account-label">First name</label>
+            <div class="mt-2">
+              <input id="accountFirstName" formControlName="first_name" type="text" autocomplete="given-name" maxlength="150" class="account-input">
+            </div>
+          </div>
+
+          <div>
+            <label for="accountLastName" class="account-label">Last name</label>
+            <div class="mt-2">
+              <input id="accountLastName" formControlName="last_name" type="text" autocomplete="family-name" maxlength="150" class="account-input">
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" [disabled]="detailsForm.invalid || detailsForm.pristine || saving !== null" class="account-btn">
+              @if (saving === 'details') {
+                <div class="spinner"></div>
+              } @else {
+                <span>Save</span>
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Password -->
+      <section class="account-card mt-8">
+        <h3 class="account-card-title">Change password</h3>
+        <p class="mt-1 text-sm text-textColorSecondary">You stay logged in here, all other devices are logged out.</p>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="mt-6 grid grid-cols-1 gap-y-8">
+          <div class="relative">
+            <label for="currentPassword" class="account-label">Current password</label>
+            <div class="mt-2">
+              <input id="currentPassword" formControlName="current_password" type="password" autocomplete="current-password" class="account-input">
+            </div>
+            @if (hasError(passwordForm, 'current_password', 'required')) {
+              <span class="input-error absolute text-danger">* Current password is required</span>
+            }
+          </div>
+
+          <div class="relative">
+            <label for="newPassword" class="account-label">New password</label>
+            <div class="mt-2">
+              <input id="newPassword" formControlName="password" type="password" autocomplete="new-password" class="account-input">
+            </div>
+            @if (hasError(passwordForm, 'password', 'required')) {
+              <span class="input-error absolute text-danger">* New password is required</span>
+            }
+            @if (hasError(passwordForm, 'password', 'pattern')) {
+              <span class="input-error absolute text-danger">* At least 8 characters with upper and lower case letters and a digit</span>
+            }
+          </div>
+
+          <div class="relative">
+            <label for="confirmNewPassword" class="account-label">Confirm new password</label>
+            <div class="mt-2">
+              <input id="confirmNewPassword" formControlName="confirmPassword" type="password" autocomplete="new-password" class="account-input">
+            </div>
+            @if (hasError(passwordForm, 'confirmPassword', 'passwordsDoNotMatch')) {
+              <span class="input-error absolute text-danger">* Passwords do not match</span>
+            }
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" [disabled]="passwordForm.invalid || saving !== null" class="account-btn">
+              @if (saving === 'password') {
+                <div class="spinner"></div>
+              } @else {
+                <span>Change password</span>
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Delete -->
+      <section class="account-card account-card-danger mt-8 mb-10">
+        <h3 class="account-card-title">Delete account</h3>
+        <p class="mt-1 text-sm text-textColorSecondary">
+          Deletes your account with all profiles and your lists. This cannot be undone.
+        </p>
+        @if (!confirmDelete) {
+          <div class="mt-6 flex justify-end">
+            <button type="button" (click)="askDelete()" class="account-btn account-btn-danger">Delete account</button>
+          </div>
+        } @else {
+          <form animate.enter="fade-in" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="mt-6 grid grid-cols-1 gap-y-6">
+            <div>
+              <label for="deletePassword" class="account-label">Enter your password to confirm</label>
+              <div class="mt-2">
+                <input id="deletePassword" formControlName="password" type="password" autocomplete="current-password" class="account-input">
+              </div>
+            </div>
+            <div class="flex justify-end gap-4">
+              <button type="button" (click)="cancelDelete()" [disabled]="saving !== null" class="account-btn account-btn-secondary">Cancel</button>
+              <button type="submit" [disabled]="deleteForm.invalid || saving !== null" class="account-btn account-btn-danger">
+                @if (saving === 'delete') {
+                  <div class="spinner"></div>
+                } @else {
+                  <span>Delete for good</span>
+                }
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    }
+  </div>
+</div>
+<footer></footer>

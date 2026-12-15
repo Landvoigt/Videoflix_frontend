@@ -1,0 +1,89 @@
+.account-card {
+  border: 1px solid #e3d9ffb8;
+  border-radius: 0.75rem;
+  background-color: rgba(29, 29, 29, 0.6);
+  padding: 1.5rem;
+  backdrop-filter: blur(4px);
+}
+
+.account-card-danger {
+  border-color: rgba(217, 5, 5, 0.6);
+}
+
+.account-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: rgba(240, 248, 255, 0.92);
+}
+
+.account-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgba(240, 248, 255, 0.92);
+}
+
+.account-input {
+  display: block;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 0;
+  padding: 0.625rem 0.75rem;
+  color: #111827;
+  box-shadow: inset 0 0 0 1px #d1d5db;
+
+  &:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #aa42f0;
+  }
+}
+
+.account-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 10rem;
+  height: 44px;
+  border-radius: 0.5rem;
+  background-color: #7400c2;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background-color: #aa42f0;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .spinner {
+    width: 22px;
+    height: 22px;
+    margin-top: 0;
+  }
+}
+
+.account-btn-danger {
+  background-color: #b30404;
+
+  &:hover:not(:disabled) {
+    background-color: #d90505;
+  }
+}
+
+.account-btn-secondary {
+  background-color: #9f9f9fa3;
+
+  &:hover:not(:disabled) {
+    background-color: #6b6b6b;
+  }
+}
+
+.input-error {
+  bottom: -22px;
+  left: 2px;
+  font-size: 0.85rem;
+}

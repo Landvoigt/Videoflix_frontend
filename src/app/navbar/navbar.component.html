@@ -27,19 +27,11 @@
           </div>
           <div class="hidden md:ml-6 md:block">
             <div class="flex space-x-4">
-              <a (click)="changePage('dashboard')"
-                class="rounded-md px-3 py-2 text-md font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-              [ngClass]="{'bg-navColorHover' : activePage('dashboard'), 'text-white' : activePage('dashboard')}">Dashboard</a>
-              <a (click)="changePage('films')"
-                class="rounded-md px-3 py-2 text-md font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-              [ngClass]="{'bg-navColorHover' : activePage('films'), 'text-white' : activePage('films')}">Films</a>
-              <!-- <a (click)="changePage('series')"
-              class="rounded-md px-3 py-2 text-md font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-            [ngClass]="{'bg-navColorHover' : activePage('series'), 'text-white' : activePage('series')}">Series</a> -->
-            <a (click)="changePage('playlist')"
-              class="rounded-md px-3 py-2 text-md font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-              [ngClass]="{'bg-navColorHover' : activePage('playlist'), 'text-white' : activePage('playlist')}">My
-            List</a>
+              @for (page of pages; track page.key) {
+                <a (click)="changePage(page.key)"
+                  class="rounded-md px-3 py-2 text-md font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
+                  [ngClass]="{'bg-navColorHover' : activePage(page.key), 'text-white' : activePage(page.key)}">{{ page.label }}</a>
+              }
           </div>
         </div>
       </div>
@@ -63,7 +55,10 @@
                 aria-orientation="vertical" aria-labelledby="user-menu-button" tabindex="-1">
                 <a (click)="goToProfiles()"
                   class="block px-4 py-2 text-md text-textColorPrimary hover:bg-navColorHover hover:text-white cursor-pointer"
-                role="menuitem" tabindex="-1" id="user-menu-item-0">Profile</a>
+                role="menuitem" tabindex="-1" id="user-menu-item-0">Switch profile</a>
+                <a (click)="goToAccount()"
+                  class="block px-4 py-2 text-md text-textColorPrimary hover:bg-navColorHover hover:text-white cursor-pointer"
+                role="menuitem" tabindex="-1" id="user-menu-item-1">Account</a>
                 <a (click)="authService.logout()"
                   class="block px-4 py-2 text-md text-textColorPrimary hover:bg-navColorHover hover:text-white cursor-pointer"
                 role="menuitem" tabindex="-1" id="user-menu-item-2">Sign out</a>
@@ -78,19 +73,11 @@
     @if (mobileMenuOpen) {
       <div animate.enter="slide-down" animate.leave="slide-up" class="md:hidden" id="mobile-menu">
         <div class="space-y-1 px-2 pb-3 pt-2">
-          <a (click)="changePage('dashboard')"
-            class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-          [ngClass]="{'bg-navColorHover' : activePage('dashboard'), 'text-white' : activePage('dashboard')}">Dashboard</a>
-          <a (click)="changePage('films')"
-            class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-          [ngClass]="{'bg-navColorHover' : activePage('films'), 'text-white' : activePage('films')}">Films</a>
-          <!-- <a (click)="changePage('series')"
-          class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-        [ngClass]="{'bg-navColorHover' : activePage('series'), 'text-white' : activePage('series')}">Series</a> -->
-        <a (click)="changePage('playlist')"
-          class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
-          [ngClass]="{'bg-navColorHover' : activePage('playlist'), 'text-white' : activePage('playlist')}">My
-        List</a>
+          @for (page of pages; track page.key) {
+            <a (click)="changePage(page.key)"
+              class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white cursor-pointer"
+              [ngClass]="{'bg-navColorHover' : activePage(page.key), 'text-white' : activePage(page.key)}">{{ page.label }}</a>
+          }
       </div>
     </div>
   }

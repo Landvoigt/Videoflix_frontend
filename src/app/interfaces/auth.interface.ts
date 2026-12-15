@@ -37,6 +37,19 @@ export interface ResetPasswordFormModel {
     confirmPassword: FormControl<string | null>;
 }
 
-export interface UpdateUsernameFormModel {
+
+export interface AccountFormModel {
     username: FormControl<string | null>;
+    first_name: FormControl<string | null>;
+    last_name: FormControl<string | null>;
+}
+
+export interface PasswordChangeFormModel {
+    current_password: FormControl<string | null>;
+    password: FormControl<string | null>;
+    confirmPassword: FormControl<string | null>;
+}
+
+export interface DeleteAccountFormModel {
+    password: FormControl<string | null>;
 }

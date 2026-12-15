@@ -1,14 +1,36 @@
 @if (loading) {
-<div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
-     bg-linear-to-r from-default-from to-default-to" #loadingOverlay>
+  <div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
+    bg-linear-to-r from-default-from to-default-to">
     <img src="assets/svg/rings.svg" alt="Loading Rings">
   </div>
-}
-
-@if (!loading) {
-  <div class="flex flex-wrap p-10 gap-6">
-    @for (video of videoData; track video.key) {
-      <app-video class="videoInFilms" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 100"></app-video>
+} @else {
+  <div class="series-page">
+    @if (series.length) {
+      <div class="series-grid">
+        @for (item of series; track item.key) {
+          <button type="button" class="series-card" (click)="nav.series(item.key)"
+            animate.enter="stagger-in" [style.animation-delay.ms]="$index * 80">
+            <div class="series-card-image">
+              @if (item.thumbnail_url) {
+                <img [src]="item.thumbnail_url" alt="" [attr.draggable]="false">
+              } @else {
+                <span class="logo-text text-4xl text-textColorSecondary">V</span>
+              }
+              <span class="series-card-badge">{{ item.age_rating }}+</span>
+            </div>
+            <div class="series-card-body">
+              <span class="series-card-title">{{ item.title }}</span>
+              <span class="series-card-meta">
+                @if (item.release_year) { {{ item.release_year }} · }{{ counts(item) }}
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="text-md text-textColorPrimary text-shadow-xl md:text-xl italic">
+        No series available yet.
+      </p>
     }
   </div>
 }

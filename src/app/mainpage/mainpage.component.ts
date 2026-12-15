@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject }
 import { AsyncPipe } from '@angular/common';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { FilmsComponent } from './films/films.component';
-import { PlaylistComponent } from './playlist/playlist.component';
+import { WatchlistComponent } from './watchlist/watchlist.component';
+import { SeriesComponent } from './series/series.component';
 import { LoadingScreenComponent } from '../loading-screen/loading-screen.component';
-import { MainPage, NavbarComponent } from '../navbar/navbar.component';
+import { MAIN_PAGES, MainPage, NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
 import { VideoService } from '../services/video.service';
 import { StorageService } from '../services/storage.service';
@@ -14,7 +15,7 @@ import { ErrorService } from '../services/error.service';
 
 @Component({
   selector: 'app-mainpage',
-  imports: [AsyncPipe, LoadingScreenComponent, NavbarComponent, FooterComponent, DashboardComponent, FilmsComponent, PlaylistComponent],
+  imports: [AsyncPipe, LoadingScreenComponent, NavbarComponent, FooterComponent, DashboardComponent, FilmsComponent, SeriesComponent, WatchlistComponent],
   templateUrl: './mainpage.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './mainpage.component.scss'
@@ -32,7 +33,8 @@ export class MainpageComponent implements OnInit {
 
   /** Restores last section and (after a reload) the selected profile, loads videos. */
   ngOnInit() {
-    this.currentPage = this.storage.getString('currentPage', 'dashboard') as MainPage;
+    const stored = this.storage.getString('currentPage', 'dashboard');
+    this.currentPage = MAIN_PAGES.some((page) => page.key === stored) ? stored as MainPage : 'dashboard';
 
     if (this.profileService.profileSelected) {
       this.videoService.fetchVideoData();

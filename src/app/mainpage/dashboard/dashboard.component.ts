@@ -3,7 +3,8 @@ import videojs from 'video.js';
 import { SlideshowComponent } from './slideshow/slideshow.component';
 import { VideoService } from '../../services/video.service';
 
-import { formatResolution } from '../../utils/format';
+import { durationSeconds, formatResolution } from '../../utils/format';
+import { NavigationService } from '../../services/navigation.service';
 
 import * as Interfaces from '../../interfaces';
 
@@ -44,9 +45,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private readonly cdr = inject(ChangeDetectorRef);
   readonly videoService = inject(VideoService);
+  private readonly nav = inject(NavigationService);
 
   ngOnInit(): void {
     this.loadVideos();
+    this.videoService.refreshContinueWatching();
   }
 
   /** Reads videos from cache, picks random preview and starts it. */
@@ -160,10 +163,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Opens preview in fullscreen with sound. */
-  enterFullscreen() {
-    this.videoJsPlayer?.requestFullscreen();
-    this.videoJsPlayer?.muted(false);
+  /** Opens the player for the preview video. */
+  play(): void {
+    if (this.previewVideoData) this.nav.watch(this.previewVideoData.key);
+  }
+
+  /** Opens the player for a "continue watching" entry. */
+  resume(item: Interfaces.ContinueWatchingItem): void {
+    this.nav.watch(item.video.key);
+  }
+
+  /** Watched share of an entry in percent (0 while duration unknown). */
+  progressPercent(item: Interfaces.ContinueWatchingItem): number {
+    const total = durationSeconds(item.video.duration);
+    return total ? Math.min(100, Math.round(item.position / total * 100)) : 0;
+  }
+
+  /** Remaining time of an entry, e.g. "23m left". */
+  remaining(item: Interfaces.ContinueWatchingItem): string {
+    const left = durationSeconds(item.video.duration) - item.position;
+    if (left <= 0) return '';
+    const minutes = Math.ceil(left / 60);
+    return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m left` : `${minutes}m left`;
   }
 
   /** Fades volume from 0.4 to 1 (unless muted by user). */

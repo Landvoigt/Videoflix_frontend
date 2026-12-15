@@ -1,0 +1,88 @@
+<navbar [closeMenu]="closeMenu" [currentPage]="'series'"></navbar>
+<div (click)="closeUserMenu()" class="series-detail min-h-[calc(100vh-66px)] bg-linear-to-r from-default-from to-default-to">
+  @if (loading()) {
+    <div class="flex justify-center items-center py-40"><img src="assets/svg/rings.svg" alt="Loading"></div>
+  } @else if (series(); as series) {
+    <!-- Hero -->
+    <section animate.enter="fade-in-slow" class="series-hero">
+      @if (series.thumbnail_url) {
+        <img class="series-hero-image" [src]="series.thumbnail_url" alt="" [attr.draggable]="false">
+      }
+      <div class="series-hero-shade"></div>
+      <div class="series-hero-content">
+        <button type="button" (click)="backToOverview()" class="series-back" aria-label="Back">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+        </button>
+        <h1 class="series-title">{{ series.title }}</h1>
+        <div class="series-meta">
+          @if (series.release_year) { <span>{{ series.release_year }}</span> }
+          <span>{{ series.season_count }} {{ series.season_count === 1 ? 'season' : 'seasons' }}</span>
+          <span>{{ series.episode_count }} {{ series.episode_count === 1 ? 'episode' : 'episodes' }}</span>
+          <span class="series-badge">{{ series.age_rating }}+</span>
+        </div>
+        @if (series.description) {
+          <p class="series-description">{{ series.description }}</p>
+        }
+        @if (nextEpisode(); as next) {
+          <button type="button" (click)="play(next)" class="series-play">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+            {{ started() ? 'Continue' : 'Play' }} {{ episodeLabel(next) }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Episodes -->
+    <section class="series-episodes">
+      @if (seasons().length > 1) {
+        <div class="season-tabs" role="tablist">
+          @for (season of seasons(); track season) {
+            <button type="button" role="tab" class="season-tab" [class.active]="season === selectedSeason()"
+              [attr.aria-selected]="season === selectedSeason()" (click)="selectedSeason.set(season)">
+              Season {{ season }}
+            </button>
+          }
+        </div>
+      } @else {
+        <h2 class="season-heading">Season {{ seasons()[0] }}</h2>
+      }
+
+      <ol class="episode-list">
+        @for (episode of episodes(); track episode.key) {
+          <li animate.enter="stagger-in" [style.animation-delay.ms]="$index * 60" class="episode">
+            <button type="button" class="episode-thumb" (click)="play(episode)" [attr.aria-label]="'Play ' + episode.title">
+              @if (episode.thumbnail_url) {
+                <img [src]="episode.thumbnail_url" alt="" [attr.draggable]="false">
+              }
+              <span class="episode-play">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-8"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+              </span>
+            </button>
+            <div class="episode-body">
+              <div class="episode-head">
+                <span class="episode-title">{{ episode.episode_number }}. {{ episode.title }}</span>
+                @if (episode.duration) { <span class="episode-duration">{{ formatDuration(episode.duration) }}</span> }
+              </div>
+              @if (episode.description) {
+                <p class="episode-description">{{ episode.description }}</p>
+              }
+            </div>
+            <button type="button" class="episode-list-btn" [disabled]="videoService.updatingViewList()"
+              (click)="videoService.toggleVideoInViewList(episode)"
+              [attr.aria-label]="videoService.isOnWatchlist(episode) ? 'Remove from watchlist' : 'Add to watchlist'"
+              [title]="videoService.isOnWatchlist(episode) ? 'Remove from watchlist' : 'Add to watchlist'">
+              @if (videoService.isOnWatchlist(episode)) {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" /></svg>
+              } @else {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" /></svg>
+              }
+            </button>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</div>
+<footer></footer>

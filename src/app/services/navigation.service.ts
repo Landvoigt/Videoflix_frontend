@@ -39,9 +39,19 @@ export class NavigationService {
     this.router.navigate(['/send_mail']);
   }
 
-  /** Opens username form. */
-  updateUsername() {
-    this.router.navigate(['/update_username']);
+  /** Opens the player for a film or episode. */
+  watch(videoKey: string) {
+    this.router.navigate(['/watch', videoKey]);
+  }
+
+  /** Opens the detail page of a series. */
+  series(seriesKey: string) {
+    this.router.navigate(['/series', seriesKey]);
+  }
+
+  /** Opens account settings. */
+  account() {
+    this.router.navigate(['/account']);
   }
 
   /** Opens profile selection. */

@@ -15,13 +15,13 @@
         <app-films></app-films>
       }
       <!-- Series -->
-      <!-- <ng-container *ngIf="activePage('series')">
-      <app-series></app-series>
-    </ng-container> -->
-    <!-- Playlist -->
-    @if (activePage('playlist')) {
-      <app-playlist></app-playlist>
-    }
+      @if (activePage('series')) {
+        <app-series></app-series>
+      }
+      <!-- Watchlist -->
+      @if (activePage('watchlist')) {
+        <app-watchlist></app-watchlist>
+      }
   </div>
   <!-- Footer -->
   <footer class="mt-auto"></footer>

@@ -101,3 +101,19 @@
   top: .25rem;
   right: .5rem;
 }
+.tile-play {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #7400c2;
+  color: white;
+  padding-left: 2px;
+
+  &:hover {
+    background: #aa42f0;
+  }
+}
