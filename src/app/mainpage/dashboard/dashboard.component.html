@@ -1,119 +1,100 @@
-@if (loading) {
-<div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
-     bg-linear-to-r from-default-from to-default-to" #loadingOverlay>
-    <img src="assets/svg/rings.svg" alt="Loading Rings">
-  </div>
-}
-
-<div class="w-full flex random-video-wrapper">
+<!-- Preview -->
+<div class="random-video-wrapper relative flex w-full">
   <div animate.enter="fade-in-super-slow" class="random-video-container relative w-full h-full overflow-hidden">
-    @if (thumbnailVisible) {
-      <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="thumbnailVisible ? previewVideoData?.thumbnail_url : ''"
-        class="absolute z-20 w-full h-full object-cover w-full h-44" [attr.draggable]="false"
+    @if (thumbnailVisible && previewVideoData?.thumbnail_url) {
+      <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="previewVideoData?.thumbnail_url"
+        class="absolute z-20 w-full h-full object-cover" alt="" [attr.draggable]="false"
         (dragstart)="$event.preventDefault()">
     }
-        <video #previewVideo playsinline class="absolute z-10 w-full h-full! object-cover video-js vjs-fluid vjs-default-skin 
-            vjs-control-bar vjs-big-play-button">
-      Your browser does not support the video tag.
-    </video>
-    <div
-      class="random-video-overlay absolute z-30 w-full h-full flex justify-start items-start sm:items-start md:items-start lg:items-center">
-      @if (previewVideoData) {
-        <div class="w-4/5 sm:w-4/5 md:w-4/5 lg:w-3/5 flex flex-col justify-center items-start gap-4 sm:gap-6 md:gap-8 lg:gap-8"
-          >
-          <h2 class="text-3xl text-textColorPrimary text-shadow-xl sm:text-4xl md:text-5xl lg:text-5xl">{{
-          previewVideoData.title }}</h2>
-          <span class="text-xl text-textColorPrimary text-shadow-xl sm:text-xl md:text-2xl lg:text-2xl">{{
-          previewVideoData.description }}</span>
-          <div class="text-xl text-textColorPrimary text-shadow-lg sm:text-xl md:text-2xl lg:text-2xl flex gap-6">
-            <span>{{ previewVideoData.series ? 'Serie' : 'Film' }}</span>
-            <span>{{ previewVideoData.release_year }}</span>
-            <span
-              class="resolution flex justify-center items-center px-2 py-0 text-sm leading-4 border border-textColorPrimary rounded-md">{{
-            formatResolution(previewVideoData.max_resolution) }}</span>
+    <video #previewVideo playsinline class="video-js vjs-fluid absolute z-10 w-full h-full! object-cover"></video>
+
+    <div class="random-video-overlay absolute z-30 w-full h-full flex justify-start items-start lg:items-center">
+      @if (previewVideoData; as video) {
+        <div class="w-4/5 lg:w-3/5 flex flex-col justify-center items-start gap-4 sm:gap-6 md:gap-8">
+          <h2 class="text-3xl sm:text-4xl md:text-5xl text-textColorPrimary text-shadow-xl">{{ video.title }}</h2>
+          <span class="text-xl md:text-2xl text-textColorPrimary text-shadow-xl">{{ video.description }}</span>
+          <div class="flex gap-6 text-xl md:text-2xl text-textColorPrimary text-shadow-lg">
+            <span>{{ video.series ? 'Series' : 'Film' }}</span>
+            @if (video.release_year) {
+              <span>{{ video.release_year }}</span>
+            }
+            @if (video.max_resolution) {
+              <span class="resolution flex justify-center items-center px-2 py-0 text-sm leading-4 border border-textColorPrimary rounded-md">
+                {{ formatResolution(video.max_resolution) }}
+              </span>
+            }
           </div>
-          <div class="flex items-center justify-center gap-x-4 sm:gap-x-4 md:gap-x-9 lg:gap-x-9">
-                    <a (click)="play()" class="rounded-md bg-accentColor w-44  
-                    px-9 py-2 sm:py-2 md:py-2.5 lg:py-2.5 text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white text-center
-                    hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 shadow-md
-                    focus-visible:outline-accentColor cursor-pointer whitespace-nowrap">
-            Abspielen</a>
-                    <a (click)="toggleVideoInViewList()" class="flex items-center rounded-md 
-                        bg-greyTransparent hover:bg-greyTransparentHover px-4 sm:px-4 md:px-9 lg:px-9 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
-                        text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-md cursor-pointer hover:text-accentColor 
-                        max-h-10 sm:max-h-10 md:max-h-none lg:max-h-none text-center whitespace-nowrap"
-              [class.disabled]="videoService.updatingViewList()"
-              [style.pointer-events]="videoService.updatingViewList() ? 'none' : 'auto'"
-              [style.opacity]="videoService.updatingViewList() ? 0.7 : 1">
-              <span class="hidden sm:hidden md:flex lg:flex">{{ videoService.isOnWatchlist(previewVideoData) ? 'Remove from' : 'Add to' }} my
-              list</span>
-              <span aria-hidden="true"
-                class="flex sm:flex md:hidden lg:hidden pb-0.5 text-xl sm:text-xl md:text-2xl lg:text-2xl">{{
-              videoService.isOnWatchlist(previewVideoData) ? '-' : '+' }}</span>
-            </a>
+          <div class="flex items-center justify-center gap-x-4 md:gap-x-9">
+            <button type="button" (click)="play()"
+              class="w-44 rounded-md bg-accentColor px-9 py-2 md:py-2.5 text-md md:text-lg font-semibold text-white text-center
+                shadow-md hover:bg-accentColorHover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor whitespace-nowrap">
+              Play
+            </button>
+            <button type="button" (click)="toggleWatchlist()" [disabled]="videoService.updatingViewList()"
+              class="flex items-center max-h-10 md:max-h-none rounded-md bg-greyTransparent px-4 md:px-9 py-2 md:py-2.5 text-md md:text-lg
+                font-semibold text-white text-center shadow-md hover:bg-greyTransparentHover hover:text-accentColor whitespace-nowrap
+                disabled:opacity-70 disabled:pointer-events-none">
+              <span class="hidden md:flex">{{ videoService.isOnWatchlist(video) ? 'Remove from' : 'Add to' }} watchlist</span>
+              <span aria-hidden="true" class="flex md:hidden pb-0.5 text-xl">{{ videoService.isOnWatchlist(video) ? '-' : '+' }}</span>
+            </button>
           </div>
-          <div
-                    class="fsk-logo absolute h-8 sm:h-8 md:h-12 lg:h-12 w-20 sm:w-20 md:w-28 lg:w-28 flex justify-start items-center 
-                        text-textColorPrimary text-xl sm:text-xl md:text-2xl lg:text-2xl pl-5 sm:pl-5 md:pl-8 lg:pl-8 border-l-2 border-textColorPrimary">
-          {{ previewVideoData.age_rating }}+</div>
+          <div class="fsk-logo absolute flex justify-start items-center h-8 md:h-12 w-20 md:w-28 pl-5 md:pl-8
+            text-xl md:text-2xl text-textColorPrimary border-l-2 border-textColorPrimary">
+            {{ video.age_rating }}+
+          </div>
         </div>
       }
     </div>
-    <div class="mute-btn-container absolute rounded-md" (click)="toggleMute()">
-      <a
-                class="rounded-md bg-accentColor px-2 py-2 text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-xs 
-            hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 
-            focus-visible:outline-accentColor cursor-pointer flex justify-center items-center border-2 border-textColorPrimary">
-        @if (!previewVideo.muted) {
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-            stroke-width="2" stroke="currentColor" class="size-6 sm:size-6 md:size-7 lg:size-7 inline">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-            </svg>
-          }
-          @if (previewVideo.muted) {
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-              stroke-width="2" stroke="currentColor" class="size-6 sm:size-6 md:size-7 lg:size-7 inline">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-              </svg>
+
+    <button type="button" class="mute-btn-container absolute flex justify-center items-center rounded-md bg-accentColor p-2
+      border-2 border-textColorPrimary text-white shadow-xs hover:bg-accentColorHover"
+      (click)="toggleMute()" [attr.aria-label]="previewVideo.muted ? 'Unmute' : 'Mute'">
+      @if (previewVideo.muted) {
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+        </svg>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+        </svg>
+      }
+    </button>
+  </div>
+</div>
+
+<!-- Continue watching -->
+@if (videoService.continueWatching().length) {
+  <section animate.enter="fade-in-slow" class="continue-watching">
+    <h3 class="continue-watching-title">Continue watching</h3>
+    <div class="continue-watching-row">
+      @for (item of videoService.continueWatching(); track item.video.key) {
+        <button type="button" class="continue-card" (click)="resume(item)" [attr.aria-label]="'Continue ' + item.video.title">
+          <div class="continue-card-image">
+            @if (item.video.thumbnail_url) {
+              <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
             }
-          </a>
-        </div>
-      </div>
+            <div class="continue-card-play">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+            </div>
+            <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
+          </div>
+          <div class="continue-card-text">
+            <span class="truncate">{{ item.video.title }}</span>
+            <span class="continue-card-left">{{ remaining(item) }}</span>
+          </div>
+        </button>
+      }
     </div>
+  </section>
+}
 
-    @if (videoService.continueWatching().length) {
-      <section animate.enter="fade-in-slow" class="continue-watching">
-        <h3 class="continue-watching-title">Continue watching</h3>
-        <div class="continue-watching-row">
-          @for (item of videoService.continueWatching(); track item.video.key) {
-            <button type="button" class="continue-card" (click)="resume(item)" [attr.aria-label]="'Continue ' + item.video.title">
-              <div class="continue-card-image">
-                @if (item.video.thumbnail_url) {
-                  <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
-                }
-                <div class="continue-card-play">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
-                </div>
-                <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
-              </div>
-              <div class="continue-card-text">
-                <span class="truncate">{{ item.video.title }}</span>
-                <span class="continue-card-left">{{ remaining(item) }}</span>
-              </div>
-            </button>
-          }
-        </div>
-      </section>
-    }
 
-    @if (videoData.length) {
-      <app-slideshow [videoData]="oddVideoData" [animationClass]="'slide-left-animation'"
-      (mouseenter)="mutePreviewVideoAudio()"></app-slideshow>
-    }
-
-    @if (videoData.length) {
-      <app-slideshow [videoData]="evenVideoData" [animationClass]="'slide-right-animation'"
-      (mouseenter)="mutePreviewVideoAudio()"></app-slideshow>
-    }
+<!-- Film slideshows -->
+@if (videoData.length) {
+  <app-slideshow [videoData]="oddVideoData" [animationClass]="'slide-left-animation'"
+    (mouseenter)="mutePreviewVideoAudio()"></app-slideshow>
+  <app-slideshow [videoData]="evenVideoData" [animationClass]="'slide-right-animation'"
+    (mouseenter)="mutePreviewVideoAudio()"></app-slideshow>
+}

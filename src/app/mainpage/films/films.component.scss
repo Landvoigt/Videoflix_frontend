@@ -1,0 +1,18 @@
+.catalog-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 2.5rem;
+
+  @media (max-width: 639px) {
+    padding: 1.5rem 1rem;
+  }
+}
+
+.catalog-title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: rgba(240, 248, 255, 0.92);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.75);
+}

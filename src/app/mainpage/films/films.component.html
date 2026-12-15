@@ -1,14 +1,21 @@
-@if (loading) {
-<div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
-     bg-linear-to-r from-default-from to-default-to" #loadingOverlay>
+@if (loading()) {
+  <div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
+    bg-linear-to-r from-default-from to-default-to">
     <img src="assets/svg/rings.svg" alt="Loading Rings">
   </div>
-}
-
-@if (!loading) {
-  <div class="flex flex-wrap p-10 gap-6">
-    @for (video of videoData; track video.key) {
-      <app-video class="videoInFilms" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 100"></app-video>
+} @else {
+  <div class="catalog-page">
+    @for (section of sections(); track section.key) {
+      <section class="catalog-section">
+        <h3 class="catalog-title">{{ section.title }}</h3>
+        <div class="flex flex-wrap gap-6">
+          @for (video of section.items; track video.key) {
+            <app-video class="videoInFilms" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 80"></app-video>
+          }
+        </div>
+      </section>
+    } @empty {
+      <p class="text-md text-textColorPrimary text-shadow-xl md:text-xl italic">No films available yet.</p>
     }
   </div>
 }

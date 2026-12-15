@@ -1,9 +1,11 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
 import { VideoComponent } from '../../video/video.component';
 import { VideoService } from '../../services/video.service';
+import { CatalogSection, groupByCategory } from '../../utils/catalog';
 
 import * as Interfaces from '../../interfaces';
 
+/** Films, "Trending" (no category) first, then one section per category. */
 @Component({
   selector: 'app-films',
   imports: [VideoComponent],
@@ -12,15 +14,24 @@ import * as Interfaces from '../../interfaces';
   styleUrl: './films.component.scss'
 })
 export class FilmsComponent implements OnInit {
-  videoData: Interfaces.Video[] = [];
-  loading: boolean = true;
+  readonly sections = signal<CatalogSection<Interfaces.Video>[]>([]);
+  readonly loading = signal(true);
 
   private readonly videoService = inject(VideoService);
 
-  /** Reads films from cache (fetches if empty). */
+  /** Groups the cached films by category. */
   ngOnInit(): void {
-    this.videoData = this.videoService.getVideoData();
-    if (this.videoData.length === 0) this.videoService.fetchVideoData(true);
-    this.loading = false;
+    const films = this.videoService.getVideoData();
+    if (films.length === 0) this.videoService.fetchVideoData(true);
+
+    this.videoService.getCategories().subscribe({
+      next: (categories) => this.show(groupByCategory(films, categories)),
+      error: () => this.show(groupByCategory(films, [])) // without categories everything is "Trending"
+    });
+  }
+
+  private show(sections: CatalogSection<Interfaces.Video>[]): void {
+    this.sections.set(sections);
+    this.loading.set(false);
   }
 }

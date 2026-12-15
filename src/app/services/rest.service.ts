@@ -152,6 +152,11 @@ export class RestService {
     return this.http.get<Interfaces.ContinueWatchingItem[]>(`${this.apiBaseUrl}/profiles/${profileId}/continue-watching/`);
   }
 
+  /** GET categories in display order (only those with visible films/series). */
+  getCategories(): Observable<Interfaces.Category[]> {
+    return this.http.get<Interfaces.Category[]>(`${this.apiBaseUrl}/categories/`);
+  }
+
   // ---- watchlist ("My list") ----
 
   /** GET watchlist videos of profile, newest first. */

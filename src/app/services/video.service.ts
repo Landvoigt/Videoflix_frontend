@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { BehaviorSubject, finalize } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, finalize, shareReplay, throwError } from 'rxjs';
 import { RestService } from './rest.service';
 import { ProfileService } from './profile.service';
 import { ErrorService } from './error.service';
@@ -18,6 +18,7 @@ export class VideoService {
 
   private videoData: Interfaces.Video[] = [];
   private videosLoading: boolean = false;
+  private categories$: Observable<Interfaces.Category[]> | null = null;
 
   /** Watchlist ("My list") of the selected profile. */
   readonly watchlist = signal<Interfaces.Video[]>([]);
@@ -64,6 +65,20 @@ export class VideoService {
         this.setAppLoading(false);
       }
     });
+  }
+
+  /** Categories in display order (loaded once per session). */
+  getCategories(): Observable<Interfaces.Category[]> {
+    if (!this.categories$) {
+      this.categories$ = this.rest.getCategories().pipe(
+        catchError((err) => {
+          this.categories$ = null; // retry next time
+          return throwError(() => err);
+        }),
+        shareReplay(1)
+      );
+    }
+    return this.categories$;
   }
 
   /** Loads watchlist of profile. */
@@ -178,6 +193,7 @@ export class VideoService {
   clear(): void {
     this.videoData = [];
     this.watchlist.set([]);
+    this.categories$ = null;
     this.continueWatching.set([]);
   }
 }

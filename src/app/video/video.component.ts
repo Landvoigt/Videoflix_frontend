@@ -32,7 +32,6 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
   readonly formatResolution = formatResolution;
 
   hovering: boolean = false;
-  fullscreen: boolean = false;
   thumbnailVisible: boolean = true;
   panelVisible: boolean = false;
   infoVisible: boolean = false;
@@ -41,38 +40,17 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
   readonly videoService = inject(VideoService);
   private readonly nav = inject(NavigationService);
 
-  /** Creates video.js player. */
+  /** Creates the control-less preview player (playback itself happens on the watch page). */
   ngAfterViewInit(): void {
     this.videoJsPlayer = videojs(this.videoPlayer.nativeElement, {
-      controls: true,
+      controls: false,
       preload: 'auto',
       muted: true,
       fluid: true,
       disablePictureInPicture: true,
       sources: [{ src: this.video.hls_url, type: 'application/x-mpegURL' }]
     });
-    this.videoJsPlayer.on('fullscreenchange', () => this.handleFullscreenChange());
     this.videoJsPlayer.volume(0.4);
-  }
-
-  /** Restarts with sound in fullscreen; resets tile when leaving. */
-  handleFullscreenChange(): void {
-    const player = this.videoJsPlayer;
-    if (!player) return;
-
-    this.fullscreen = !!player.isFullscreen();
-    if (this.fullscreen) {
-      player.muted(true);
-      player.currentTime(0);
-      this.fadeInVolume();
-    } else {
-      clearInterval(this.volumeInterval);
-      this.hovering = false;
-      this.panelVisible = false;
-      this.stopVideo();
-      this.thumbnailVisible = true;
-    }
-    this.cdr.detectChanges();
   }
 
   /** Starts at 0.4 volume, fades up to 1. */
@@ -105,7 +83,7 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
     this.panelVisible = true;
 
     this.videoStartTimeout = setTimeout(() => {
-      if ((this.videoJsPlayer?.readyState() ?? 0) >= 2 && !this.fullscreen) {
+      if ((this.videoJsPlayer?.readyState() ?? 0) >= 2) {
         this.thumbnailVisible = false;
         this.fadeInVolume();
         this.hovering = true;
@@ -115,24 +93,22 @@ export class VideoComponent implements AfterViewInit, OnDestroy {
     }, this.HOVER_DELAY);
   }
 
-  /** Hides panel, stops preview (unless fullscreen). */
+  /** Hides panel, stops preview. */
   onLeave(): void {
     this.hovering = false;
     this.panelVisible = false;
     clearTimeout(this.videoStartTimeout);
     clearTimeout(this.videoStopTimeout);
     clearInterval(this.volumeInterval);
-    if (!this.fullscreen) {
-      this.thumbnailVisible = true;
-      this.stopVideo();
-    }
+    this.thumbnailVisible = true;
+    this.stopVideo();
   }
 
   /** Pauses and rewinds preview after `PLAY_DURATION`. */
   stopVideoAfterTimeout(): void {
     clearTimeout(this.videoStopTimeout);
     this.videoStopTimeout = setTimeout(() => {
-      if (!this.fullscreen) this.stopVideo();
+      this.stopVideo();
     }, this.PLAY_DURATION);
   }
 

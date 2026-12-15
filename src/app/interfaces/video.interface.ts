@@ -52,3 +52,9 @@ export interface Series {
 export interface SeriesDetail extends Series {
   episodes: Video[];
 }
+
+/** Category with at least one film or series the user may see (`/api/categories/`), in display order. */
+export interface Category {
+  key: string;
+  name: string;
+}
