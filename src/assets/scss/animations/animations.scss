@@ -39,3 +39,16 @@
 
 .slide-down { animation: slideDownKf 225ms ease-in-out both; }
 .slide-up { animation: slideUpKf 225ms ease-in-out both; }
+
+@keyframes previewInKf {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes previewOutKf {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.9); }
+}
+
+.preview-in { animation: previewInKf 180ms ease-out both; }
+.preview-out { animation: previewOutKf 120ms ease-in both; }

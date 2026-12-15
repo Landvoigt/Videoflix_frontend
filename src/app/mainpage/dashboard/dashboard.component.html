@@ -91,10 +91,12 @@
 }
 
 
-<!-- Film slideshows -->
-@if (videoData.length) {
-  <app-slideshow [videoData]="oddVideoData" [animationClass]="'slide-left-animation'"
-    (mouseenter)="mutePreviewVideoAudio()"></app-slideshow>
-  <app-slideshow [videoData]="evenVideoData" [animationClass]="'slide-right-animation'"
-    (mouseenter)="mutePreviewVideoAudio()"></app-slideshow>
-}
+<!-- Rows -->
+<div class="dashboard-rows">
+  @if (newest.length) {
+    <app-video-row title="New on Videoflix" [videos]="newest"></app-video-row>
+  }
+  @if (videoService.watchlist().length) {
+    <app-video-row title="Your watchlist" [videos]="videoService.watchlist()"></app-video-row>
+  }
+</div>

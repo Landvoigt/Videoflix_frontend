@@ -1,0 +1,27 @@
+.watchlist-page {
+  padding: 2.5rem;
+
+  @media (max-width: 639px) {
+    padding: 1.5rem 1rem;
+  }
+}
+
+.watchlist-title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: rgba(240, 248, 255, 0.92);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.75);
+}
+
+.watchlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(11rem, 18vw, 17rem), 1fr));
+  gap: 1.25rem 0.75rem;
+}
+
+.watchlist-empty {
+  font-style: italic;
+  color: rgba(240, 248, 255, 0.92);
+  text-shadow: 4px 4px 8px rgba(0, 0, 0, 1);
+}

@@ -10,8 +10,6 @@ import { VideoService } from '../../services/video.service';
   styleUrl: './watchlist.component.scss'
 })
 export class WatchlistComponent {
-  readonly loading: boolean = false;
-
   /** Watchlist of the selected profile (updates live when toggled). */
   readonly videoService = inject(VideoService);
 

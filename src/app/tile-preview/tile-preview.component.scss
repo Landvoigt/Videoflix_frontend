@@ -1,0 +1,133 @@
+.preview-card {
+  position: fixed;
+  z-index: 900;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(170, 66, 240, 0.6);
+  background: #151515;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+  color: rgba(240, 248, 255, 0.92);
+}
+
+.preview-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: black;
+  cursor: pointer;
+}
+
+.preview-player {
+  position: absolute;
+  inset: 0;
+
+  // fill the 16:9 area: crop instead of black bars
+  ::ng-deep .video-js,
+  ::ng-deep .vjs-tech {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: transparent;
+  }
+
+  ::ng-deep .vjs-poster,
+  ::ng-deep .vjs-loading-spinner,
+  ::ng-deep .vjs-big-play-button,
+  ::ng-deep .vjs-text-track-display {
+    display: none;
+  }
+}
+
+.preview-thumbnail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-info {
+  padding: 0.75rem 1rem 1rem;
+}
+
+.preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.preview-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(240, 248, 255, 0.5);
+  color: rgba(240, 248, 255, 0.92);
+
+  &:hover:not(:disabled) {
+    border-color: white;
+    color: white;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.preview-btn-play {
+  border-color: #7400c2;
+  background: #7400c2;
+  color: white;
+  padding-left: 2px;
+
+  &:hover:not(:disabled) {
+    border-color: #aa42f0;
+    background: #aa42f0;
+  }
+}
+
+.preview-btn-right {
+  margin-left: auto;
+}
+
+.preview-title {
+  margin-top: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.preview-episode {
+  margin-right: 0.25rem;
+  color: rgba(240, 248, 255, 0.6);
+  font-size: 0.85rem;
+}
+
+.preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  font-size: 0.8rem;
+  color: rgba(240, 248, 255, 0.7);
+}
+
+.preview-badge {
+  padding: 0 0.3rem;
+  border: 1px solid rgba(240, 248, 255, 0.5);
+  border-radius: 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.1rem;
+}
+
+.preview-description {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(240, 248, 255, 0.7);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

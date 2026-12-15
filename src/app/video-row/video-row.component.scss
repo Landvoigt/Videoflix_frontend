@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.row-title {
+  margin: 0 2.5rem 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: rgba(240, 248, 255, 0.92);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.75);
+
+  @media (max-width: 639px) {
+    margin: 0 1rem 0.5rem;
+    font-size: 1.15rem;
+  }
+}
+
+.row-viewport {
+  position: relative;
+
+  &:hover .row-arrow {
+    opacity: 1;
+  }
+}
+
+.row-track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 2.5rem;
+  padding: 0 2.5rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    scroll-padding: 0 1rem;
+    padding: 0 1rem;
+  }
+}
+
+.row-item {
+  flex: 0 0 clamp(11rem, 18vw, 17rem);
+  scroll-snap-align: start;
+}
+
+.row-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 150ms ease, background-color 150ms ease;
+
+  &:hover {
+    background: rgba(116, 0, 194, 0.8);
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.row-arrow-left {
+  left: 0;
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.row-arrow-right {
+  right: 0;
+  border-radius: 0.375rem 0 0 0.375rem;
+}

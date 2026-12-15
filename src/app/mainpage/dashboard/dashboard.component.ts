@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, effect, inject } from '@angular/core';
 import videojs from 'video.js';
-import { SlideshowComponent } from './slideshow/slideshow.component';
+import { VideoRowComponent } from '../../video-row/video-row.component';
+import { TilePreviewService } from '../../services/tile-preview.service';
 import { VideoService } from '../../services/video.service';
 import { NavigationService } from '../../services/navigation.service';
 import { durationSeconds, formatResolution } from '../../utils/format';
@@ -9,10 +10,10 @@ import * as Interfaces from '../../interfaces';
 
 type Player = ReturnType<typeof videojs>;
 
-/** Start page: muted preview of a random film, "continue watching" and the film slideshows. */
+/** Start page: preview of a random film, "continue watching", newest films and the watchlist. */
 @Component({
   selector: 'app-dashboard',
-  imports: [SlideshowComponent],
+  imports: [VideoRowComponent],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.component.scss'
@@ -30,8 +31,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly formatResolution = formatResolution;
 
   videoData: Interfaces.Video[] = [];
-  oddVideoData: Interfaces.Video[] = [];
-  evenVideoData: Interfaces.Video[] = [];
+  /** Films, newest first. */
+  newest: Interfaces.Video[] = [];
   previewVideoData?: Interfaces.Video;
 
   /** User muted the preview. */
@@ -48,12 +49,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly nav = inject(NavigationService);
   readonly videoService = inject(VideoService);
+  private readonly tilePreview = inject(TilePreviewService);
 
-  /** Splits films into the two slideshows, picks a random preview, refreshes "continue watching". */
+  constructor() {
+    // a tile preview takes over: fade out the sound of the big preview
+    effect(() => {
+      if (this.tilePreview.video() && this.player) this.mutePreviewVideoAudio();
+    });
+  }
+
+  /** Sorts films by date, picks a random preview, refreshes "continue watching". */
   ngOnInit(): void {
     this.videoData = this.videoService.getVideoData();
-    this.oddVideoData = this.videoData.filter((_, index) => index % 2 !== 0);
-    this.evenVideoData = this.videoData.filter((_, index) => index % 2 === 0);
+    this.newest = [...this.videoData].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
     if (this.videoData.length) {
       this.previewVideoData = this.videoData[Math.floor(Math.random() * this.videoData.length)];
@@ -91,7 +99,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Fades out preview sound (while hovering a slideshow, whose tiles play their own preview). */
+  /** Fades out the sound of the big preview (while a tile preview is open). */
   mutePreviewVideoAudio(): void {
     this.videoService.fadeAudio(this.previewVideo.nativeElement, false);
   }

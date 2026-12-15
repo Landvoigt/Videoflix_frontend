@@ -1,19 +1,12 @@
-@if (loading) {
-<div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
-     bg-linear-to-r from-default-from to-default-to" #loadingOverlay>
-    <img src="assets/svg/rings.svg" alt="Loading Rings">
-  </div>
-}
-
-@if (!loading) {
-  <div class="flex flex-wrap p-10 gap-6">
-    @if (videoData.length > 0) {
+<div class="watchlist-page">
+  <h3 class="watchlist-title">Watchlist</h3>
+  @if (videoData.length > 0) {
+    <div class="watchlist-grid">
       @for (video of videoData; track video.key) {
-        <app-video class="videoInFilms" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 100"></app-video>
+        <app-video [video]="video" animate.enter="stagger-in" animate.leave="fade-out" [style.animation-delay.ms]="$index * 60"></app-video>
       }
-    } @else {
-      <p class="text-md text-textColorPrimary text-shadow-xl sm:text-md md:text-xl lg:text-xl italic">
-      It's a bit empty here. How about adding some videos to your list?</p>
-    }
-  </div>
-}
+    </div>
+  } @else {
+    <p class="watchlist-empty">It's a bit empty here. How about adding some videos to your watchlist?</p>
+  }
+</div>

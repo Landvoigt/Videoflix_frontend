@@ -6,16 +6,9 @@
 } @else {
   <div class="catalog-page">
     @for (section of sections(); track section.key) {
-      <section class="catalog-section">
-        <h3 class="catalog-title">{{ section.title }}</h3>
-        <div class="flex flex-wrap gap-6">
-          @for (video of section.items; track video.key) {
-            <app-video class="videoInFilms" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 80"></app-video>
-          }
-        </div>
-      </section>
+      <app-video-row [title]="section.title" [videos]="section.items"></app-video-row>
     } @empty {
-      <p class="text-md text-textColorPrimary text-shadow-xl md:text-xl italic">No films available yet.</p>
+      <p class="catalog-empty">No films available yet.</p>
     }
   </div>
 }

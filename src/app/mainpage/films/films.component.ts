@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
-import { VideoComponent } from '../../video/video.component';
+import { VideoRowComponent } from '../../video-row/video-row.component';
 import { VideoService } from '../../services/video.service';
 import { CatalogSection, groupByCategory } from '../../utils/catalog';
 
@@ -8,7 +8,7 @@ import * as Interfaces from '../../interfaces';
 /** Films, "Trending" (no category) first, then one section per category. */
 @Component({
   selector: 'app-films',
-  imports: [VideoComponent],
+  imports: [VideoRowComponent],
   templateUrl: './films.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './films.component.scss'
