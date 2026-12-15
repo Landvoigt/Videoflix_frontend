@@ -4,7 +4,7 @@ import { VideoRowComponent } from '../../video-row/video-row.component';
 import { TilePreviewService } from '../../services/tile-preview.service';
 import { VideoService } from '../../services/video.service';
 import { NavigationService } from '../../services/navigation.service';
-import { durationSeconds, formatResolution } from '../../utils/format';
+import { durationSeconds, formatResolution, formatSeconds } from '../../utils/format';
 
 import * as Interfaces from '../../interfaces';
 
@@ -110,12 +110,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return total ? Math.min(100, Math.round(item.position / total * 100)) : 0;
   }
 
-  /** Remaining time of an entry, e.g. "23m left". */
+  /** Remaining time of an entry, e.g. "23min left". */
   remaining(item: Interfaces.ContinueWatchingItem): string {
     const left = durationSeconds(item.video.duration) - item.position;
-    if (left <= 0) return '';
-    const minutes = Math.ceil(left / 60);
-    return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m left` : `${minutes}m left`;
+    return left > 0 ? `${formatSeconds(left)} left` : '';
   }
 
   /** Creates the muted, control-less preview player and starts it after `START_DELAY`. */

@@ -16,7 +16,8 @@
 
 .watchlist-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(11rem, 18vw, 17rem), 1fr));
+  // fixed tracks (no 1fr stretching): tiles have exactly the size they have in the rows
+  grid-template-columns: repeat(auto-fill, clamp(13.75rem, 22.5vw, 21.25rem));
   gap: 1.25rem 0.75rem;
 }
 
