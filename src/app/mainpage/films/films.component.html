@@ -8,7 +8,7 @@
     @for (section of sections(); track section.key) {
       <app-video-row [title]="section.title" [videos]="section.items"></app-video-row>
     } @empty {
-      <p class="catalog-empty">No films available yet.</p>
+      <app-empty-catalog></app-empty-catalog>
     }
   </div>
 }

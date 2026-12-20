@@ -17,7 +17,7 @@
           class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">First
         name</label>
         <div class="mt-2 relative">
-          <input id="firstName" formControlName="firstName" type="text" autocomplete="given-name" required
+          <input id="firstName" formControlName="firstName" maxlength="60" type="text" autocomplete="given-name" required
                         class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
             @if ((firstNameFormField?.dirty || firstNameFormField?.touched)) {
@@ -40,7 +40,7 @@
             class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">Last
           name</label>
           <div class="mt-2 relative">
-            <input id="lastName" formControlName="lastName" type="text" autocomplete="family-name" required
+            <input id="lastName" formControlName="lastName" maxlength="60" type="text" autocomplete="family-name" required
                         class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
               @if ((lastNameFormField?.dirty || lastNameFormField?.touched)) {
@@ -62,18 +62,9 @@
             <label for="company"
             class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">Company</label>
             <div class="mt-2 relative">
-              <input type="text" formControlName="company" id="company" autocomplete="organization"
+              <input type="text" formControlName="company" maxlength="100" id="company" autocomplete="organization"
                         class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
-                @if ((companyFormField?.dirty || companyFormField?.touched)) {
-                  <span
-                    class="input-error absolute form-control-sm text-danger">
-                    @if (companyFormField?.hasError('pattern')) {
-                      <span>* Enter valid
-                      name</span>
-                    }
-                  </span>
-                }
               </div>
             </div>
             <div class="sm:col-span-2">
@@ -102,7 +93,7 @@
                 <label for="message"
                 class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">Message</label>
                 <div class="mt-2 relative">
-                  <textarea formControlName="message" id="message" rows="4"
+                  <textarea formControlName="message" maxlength="3000" id="message" rows="4"
                         class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6"></textarea>
                   @if ((messageFormField?.dirty || messageFormField?.touched)) {

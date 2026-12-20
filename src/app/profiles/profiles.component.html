@@ -25,11 +25,11 @@
     <div class="tile-wrapper flex justify-center content-center gap-8 mb-60 z-10">
       @for (profile of profiles; track profile.id; let i = $index) {
         <div (click)="startApp(profile)"
-          (mouseover)="toggleEditBtn(i)" (mouseleave)="toggleEditBtn(null)" class="selection-tile"
+          class="selection-tile"
           id="profile{{ i }}">
           <div class="selection-tile-img-box">
             <div class="selection-tile-edit-icon">
-              <button (click)="openEditProfile($event, profile.id!)" [ngClass]="{'d-none': hoveredIndex !== i}"
+              <button type="button" (click)="openEditProfile($event, profile.id!)" [attr.aria-label]="'Edit ' + profile.name"
                         class="flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
                     leading-6 text-white shadow-lg hover:bg-accentColorHover focus-visible:outline 
                     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor 

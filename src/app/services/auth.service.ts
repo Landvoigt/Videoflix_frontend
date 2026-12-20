@@ -1,10 +1,12 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, map, of, shareReplay, tap } from 'rxjs';
+import { Observable, catchError, defer, finalize, firstValueFrom, map, of, retry, shareReplay, tap, throwError, timer } from 'rxjs';
 import { NavigationService } from './navigation.service';
 import { ProfileService } from './profile.service';
 import { RestService } from './rest.service';
 import { AlertService } from './alert.service';
 import { VideoService } from './video.service';
+import { ErrorService } from './error.service';
 
 import * as Interfaces from '../interfaces';
 
@@ -16,10 +18,13 @@ import * as Interfaces from '../interfaces';
   providedIn: 'root'
 })
 export class AuthService {
+  /** Name of the lock that lets only one browser tab refresh at a time. */
+  private readonly REFRESH_LOCK: string = 'videoflix-refresh';
+
   readonly accessToken = signal<string | null>(null);
   readonly user = signal<Interfaces.User | null>(null);
 
-  /** True once we know whether a session exists (avoids refreshing on every navigation). */
+  /** True once the server told us whether a session exists (avoids refreshing on every navigation). */
   private sessionChecked: boolean = false;
   private refreshInFlight$: Observable<string | null> | null = null;
 
@@ -28,6 +33,7 @@ export class AuthService {
   private readonly alert = inject(AlertService);
   private readonly profileService = inject(ProfileService);
   private readonly videoService = inject(VideoService);
+  private readonly error = inject(ErrorService);
 
   /** Logs in with email or username, starts session. */
   login(login: string, password: string): Observable<Interfaces.Session> {
@@ -49,17 +55,25 @@ export class AuthService {
     );
   }
 
-  /** New access token from refresh cookie (null if session is gone). Parallel calls share one request. */
+  /**
+   * New access token from the refresh cookie. Emits null only if the server says the session is gone;
+   * errors if the server can't be reached (after two retries), then the session is kept.
+   * Parallel calls share one request.
+   */
   refresh(): Observable<string | null> {
     if (!this.refreshInFlight$) {
-      this.refreshInFlight$ = this.rest.refresh().pipe(
-        map((response) => response.access),
-        tap((token) => this.accessToken.set(token)),
-        catchError(() => {
-          this.clearSession();
-          return of(null);
+      this.refreshInFlight$ = defer(() => this.requestRefresh()).pipe(
+        retry({ count: 2, delay: (error, attempt) => this.isSessionGone(error) ? throwError(() => error) : timer(attempt * 700) }),
+        map((response): string | null => response.access),
+        catchError((error) => this.isSessionGone(error) ? of(null) : throwError(() => error)),
+        tap((token) => {
+          if (token) {
+            this.accessToken.set(token);
+          } else {
+            this.clearSession();
+          }
+          this.sessionChecked = true;
         }),
-        tap(() => this.sessionChecked = true),
         finalize(() => this.refreshInFlight$ = null),
         shareReplay(1)
       );
@@ -71,14 +85,19 @@ export class AuthService {
   ensureSession(): Observable<boolean> {
     if (this.accessToken()) return of(true);
     if (this.sessionChecked) return of(false);
-    return this.refresh().pipe(map((token) => !!token));
+    return this.refresh().pipe(
+      map((token) => !!token),
+      catchError(() => of(false)) // server not reachable: unknown, asked again next time
+    );
   }
 
   /** Guard: allows logged-in users, otherwise redirects to login. */
   canActivate(): Observable<boolean> {
     return this.ensureSession().pipe(
       tap((loggedIn) => {
-        if (!loggedIn) this.nav.login();
+        if (loggedIn) return;
+        if (!this.sessionChecked) this.alert.showError(this.error.NO_RESPONSE);
+        this.nav.login();
       })
     );
   }
@@ -105,6 +124,20 @@ export class AuthService {
     this.clearSession();
     this.alert.showError('Your session has expired. Please log in again.');
     this.nav.login();
+  }
+
+  /**
+   * The refresh token changes with every use, and a used one ends the session. Tabs share the cookie,
+   * so they take turns: the next tab sends its request only after the previous one got the new cookie.
+   */
+  private requestRefresh(): Promise<{ access: string }> {
+    const request = () => firstValueFrom(this.rest.refresh());
+    return navigator.locks ? navigator.locks.request(this.REFRESH_LOCK, request) : request();
+  }
+
+  /** The server rejected the refresh token (in contrast to network or server trouble). */
+  private isSessionGone(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && error.status === 401;
   }
 
   /** Keeps the access token and user of a new session. */

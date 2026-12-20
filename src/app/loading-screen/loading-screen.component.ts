@@ -1,6 +1,5 @@
-import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { NavigationService } from '../services/navigation.service';
 import { VideoService } from '../services/video.service';
 
 @Component({
@@ -13,24 +12,23 @@ import { VideoService } from '../services/video.service';
 export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
   @ViewChild('loadingOverlay', { static: true }) loadingOverlay!: ElementRef<HTMLElement>;
 
-  readonly MAX_LOADING_TIME: number = 10000;
+  /** After this time the user is told that it takes longer (ms); the request itself gives up later. */
+  readonly SLOW_AFTER: number = 8000;
+  readonly slow = signal(false);
 
-  private loadingTimeout?: ReturnType<typeof setTimeout>;
+  private slowTimeout?: ReturnType<typeof setTimeout>;
   private hideLoadingTimeout?: ReturnType<typeof setTimeout>;
   private appLoadingSub?: Subscription;
 
   private readonly videoService = inject(VideoService);
-  private readonly nav = inject(NavigationService);
 
   /** Shows/hides overlay with app loading state. */
   ngAfterViewInit() {
     this.appLoadingSub = this.videoService.appLoading$.subscribe(isLoading => {
       if (isLoading) {
         this.show();
-        this.startLoadingTimeout();
       } else {
         this.hide();
-        clearTimeout(this.loadingTimeout);
       }
     });
   }
@@ -38,26 +36,21 @@ export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
   private show() {
     clearTimeout(this.hideLoadingTimeout);
     this.loadingOverlay.nativeElement.classList.add('active');
+    clearTimeout(this.slowTimeout);
+    this.slowTimeout = setTimeout(() => this.slow.set(true), this.SLOW_AFTER);
   }
 
   private hide() {
+    clearTimeout(this.slowTimeout);
     this.hideLoadingTimeout = setTimeout(() => {
       this.loadingOverlay.nativeElement.classList.remove('active');
+      this.slow.set(false);
     }, 500);
-  }
-
-  /** Gives up after `MAX_LOADING_TIME`, opens error page. */
-  private startLoadingTimeout() {
-    clearTimeout(this.loadingTimeout);
-    this.loadingTimeout = setTimeout(() => {
-      this.nav.error({});
-      this.videoService.setAppLoading(false);
-    }, this.MAX_LOADING_TIME);
   }
 
   ngOnDestroy() {
     this.appLoadingSub?.unsubscribe();
     clearTimeout(this.hideLoadingTimeout);
-    clearTimeout(this.loadingTimeout);
+    clearTimeout(this.slowTimeout);
   }
 }

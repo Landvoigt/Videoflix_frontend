@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TimeoutError } from 'rxjs';
 import { AlertService } from './alert.service';
+import { SessionExpiredError } from '../utils/errors';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +16,7 @@ export class ErrorService {
 
   /** Shows the backend's message for this error (or a generic one). */
   handleError(error: unknown): void {
+    if (error instanceof SessionExpiredError) return; // user was already told
     this.log(error);
     this.alert.showError(this.messageOf(error));
   }
@@ -23,6 +26,7 @@ export class ErrorService {
    * `detail`, `non_field_errors` or the first field error ("Username: This username is already taken.").
    */
   messageOf(error: unknown): string {
+    if (error instanceof TimeoutError) return this.NO_RESPONSE;
     if (!(error instanceof HttpErrorResponse)) return this.UNEXPECTED_ERROR;
     if (error.status === 0) return this.NO_RESPONSE;
     if (error.status === 429) return this.TOO_MANY_REQUESTS;

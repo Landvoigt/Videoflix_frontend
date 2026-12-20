@@ -1,72 +1,76 @@
 <!-- Preview -->
-<div class="random-video-wrapper relative flex w-full">
-  <div animate.enter="fade-in-super-slow" class="random-video-container relative w-full h-full overflow-hidden">
-    @if (thumbnailVisible && previewVideoData?.thumbnail_url) {
-      <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="previewVideoData?.thumbnail_url"
-        class="absolute z-20 w-full h-full object-cover" alt="" [attr.draggable]="false"
-        (dragstart)="$event.preventDefault()">
-    }
-    <video #previewVideo playsinline class="video-js absolute inset-0 z-10 w-full h-full"></video>
-    <!-- darkens the bottom so the info stays readable on video and thumbnail -->
-    <div class="hero-scrim" aria-hidden="true"></div>
-
-    <div class="random-video-overlay absolute z-30 w-full h-full flex justify-start items-end">
-      @if (previewVideoData; as video) {
-        <div class="w-4/5 lg:w-3/5 flex flex-col justify-center items-start gap-2 md:gap-3">
-          <h2 class="text-2xl sm:text-3xl md:text-4xl leading-tight text-textColorPrimary text-shadow-xl">{{ video.title }}</h2>
-          @if (video.description) {
-            <span class="text-base md:text-lg text-textColorPrimary text-shadow-xl line-clamp-3">{{ video.description }}</span>
-          }
-          <div class="flex items-center gap-4 text-base md:text-lg text-textColorPrimary text-shadow-lg">
-            <span>{{ video.series ? 'Series' : 'Film' }}</span>
-            @if (video.release_year) {
-              <span>{{ video.release_year }}</span>
-            }
-            @if (video.max_resolution) {
-              <span class="resolution flex justify-center items-center px-2 py-0 text-sm leading-4 border border-textColorPrimary rounded-md">
-                {{ formatResolution(video.max_resolution) }}
-              </span>
-            }
-          </div>
-          <div class="flex items-center justify-center gap-x-3 md:gap-x-5 mt-2">
-            <button type="button" (click)="play()"
-              class="w-36 rounded-md bg-accentColor px-6 py-2 text-base font-semibold text-white text-center
-                shadow-md hover:bg-accentColorHover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor whitespace-nowrap">
-              Play
-            </button>
-            <button type="button" (click)="toggleWatchlist()" [disabled]="videoService.updatingViewList()"
-              class="flex items-center rounded-md bg-greyTransparent px-4 md:px-6 py-2 text-base
-                font-semibold text-white text-center shadow-md hover:bg-greyTransparentHover hover:text-accentColor whitespace-nowrap
-                disabled:opacity-70 disabled:pointer-events-none">
-              <span class="hidden md:flex">{{ videoService.isOnWatchlist(video) ? 'Remove from' : 'Add to' }} watchlist</span>
-              <span aria-hidden="true" class="flex md:hidden pb-0.5 text-xl">{{ videoService.isOnWatchlist(video) ? '-' : '+' }}</span>
-            </button>
-          </div>
-          <div class="fsk-logo absolute flex justify-start items-center h-8 md:h-12 w-20 md:w-28 pl-5 md:pl-8
-            text-xl md:text-2xl text-textColorPrimary border-l-2 border-textColorPrimary">
-            {{ video.age_rating }}+
-          </div>
-        </div>
+@if (previewVideoData) {
+  <div class="random-video-wrapper relative flex w-full">
+    <div animate.enter="fade-in-super-slow" class="random-video-container relative w-full h-full overflow-hidden">
+      @if (thumbnailVisible && previewVideoData?.thumbnail_url) {
+        <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="previewVideoData?.thumbnail_url"
+          class="absolute z-20 w-full h-full object-cover" alt="" [attr.draggable]="false"
+          (dragstart)="$event.preventDefault()">
       }
+      <video #previewVideo playsinline class="video-js absolute inset-0 z-10 w-full h-full"></video>
+      <!-- darkens the bottom so the info stays readable on video and thumbnail -->
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="random-video-overlay absolute z-30 w-full h-full flex justify-start items-end">
+        @if (previewVideoData; as video) {
+          <div class="w-4/5 lg:w-3/5 flex flex-col justify-center items-start gap-2 md:gap-3">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl leading-tight text-textColorPrimary text-shadow-xl">{{ video.title }}</h2>
+            @if (video.description) {
+              <span class="text-base md:text-lg text-textColorPrimary text-shadow-xl line-clamp-3">{{ video.description }}</span>
+            }
+            <div class="flex items-center gap-4 text-base md:text-lg text-textColorPrimary text-shadow-lg">
+              <span>{{ video.series ? 'Series' : 'Film' }}</span>
+              @if (video.release_year) {
+                <span>{{ video.release_year }}</span>
+              }
+              @if (video.max_resolution) {
+                <span class="resolution flex justify-center items-center px-2 py-0 text-sm leading-4 border border-textColorPrimary rounded-md">
+                  {{ formatResolution(video.max_resolution) }}
+                </span>
+              }
+            </div>
+            <div class="flex items-center justify-center gap-x-3 md:gap-x-5 mt-2">
+              <button type="button" (click)="play()"
+                class="w-36 rounded-md bg-accentColor px-6 py-2 text-base font-semibold text-white text-center
+                  shadow-md hover:bg-accentColorHover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor whitespace-nowrap">
+                Play
+              </button>
+              <button type="button" (click)="toggleWatchlist()" [disabled]="videoService.updatingViewList()"
+                class="flex items-center rounded-md bg-greyTransparent px-4 md:px-6 py-2 text-base
+                  font-semibold text-white text-center shadow-md hover:bg-greyTransparentHover hover:text-accentColor whitespace-nowrap
+                  disabled:opacity-70 disabled:pointer-events-none">
+                <span class="hidden md:flex">{{ videoService.isOnWatchlist(video) ? 'Remove from' : 'Add to' }} watchlist</span>
+                <span aria-hidden="true" class="flex md:hidden pb-0.5 text-xl">{{ videoService.isOnWatchlist(video) ? '-' : '+' }}</span>
+              </button>
+            </div>
+            <div class="fsk-logo absolute flex justify-start items-center h-8 md:h-12 w-20 md:w-28 pl-5 md:pl-8
+              text-xl md:text-2xl text-textColorPrimary border-l-2 border-textColorPrimary">
+              {{ video.age_rating }}+
+            </div>
+          </div>
+        }
+      </div>
+
+      <button type="button" class="mute-btn-container absolute flex justify-center items-center rounded-full bg-accentColor p-2
+        border-2 border-textColorPrimary text-white shadow-xs hover:bg-accentColorHover"
+        (click)="toggleMute()" [attr.aria-label]="heroMuted() ? 'Unmute' : 'Mute'">
+        @if (heroMuted()) {
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+          </svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+          </svg>
+        }
+      </button>
     </div>
-
-    <button type="button" class="mute-btn-container absolute flex justify-center items-center rounded-full bg-accentColor p-2
-      border-2 border-textColorPrimary text-white shadow-xs hover:bg-accentColorHover"
-      (click)="toggleMute()" [attr.aria-label]="heroMuted() ? 'Unmute' : 'Mute'">
-      @if (heroMuted()) {
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-        </svg>
-      } @else {
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-        </svg>
-      }
-    </button>
   </div>
-</div>
+} @else {
+  <app-empty-catalog></app-empty-catalog>
+}
 
 <!-- Continue watching -->
 @if (videoService.continueWatching().length) {
@@ -93,7 +97,6 @@
     </div>
   </section>
 }
-
 
 <!-- Rows -->
 <div class="dashboard-rows">

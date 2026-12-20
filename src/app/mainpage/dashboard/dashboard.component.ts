@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, effect, inject, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, effect, inject, signal } from '@angular/core';
 import videojs from 'video.js';
 import { VideoRowComponent } from '../../video-row/video-row.component';
+import { EmptyCatalogComponent } from '../../empty-catalog/empty-catalog.component';
 import { TilePreviewService } from '../../services/tile-preview.service';
 import { VideoService } from '../../services/video.service';
 import { NavigationService } from '../../services/navigation.service';
@@ -13,13 +14,14 @@ type Player = ReturnType<typeof videojs>;
 /** Start page: preview of a random film, "continue watching", newest films and the watchlist. */
 @Component({
   selector: 'app-dashboard',
-  imports: [VideoRowComponent],
+  imports: [VideoRowComponent, EmptyCatalogComponent],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent implements OnInit, OnDestroy {
-  @ViewChild('previewVideo', { static: true }) previewVideo!: ElementRef<HTMLVideoElement>;
+export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+  /** Only there if there is a film to preview. */
+  @ViewChild('previewVideo') previewVideo?: ElementRef<HTMLVideoElement>;
 
   /** Preview starts after this delay (ms). */
   readonly START_DELAY: number = 2500;
@@ -66,9 +68,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     if (this.videoData.length) {
       this.previewVideoData = this.videoData[Math.floor(Math.random() * this.videoData.length)];
-      this.initPlayer();
     }
     this.videoService.refreshContinueWatching();
+  }
+
+  ngAfterViewInit(): void {
+    this.initPlayer();
   }
 
   /** Opens the player for the preview video. */
@@ -103,7 +108,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   /** Fades out the sound of the big preview (while a tile preview is open). */
   mutePreviewVideoAudio(): void {
-    this.videoService.fadeAudio(this.previewVideo.nativeElement, false);
+    if (this.previewVideo) this.videoService.fadeAudio(this.previewVideo.nativeElement, false);
   }
 
   /** Watched share of an entry in percent (0 while duration unknown). */
@@ -120,12 +125,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   /** Creates the muted, control-less preview player and starts it after `START_DELAY`. */
   private initPlayer(): void {
-    if (!this.previewVideoData) return;
+    if (!this.previewVideoData || !this.previewVideo) return;
 
     this.player = videojs(this.previewVideo.nativeElement, {
       controls: false,
       preload: 'auto',
       muted: true,
+      loop: true, // films shorter than PLAY_DURATION
       fill: true,
       disablePictureInPicture: true,
       sources: [{ src: this.previewVideoData.hls_url, type: 'application/x-mpegURL' }]

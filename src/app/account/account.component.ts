@@ -7,7 +7,6 @@ import { RestService } from '../services/rest.service';
 import { AuthService } from '../services/auth.service';
 import { AlertService } from '../services/alert.service';
 import { ErrorService } from '../services/error.service';
-import { ProfileService } from '../services/profile.service';
 import { PasswordRegex, UsernameRegex } from '../utils/regex';
 import { passwordMatchValidator } from '../utils/validators';
 
@@ -54,9 +53,8 @@ export class AccountComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly alert = inject(AlertService);
   private readonly error = inject(ErrorService);
-  private readonly profileService = inject(ProfileService);
 
-  /** Loads account; after a reload also the selected profile (for the navbar). */
+  /** Loads account. */
   ngOnInit(): void {
     this.rest.getAccount()
       .pipe(finalize(() => this.render(() => this.loading = false)))
@@ -64,10 +62,6 @@ export class AccountComponent implements OnInit {
         next: (user) => this.setUser(user),
         error: (err) => this.error.handleError(err)
       });
-
-    if (!this.profileService.profileSelected && this.profileService.storedProfileId) {
-      this.profileService.restoreProfile().subscribe({ error: () => { } });
-    }
   }
 
   /** True if field was touched and has this error. */

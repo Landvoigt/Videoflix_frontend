@@ -19,6 +19,11 @@
         }
     }
 
+    &:hover .selection-tile-edit-icon button,
+    .selection-tile-edit-icon button:focus-visible {
+        opacity: 1;
+    }
+
     .selection-tile-img-box {
         display: flex;
         flex-direction: column;
@@ -31,8 +36,14 @@
             width: 34px;
             transition: all 105ms ease-in-out;
 
+            // appears on hover or keyboard focus; always there on touch screens
             button {
                 padding: 0.25rem;
+                opacity: 0;
+
+                @media (hover: none) {
+                    opacity: 1;
+                }
             }
         }
 
@@ -95,8 +106,4 @@
             color: #aa42f0;
         }
     }
-}
-
-.d-none {
-    display: none !important;
 }

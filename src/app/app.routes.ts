@@ -12,7 +12,6 @@ import { WatchComponent } from './watch/watch.component';
 import { SeriesDetailComponent } from './series-detail/series-detail.component';
 import { ProfilesComponent } from './profiles/profiles.component';
 import { MainpageComponent } from './mainpage/mainpage.component';
-import { DashboardComponent } from './mainpage/dashboard/dashboard.component';
 import { ErrorPageComponent } from './error-page/error-page.component';
 import { AuthService } from './services/auth.service';
 
@@ -32,7 +31,7 @@ export const routes: Routes = [
     { path: 'reset-password', component: ResetPasswordComponent },
 
     { path: 'account', component: AccountComponent, canActivate: [loggedIn] },
-    { path: 'dashboard', component: DashboardComponent, canActivate: [loggedIn] },
+    { path: 'dashboard', redirectTo: 'mainpage' },
 
     { path: 'selection', component: ProfilesComponent, canActivate: [loggedIn] },
     { path: 'mainpage', component: MainpageComponent, canActivate: [loggedIn] },

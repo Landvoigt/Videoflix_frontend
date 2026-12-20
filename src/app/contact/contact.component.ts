@@ -7,7 +7,7 @@ import { NavigationService } from '../services/navigation.service';
 import { AlertService } from '../services/alert.service';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
-import { CompanyNameRegex, EmailRegex, NameRegex } from '../utils/regex';
+import { EmailRegex, NameRegex } from '../utils/regex';
 
 import * as Interfaces from '../interfaces';
 
@@ -22,7 +22,7 @@ export class ContactComponent {
   readonly contactForm = new FormGroup<Interfaces.ContactFormModel>({
     firstName: new FormControl(null, [Validators.required, Validators.pattern(NameRegex)]),
     lastName: new FormControl(null, [Validators.required, Validators.pattern(NameRegex)]),
-    company: new FormControl(null, [Validators.pattern(CompanyNameRegex)]),
+    company: new FormControl(null),
     email: new FormControl(null, [Validators.required, Validators.pattern(EmailRegex)]),
     message: new FormControl(null, [Validators.required]),
   });
@@ -42,10 +42,6 @@ export class ContactComponent {
 
   get lastNameFormField() {
     return this.contactForm.get('lastName');
-  }
-
-  get companyFormField() {
-    return this.contactForm.get('company');
   }
 
   get emailFormField() {

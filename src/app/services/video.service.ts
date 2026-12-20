@@ -12,6 +12,8 @@ import * as Interfaces from '../interfaces';
 export class VideoService {
   private appLoadingSubject = new BehaviorSubject<boolean>(true);
   readonly appLoading$ = this.appLoadingSubject.asObservable();
+  /** The film list could not be loaded (as opposed to: there are no films). */
+  readonly loadFailed = signal(false);
 
   private videoLoadingSubject = new BehaviorSubject<boolean>(false);
   readonly videoLoading$ = this.videoLoadingSubject.asObservable();
@@ -28,7 +30,10 @@ export class VideoService {
   /** Unfinished films / next episodes of the selected profile. */
   readonly continueWatching = signal<Interfaces.ContinueWatchingItem[]>([]);
   /** Set after watching, so the list is reloaded next time it is shown. */
-  continueWatchingStale: boolean = true;
+  private continueWatchingStale: boolean = true;
+  /** Positions still being saved; the list is only reloaded once they arrived. */
+  private pendingSaves: number = 0;
+  private refreshAfterSave: boolean = false;
 
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
@@ -58,13 +63,21 @@ export class VideoService {
     this.rest.getVideos().pipe(finalize(() => this.videosLoading = false)).subscribe({
       next: (data: Interfaces.Video[]) => {
         this.videoData = data;
+        this.loadFailed.set(false);
         setTimeout(() => this.setAppLoading(false), 1000);
       },
       error: (err) => {
         this.error.handleError(err);
+        this.loadFailed.set(true);
         this.setAppLoading(false);
       }
     });
+  }
+
+  /** Loads the film list again after a failure. */
+  retryVideoData(): void {
+    this.setAppLoading(true);
+    this.fetchVideoData(true);
   }
 
   /** Categories in display order (loaded once per session). */
@@ -84,7 +97,9 @@ export class VideoService {
   /** Loads watchlist of profile. */
   loadWatchlist(profileId: number): void {
     this.rest.getWatchlist(profileId).subscribe({
-      next: (videos) => this.watchlist.set(videos),
+      next: (videos) => {
+        if (this.isCurrentProfile(profileId)) this.watchlist.set(videos);
+      },
       error: (err) => this.error.handleError(err)
     });
   }
@@ -93,15 +108,36 @@ export class VideoService {
   loadContinueWatching(profileId: number): void {
     this.continueWatchingStale = false;
     this.rest.getContinueWatching(profileId).subscribe({
-      next: (items) => this.continueWatching.set(items),
+      next: (items) => {
+        if (this.isCurrentProfile(profileId)) this.continueWatching.set(items);
+      },
       error: (err) => console.warn('Continue watching could not be loaded', err)
     });
   }
 
-  /** Reloads "continue watching" if something was watched since. */
+  /** Saves the watch position (seconds) of a profile. */
+  saveProgress(profileId: number, videoKey: string, position: number): void {
+    this.pendingSaves++;
+    this.rest.saveProgress(profileId, videoKey, position)
+      .pipe(finalize(() => {
+        this.pendingSaves--;
+        this.continueWatchingStale = true;
+        if (this.refreshAfterSave && this.pendingSaves === 0) this.refreshContinueWatching();
+      }))
+      .subscribe({ error: (err) => console.warn('Progress could not be saved', err) });
+  }
+
+  /** Reloads "continue watching" if something was watched since (after a running save has arrived). */
   refreshContinueWatching(): void {
+    this.refreshAfterSave = this.pendingSaves > 0;
+    if (this.refreshAfterSave) return;
     const profileId = this.profileService.currentProfileSubject.value?.id;
     if (profileId && this.continueWatchingStale) this.loadContinueWatching(profileId);
+  }
+
+  /** False if the profile was switched while a request was running. */
+  private isCurrentProfile(profileId: number): boolean {
+    return this.profileService.currentProfileSubject.value?.id === profileId;
   }
 
   /** True if video is on the watchlist of the selected profile. */
@@ -192,6 +228,7 @@ export class VideoService {
   /** Drops cached films (e.g. after logout). */
   clear(): void {
     this.videoData = [];
+    this.loadFailed.set(false);
     this.watchlist.set([]);
     this.categories$ = null;
     this.continueWatching.set([]);

@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { DialogCreateProfileComponent } from '../dialog-create-profile/dialog-create-profile.component';
 import { NavigationService } from '../services/navigation.service';
@@ -11,7 +10,7 @@ import * as Models from '../models';
 
 @Component({
   selector: 'app-profiles',
-  imports: [CommonModule, DialogCreateProfileComponent],
+  imports: [DialogCreateProfileComponent],
   templateUrl: './profiles.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profiles.component.scss'
@@ -25,7 +24,6 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   currentProfileId: number | null = null;
 
   loading: boolean = false;
-  hoveredIndex: number | null = null;
 
   private profilesSub?: Subscription;
 
@@ -47,11 +45,6 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   /** Fetches profiles of the account. */
   loadProfiles(): void {
     this.profileService.loadProfiles().subscribe({ error: (err) => this.error.handleError(err) });
-  }
-
-  /** Shows edit button of hovered tile. */
-  toggleEditBtn(index: number | null) {
-    this.hoveredIndex = index;
   }
 
   /** Opens dialog in create mode. */

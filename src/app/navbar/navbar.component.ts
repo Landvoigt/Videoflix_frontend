@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { NavigationService } from '../services/navigation.service';
@@ -33,6 +33,10 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   readonly pages = MAIN_PAGES;
   readonly DEFAULT_AVATAR: string = '/assets/svg/default_avatar.svg';
 
+  /** False until the session was checked; until then neither app menu nor login links are shown. */
+  readonly sessionKnown = signal(false);
+  readonly loggedIn = computed(() => !!this.authService.accessToken());
+
   userMenuOpen: boolean = false;
   mobileMenuOpen: boolean = false;
 
@@ -45,8 +49,15 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   readonly navService = inject(NavigationService);
   readonly profileService = inject(ProfileService);
 
-  /** Tracks current profile. */
+  /** Tracks current profile; on public pages and after a reload also restores session and profile. */
   ngOnInit(): void {
+    this.authService.ensureSession().subscribe((loggedIn) => {
+      this.sessionKnown.set(true);
+      if (loggedIn && !this.profileService.profileSelected && this.profileService.storedProfileId) {
+        this.profileService.restoreProfile().subscribe({ error: () => { } });
+      }
+    });
+
     this.profileSub = this.profileService.currentProfile$.subscribe((profile: Models.Profile | null) => {
       this.currentProfile = profile;
       this.cdr.detectChanges();
@@ -58,6 +69,15 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
     if (this.closeMenu) {
       this.closeUserMenu();
       this.closeMobileMenu();
+    }
+  }
+
+  /** Logo: dashboard, or landing page for guests. */
+  goHome() {
+    if (this.loggedIn()) {
+      this.changePage('dashboard');
+    } else {
+      this.navService.welcome();
     }
   }
 

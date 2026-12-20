@@ -1,9 +1,12 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { Observable, of, switchMap } from 'rxjs';
+import { Observable, of, retry, switchMap, throwError, timer } from 'rxjs';
 import videojs from 'video.js';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
+import { AlertService } from '../services/alert.service';
 import { NavigationService } from '../services/navigation.service';
 import { ProfileService } from '../services/profile.service';
 import { VideoService } from '../services/video.service';
@@ -28,6 +31,8 @@ export class WatchComponent implements OnInit, OnDestroy {
   readonly SAVE_INTERVAL: number = 10000;
   /** Don't resume for positions this close to the start (s). */
   readonly MIN_RESUME: number = 5;
+  /** If the saved position arrives late: only jump there while playback is still this close to the start (s). */
+  readonly MAX_LATE_RESUME: number = 30;
 
   readonly formatDuration = formatDuration;
   readonly formatResolution = formatResolution;
@@ -38,14 +43,18 @@ export class WatchComponent implements OnInit, OnDestroy {
 
   private player?: Player;
   private profileId: number | null = null;
+  /** Saving starts only once the old position is known, so it can't be overwritten by the first seconds. */
+  private progressKnown: boolean = false;
   private lastSavedAt: number = 0;
   private lastSavedPosition: number = -1;
   private hideOverlayTimeout?: ReturnType<typeof setTimeout>;
 
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
+  private readonly alert = inject(AlertService);
   private readonly profileService = inject(ProfileService);
   private readonly videoService = inject(VideoService);
   readonly nav = inject(NavigationService);
@@ -66,7 +75,8 @@ export class WatchComponent implements OnInit, OnDestroy {
         }
         this.profileId = profileId;
         return this.rest.getVideo(key);
-      })
+      }),
+      takeUntilDestroyed(this.destroyRef) // left while loading: don't start a player nobody sees
     ).subscribe({
       next: (video) => {
         if (video) this.start(video);
@@ -144,20 +154,36 @@ export class WatchComponent implements OnInit, OnDestroy {
   /** Jumps to the saved position (unless finished or right at the start). */
   private resume(): void {
     if (!this.profileId || !this.video) return;
-    this.rest.getProgress(this.profileId, this.video.key).subscribe({
+    this.rest.getProgress(this.profileId, this.video.key).pipe(
+      retry({ count: 4, delay: (error, attempt) => this.neverWatched(error) ? throwError(() => error) : timer(attempt * 2000) }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (progress) => {
-        if (!progress.completed && progress.position > this.MIN_RESUME) {
+        const current = this.player?.currentTime() ?? 0;
+        if (!progress.completed && progress.position > this.MIN_RESUME && current < Math.min(progress.position, this.MAX_LATE_RESUME)) {
           this.player?.currentTime(progress.position);
         }
         this.lastSavedPosition = progress.position;
+        this.progressKnown = true;
       },
-      error: () => { } // 404 = never watched, start at 0
+      error: (err) => {
+        if (this.neverWatched(err)) {
+          this.progressKnown = true;
+        } else {
+          this.alert.showError('Your watch position could not be loaded and will not be saved this time.');
+        }
+      }
     });
   }
 
-  /** PUTs the current position (throttled unless forced). */
+  /** The backend answers 404 if this profile has no position for the video yet. */
+  private neverWatched(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && error.status === 404;
+  }
+
+  /** Saves the current position (throttled unless forced). */
   private saveProgress(force: boolean = false): void {
-    if (!this.player || !this.profileId || !this.video) return;
+    if (!this.player || !this.profileId || !this.video || !this.progressKnown) return;
 
     const position = Math.floor(this.player.currentTime() ?? 0);
     const now = Date.now();
@@ -166,10 +192,7 @@ export class WatchComponent implements OnInit, OnDestroy {
 
     this.lastSavedAt = now;
     this.lastSavedPosition = position;
-    this.rest.saveProgress(this.profileId, this.video.key, position).subscribe({
-      next: () => this.videoService.continueWatchingStale = true,
-      error: (err) => console.warn('Progress could not be saved', err)
-    });
+    this.videoService.saveProgress(this.profileId, this.video.key, position);
   }
 
   ngOnDestroy(): void {

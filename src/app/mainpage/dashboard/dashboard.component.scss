@@ -69,6 +69,7 @@
 
 .continue-card {
   flex: 0 0 16rem;
+  min-width: 0; // long titles are cut off instead of widening the card
   scroll-snap-align: start;
   text-align: left;
   color: rgba(240, 248, 255, 0.92);

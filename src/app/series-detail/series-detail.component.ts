@@ -5,7 +5,6 @@ import { FooterComponent } from '../footer/footer.component';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
-import { ProfileService } from '../services/profile.service';
 import { VideoService } from '../services/video.service';
 import { StorageService } from '../services/storage.service';
 import { formatDuration } from '../utils/format';
@@ -57,12 +56,11 @@ export class SeriesDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
-  private readonly profileService = inject(ProfileService);
   private readonly storage = inject(StorageService);
   readonly videoService = inject(VideoService);
   readonly nav = inject(NavigationService);
 
-  /** Loads the series; after a reload also the selected profile. */
+  /** Loads the series (the navbar restores the selected profile after a reload). */
   ngOnInit(): void {
     const key = this.route.snapshot.paramMap.get('key');
     if (!key) {
@@ -70,11 +68,7 @@ export class SeriesDetailComponent implements OnInit {
       return;
     }
 
-    if (!this.profileService.profileSelected && this.profileService.storedProfileId) {
-      this.profileService.restoreProfile().subscribe({ error: () => { } });
-    } else {
-      this.videoService.refreshContinueWatching();
-    }
+    this.videoService.refreshContinueWatching();
 
     this.rest.getSeriesDetail(key).subscribe({
       next: (series) => {
