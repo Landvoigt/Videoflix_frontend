@@ -6,6 +6,8 @@
 @plugin "@tailwindcss/forms";
 
 @theme {
+  --font-logo: "Bungee Shade";
+
   --color-defaultColor: rgb(29, 29, 29);
   --color-accentColor: #7400c2;
   --color-accentColorHover: #aa42f0;
@@ -29,6 +31,7 @@
   --color-greyTransparentHover: #dbdbdbe0;
 
   --color-videoflixRed: #d90505;
+  --color-danger: #f55c5c;
 
   /* gradient stops (from-* / to-*) */
   --color-default-to: #320e4d;
@@ -43,26 +46,27 @@
   --text-shadow-md: 2px 2px 4px rgba(0, 0, 0, 0.75);
   --text-shadow-lg: 3px 3px 6px rgba(0, 0, 0, 1);
   --text-shadow-xl: 4px 4px 8px rgba(0, 0, 0, 1);
-}
 
-/* v3 compatibility: default border color was gray-200, buttons had a pointer cursor */
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+  /* Enter/leave animations, used with Angular's native `animate.enter` / `animate.leave` */
+  --animate-fade-in: fade-in 125ms ease-in both;
+  --animate-fade-in-slow: fade-in 225ms ease-in-out both;
+  --animate-fade-in-super-slow: fade-in 455ms ease-in-out both;
+  --animate-fade-in-xslow: fade-in 825ms ease-in-out both;
+  --animate-fade-in-alert: fade-in 250ms ease both;
+  --animate-fade-out: fade-out 125ms ease-out both;
+  --animate-fade-out-xslow: fade-out 825ms ease-in-out both;
+  --animate-fade-out-alert: fade-out 250ms ease both;
+  --animate-stagger-in: stagger-in 255ms ease-out both;
+  --animate-slide-down: slide-down 225ms ease-in-out both;
+  --animate-slide-up: slide-up 225ms ease-in-out both;
+  --animate-preview-in: preview-in 180ms ease-out both;
+  --animate-preview-out: preview-out 120ms ease-in both;
 
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
-  }
-
-  /* visible keyboard focus everywhere */
-  :focus-visible {
-    outline: 2px solid var(--color-accentText);
-    outline-offset: 2px;
-  }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes stagger-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slide-down { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slide-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-100%); } }
+  @keyframes preview-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+  @keyframes preview-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.9); } }
 }

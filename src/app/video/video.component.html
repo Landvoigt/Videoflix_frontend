@@ -3,7 +3,7 @@
   @if (video.thumbnail_url) {
     <img class="tile-image" [src]="video.thumbnail_url" alt="" loading="lazy" [attr.draggable]="false">
   } @else {
-    <span class="tile-placeholder logo-text">V</span>
+    <span class="tile-placeholder mr-4 font-logo max-md:m-0">V</span>
   }
   <span class="tile-caption">
     @if (video.series) {

@@ -20,7 +20,7 @@
 
       <div class="flex flex-1 items-center md:justify-start" [class.justify-center]="loggedIn()">
         <a [routerLink]="loggedIn() ? '/dashboard' : '/welcome'" (click)="closeMenus()"
-          class="logo-text shrink-0 text-2xl text-textColorPrimary">Videoflix</a>
+          class="mr-4 font-logo max-md:m-0 shrink-0 text-2xl text-textColorPrimary">Videoflix</a>
         @if (loggedIn()) {
           <div class="hidden md:ml-6 md:flex gap-4">
             @for (section of sections; track section.path) {
@@ -48,7 +48,7 @@
               <img class="h-10 w-10 rounded-full border-2 border-borderColorPopup hover:brightness-125" [src]="avatar()" alt="">
             </button>
             @if (userMenuOpen()) {
-              <div id="user-menu" animate.enter="fade-in" (click)="closeMenus()"
+              <div id="user-menu" animate.enter="animate-fade-in" (click)="closeMenus()"
                 class="absolute right-0 z-1000 mt-2 w-48 origin-top-right overflow-hidden rounded-md border border-borderColorPopup bg-defaultColor shadow-lg">
                 <a routerLink="/selection" class="user-menu-item">Switch profile</a>
                 <a routerLink="/account" class="user-menu-item">Account</a>
@@ -70,7 +70,7 @@
 
   <!-- Mobile menu -->
   @if (mobileMenuOpen() && loggedIn()) {
-    <div animate.enter="slide-down" animate.leave="slide-up" class="md:hidden space-y-1 px-2 pb-3 pt-2" id="mobile-menu" (click)="closeMenus()">
+    <div animate.enter="animate-slide-down" animate.leave="animate-slide-up" class="md:hidden space-y-1 px-2 pb-3 pt-2" id="mobile-menu" (click)="closeMenus()">
       @for (section of sections; track section.path) {
         <a [routerLink]="section.path" routerLinkActive="bg-navColorHover text-white" ariaCurrentWhenActive="page"
           class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white">{{ section.label }}</a>

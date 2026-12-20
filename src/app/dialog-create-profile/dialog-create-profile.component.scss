@@ -178,22 +178,3 @@
         background-color: #f87782;
     }
 }
-
-.w-50 {
-    width: 50% !important;
-}
-
-.btn-container {
-    left: unset;
-    right: 2rem;
-}
-
-.submit-btn {
-    height: 56px;
-
-    @media(max-width: 768px) {
-        height: 50px;
-        font-size: 1rem;
-        line-height: 1.15rem;
-    }
-}

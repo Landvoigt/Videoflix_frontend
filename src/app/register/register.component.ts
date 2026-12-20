@@ -6,15 +6,15 @@ import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
 import { EmailRegex, PasswordRegex, UsernameRegex } from '../utils/regex';
 import { passwordMatchValidator } from '../utils/validators';
+import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
 
 import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, BackgroundGlowComponent],
   templateUrl: './register.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './register.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegisterComponent {
   readonly registerForm = new FormGroup<Interfaces.RegisterFormModel>(
@@ -59,7 +59,7 @@ export class RegisterComponent {
     this.rest.register(email!.trim(), username!.trim(), password!)
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
-        next: () => this.navService.registerSuccess(),
+        next: () => this.navService.registerSuccess(email!.trim()),
         error: (err) => this.error.handleError(err)
       });
   }

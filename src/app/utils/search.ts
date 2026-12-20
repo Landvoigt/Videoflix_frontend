@@ -11,24 +11,25 @@ function normalize(text: string): string {
     return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-/**
- * Items that contain every word of the query in title, description, category or year.
- * Matches in the title come first, titles starting with the query before those.
- */
+/** How well an item matches: 0 = title starts with the words, 1 = all in the title, 2 = elsewhere, null = no match. */
+function rank(item: Searchable, words: string[], categoryNames: Record<string, string>): number | null {
+    const title = normalize(item.title);
+    if (title.startsWith(words.join(' '))) return 0;
+    if (words.every((word) => title.includes(word))) return 1;
+
+    const categories = item.categories.map((key) => categoryNames[key] ?? key);
+    const text = normalize([item.title, item.description, item.release_year ?? '', ...categories].join(' '));
+    return words.every((word) => text.includes(word)) ? 2 : null;
+}
+
+/** Items that contain every word of the query in title, description, category or year, best matches first. */
 export function search<T extends Searchable>(items: T[], query: string, categoryNames: Record<string, string> = {}): T[] {
     const words = normalize(query).split(/\s+/).filter(Boolean);
     if (!words.length) return [];
-    const phrase = words.join(' ');
 
     return items
-        .map((item) => {
-            const title = normalize(item.title);
-            const rest = normalize([item.description, item.release_year ?? '', ...item.categories.map((key) => categoryNames[key] ?? key)].join(' '));
-            if (!words.every((word) => title.includes(word) || rest.includes(word))) return null;
-            const rank = title.startsWith(phrase) ? 0 : words.every((word) => title.includes(word)) ? 1 : 2;
-            return { item, rank };
-        })
-        .filter((match) => match !== null)
+        .map((item) => ({ item, rank: rank(item, words, categoryNames) }))
+        .filter((match): match is { item: T; rank: number } => match.rank !== null)
         .sort((a, b) => a.rank - b.rank)
         .map((match) => match.item);
 }

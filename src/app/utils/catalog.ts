@@ -21,15 +21,11 @@ export function groupByCategory<T extends Categorized>(
     items: T[],
     categories: { key: string; name: string }[]
 ): CatalogSection<T>[] {
-    const trending = items.filter((item) => item.categories.length === 0);
-    const sections: CatalogSection<T>[] = [{ key: TRENDING_KEY, title: TRENDING_TITLE, items: trending }];
-
-    for (const category of categories) {
-        sections.push({
-            key: category.key,
-            title: category.name,
-            items: items.filter((item) => item.categories.includes(category.key)),
-        });
-    }
-    return sections.filter((section) => section.items.length > 0);
+    const trending = { key: TRENDING_KEY, title: TRENDING_TITLE, items: items.filter((item) => !item.categories.length) };
+    const sections = categories.map(({ key, name }) => ({
+        key,
+        title: name,
+        items: items.filter((item) => item.categories.includes(key)),
+    }));
+    return [trending, ...sections].filter((section) => section.items.length > 0);
 }

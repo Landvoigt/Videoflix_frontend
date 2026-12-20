@@ -14,8 +14,7 @@ import { ErrorService } from '../services/error.service';
   selector: 'app-mainpage',
   imports: [AsyncPipe, RouterOutlet, LoadingScreenComponent, NavbarComponent, FooterComponent],
   templateUrl: './mainpage.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './mainpage.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class MainpageComponent implements OnInit {
   private readonly profileService = inject(ProfileService);

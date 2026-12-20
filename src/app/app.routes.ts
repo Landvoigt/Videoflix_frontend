@@ -31,6 +31,7 @@ export const routes: Routes = [
     { path: 'register', title: 'Register', component: RegisterComponent, canActivate: [loggedOut] },
     { path: 'register_success', title: 'Account created', component: RegisterSuccessComponent, canActivate: [loggedOut] },
     { path: 'send_mail', title: 'Forgot password', component: SendMailComponent, canActivate: [loggedOut] },
+    { path: 'resend_verification', title: 'Confirm email', component: SendMailComponent, canActivate: [loggedOut], data: { verification: true } },
     // targets of the links in the backend's emails
     { path: 'verify-email', title: 'Confirm email', component: VerifyEmailComponent },
     { path: 'reset-password', title: 'Reset password', component: ResetPasswordComponent },

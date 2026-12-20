@@ -2,14 +2,14 @@ import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject }
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
+import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
 
 /** Target of the link in the verification email: `/verify-email?uid=…&token=…`. */
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink],
+  imports: [RouterLink, BackgroundGlowComponent],
   templateUrl: './verify-email.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './verify-email.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class VerifyEmailComponent implements OnInit {
   readonly INVALID_LINK: string = 'This link is invalid or has expired.';

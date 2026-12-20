@@ -3,7 +3,7 @@
     <h2 class="watchlist-title">Watchlist</h2>
     <div class="watchlist-grid">
       @for (video of videoService.watchlist(); track video.key) {
-        <app-video [video]="video" animate.enter="stagger-in" animate.leave="fade-out" [style.animation-delay.ms]="$index * 60"></app-video>
+        <app-video [video]="video" animate.enter="animate-stagger-in" animate.leave="animate-fade-out" [style.animation-delay.ms]="$index * 60"></app-video>
       }
     </div>
   } @else {

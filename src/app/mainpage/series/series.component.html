@@ -1,5 +1,5 @@
 @if (loading()) {
-  <div animate.enter="fade-in" class="loading-screen-video-overlay flex justify-center items-center">
+  <div animate.enter="animate-fade-in" class="h-[calc(100vh-66px-176px-2.5rem)] bg-defaultColor flex justify-center items-center">
     <img src="assets/svg/rings.svg" alt="Loading">
   </div>
 } @else {
@@ -9,7 +9,7 @@
         <h2 class="catalog-title">{{ section.title }}</h2>
         <div class="series-grid">
           @for (item of section.items; track item.key) {
-            <app-series-card [series]="item" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 80"></app-series-card>
+            <app-series-card [series]="item" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 80"></app-series-card>
           }
         </div>
       </section>

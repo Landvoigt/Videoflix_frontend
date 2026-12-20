@@ -61,24 +61,25 @@ export class AuthService {
    * Parallel calls share one request.
    */
   refresh(): Observable<string | null> {
-    if (!this.refreshInFlight$) {
-      this.refreshInFlight$ = defer(() => this.requestRefresh()).pipe(
-        retry({ count: 2, delay: (error, attempt) => this.isSessionGone(error) ? throwError(() => error) : timer(attempt * 700) }),
-        map((response): string | null => response.access),
-        catchError((error) => this.isSessionGone(error) ? of(null) : throwError(() => error)),
-        tap((token) => {
-          if (token) {
-            this.accessToken.set(token);
-          } else {
-            this.clearSession();
-          }
-          this.sessionChecked = true;
-        }),
-        finalize(() => this.refreshInFlight$ = null),
-        shareReplay(1)
-      );
-    }
+    this.refreshInFlight$ ??= defer(() => this.requestRefresh()).pipe(
+      retry({ count: 2, delay: (error, attempt) => this.isSessionGone(error) ? throwError(() => error) : timer(attempt * 700) }),
+      map((response): string | null => response.access),
+      catchError((error) => this.isSessionGone(error) ? of(null) : throwError(() => error)),
+      tap((token) => this.keepToken(token)),
+      finalize(() => this.refreshInFlight$ = null),
+      shareReplay(1)
+    );
     return this.refreshInFlight$;
+  }
+
+  /** Remembers the new token; null = the session is over. */
+  private keepToken(token: string | null): void {
+    if (token) {
+      this.accessToken.set(token);
+    } else {
+      this.clearSession();
+    }
+    this.sessionChecked = true;
   }
 
   /** True if logged in; restores the session from the refresh cookie after a reload. */

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { VideoService } from '../services/video.service';
 
@@ -6,15 +6,13 @@ import { VideoService } from '../services/video.service';
   selector: 'app-loading-screen',
   imports: [],
   templateUrl: './loading-screen.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './loading-screen.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('loadingOverlay', { static: true }) loadingOverlay!: ElementRef<HTMLElement>;
-
+export class LoadingScreenComponent implements OnInit, OnDestroy {
   /** After this time the user is told that it takes longer (ms); the request itself gives up later. */
   readonly SLOW_AFTER: number = 8000;
   readonly slow = signal(false);
+  readonly visible = signal(false);
 
   private slowTimeout?: ReturnType<typeof setTimeout>;
   private hideLoadingTimeout?: ReturnType<typeof setTimeout>;
@@ -23,7 +21,7 @@ export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
   private readonly videoService = inject(VideoService);
 
   /** Shows/hides overlay with app loading state. */
-  ngAfterViewInit() {
+  ngOnInit() {
     this.appLoadingSub = this.videoService.appLoading$.subscribe(isLoading => {
       if (isLoading) {
         this.show();
@@ -35,7 +33,7 @@ export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
 
   private show() {
     clearTimeout(this.hideLoadingTimeout);
-    this.loadingOverlay.nativeElement.classList.add('active');
+    this.visible.set(true);
     clearTimeout(this.slowTimeout);
     this.slowTimeout = setTimeout(() => this.slow.set(true), this.SLOW_AFTER);
   }
@@ -43,7 +41,7 @@ export class LoadingScreenComponent implements AfterViewInit, OnDestroy {
   private hide() {
     clearTimeout(this.slowTimeout);
     this.hideLoadingTimeout = setTimeout(() => {
-      this.loadingOverlay.nativeElement.classList.remove('active');
+      this.visible.set(false);
       this.slow.set(false);
     }, 500);
   }

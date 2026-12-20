@@ -7,8 +7,7 @@ import { TilePreviewComponent } from './tile-preview/tile-preview.component';
   selector: 'app-root',
   imports: [RouterOutlet, AlertBoxComponent, TilePreviewComponent],
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './app.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class App {
 

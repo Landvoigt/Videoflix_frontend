@@ -3,7 +3,7 @@
     @if (series.thumbnail_url) {
       <img [src]="series.thumbnail_url" alt="" loading="lazy" [attr.draggable]="false">
     } @else {
-      <span class="logo-text text-4xl text-textColorSecondary" aria-hidden="true">V</span>
+      <span class="mr-4 font-logo max-md:m-0 text-4xl text-textColorSecondary" aria-hidden="true">V</span>
     }
     <span class="series-card-badge">{{ series.age_rating }}+</span>
   </div>

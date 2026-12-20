@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, concat, finalize, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, concat, finalize, forkJoin, map, of, switchMap, tap, throwError } from 'rxjs';
 import { AlertService } from './alert.service';
 import { ErrorService } from './error.service';
 import { ProfileService } from './profile.service';
 import { RestService } from './rest.service';
+import { durationSeconds } from '../utils/format';
 
 import * as Interfaces from '../interfaces';
 
@@ -90,6 +91,14 @@ export class ProgressService {
     return !!this.positions()[videoKey]?.completed;
   }
 
+  /** Watched share of a video in percent (0 = not started or not loaded yet). */
+  watchedPercent(video: Interfaces.Video): number {
+    const saved = this.positions()[video.key];
+    if (!saved) return 0;
+    const duration = durationSeconds(video.duration) || Infinity;
+    return saved.completed ? 100 : Math.min(100, saved.position / duration * 100);
+  }
+
   /** Saves the position (seconds) of a video. */
   save(videoKey: string, position: number): void {
     const profileId = this.profileId;
@@ -120,20 +129,24 @@ export class ProgressService {
     if (!profileId) return;
 
     this.continueWatching.update((items) => items.filter((other) => other.video.key !== item.video.key));
-    this.savedPositions(item.video).pipe(
-      switchMap((saved) => saved.length
-        ? forkJoin(saved.map(({ key }) => this.rest.deleteProgress(profileId, key))).pipe(map(() => saved))
-        : of(saved))
-    ).subscribe({
-      next: (saved) => {
-        for (const { key } of saved) this.remember(key, null);
-        this.alert.showAlert(`"${title}" was removed.`, 'success', { label: 'Undo', run: () => this.restore(profileId, saved) });
+    this.savedPositions(item.video).pipe(switchMap((saved) => this.deletePositions(profileId, saved))).subscribe({
+      next: (deleted) => {
+        this.alert.showAlert(`"${title}" was removed.`, 'success', { label: 'Undo', run: () => this.restore(profileId, deleted) });
       },
       error: (err) => {
         this.error.handleError(err);
         this.reload();
       }
     });
+  }
+
+  /** Deletes these positions, emits them afterwards. */
+  private deletePositions(profileId: number, saved: SavedPosition[]): Observable<SavedPosition[]> {
+    if (!saved.length) return of(saved);
+    return forkJoin(saved.map(({ key }) => this.rest.deleteProgress(profileId, key))).pipe(
+      tap(() => saved.forEach(({ key }) => this.remember(key, null))),
+      map(() => saved)
+    );
   }
 
   /** Writes removed positions back, oldest first, so the order of the list stays the same. */

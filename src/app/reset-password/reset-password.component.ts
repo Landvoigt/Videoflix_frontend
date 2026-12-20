@@ -8,16 +8,16 @@ import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
 import { PasswordRegex } from '../utils/regex';
 import { passwordMatchValidator } from '../utils/validators';
+import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
 
 import * as Interfaces from '../interfaces';
 
 /** Target of the link in the reset email: `/reset-password?uid=…&token=…`. */
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, BackgroundGlowComponent],
   templateUrl: './reset-password.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './reset-password.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ResetPasswordComponent implements OnInit {
   readonly resetPasswordForm = new FormGroup<Interfaces.ResetPasswordFormModel>(

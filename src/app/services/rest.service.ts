@@ -31,6 +31,11 @@ export class RestService {
     return this.http.post<DetailResponse>(`${this.apiBaseUrl}/auth/verify-email/`, { uid, token });
   }
 
+  /** POST request a new verification email. */
+  resendVerification(email: string): Observable<DetailResponse> {
+    return this.http.post<DetailResponse>(`${this.apiBaseUrl}/auth/verify-email/resend/`, { email });
+  }
+
   /** POST login with email or username; starts session. */
   login(login: string, password: string): Observable<Interfaces.Session> {
     return this.http.post<Interfaces.Session>(`${this.apiBaseUrl}/auth/login/`, { login, password });

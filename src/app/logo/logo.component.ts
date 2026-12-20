@@ -30,23 +30,25 @@ export class LogoComponent implements OnDestroy {
     this.isHovering = false;
   }
 
-  /** Restarts letter animation with staggered delays, repeats while hovering. */
-  runAnimation() {
-    const tspans = document.querySelectorAll<SVGTSpanElement>('tspan');
-    tspans.forEach((tspan: SVGTSpanElement, index: number) => {
-      tspan.style.animation = 'none';
-      tspan.getBBox(); // reflow to restart animation
-      tspan.style.animationDelay = `${index * 0.1}s`;
-      tspan.style.animation = '';
-      tspan.classList.add('animating');
-    });
+  /** Runs one wave, repeats it while hovering. */
+  private runAnimation() {
+    document.querySelectorAll<SVGTSpanElement>('tspan').forEach((letter, index) => this.animateLetter(letter, index));
 
-    const animationDuration = (this.letters.length * 0.1 + 1.9) * 1000;
+    const duration = (this.letters.length * 0.1 + 1.9) * 1000;
     this.timeoutId = setTimeout(() => {
       this.isAnimating = false;
       this.cdr.detectChanges();
       if (this.isHovering) this.startAnimation();
-    }, animationDuration);
+    }, duration);
+  }
+
+  /** Restarts the animation of a letter, each one a bit later than the one before. */
+  private animateLetter(letter: SVGTSpanElement, index: number) {
+    letter.style.animation = 'none';
+    letter.getBBox(); // reflow to restart animation
+    letter.style.animationDelay = `${index * 0.1}s`;
+    letter.style.animation = '';
+    letter.classList.add('animating');
   }
 
   ngOnDestroy() {

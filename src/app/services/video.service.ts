@@ -47,10 +47,8 @@ export class VideoService {
   /** Loads the films once (or the whole catalog again if forced), ends app loading. */
   fetchFilms(forceReload: boolean = false): void {
     if (this.filmsLoading) return;
-    if (forceReload) {
-      this.series$ = null;
-      this.categories$ = null;
-    } else if (this.films().length > 0) {
+    if (forceReload) this.forgetCatalog();
+    if (this.films().length > 0) {
       this.setAppLoading(false);
       return;
     }
@@ -59,15 +57,27 @@ export class VideoService {
     this.rest.getVideos().pipe(finalize(() => this.filmsLoading = false)).subscribe({
       next: (films) => {
         this.films.set(films);
-        this.loadFailed.set(false);
-        this.setAppLoading(false);
+        this.finishLoading(false);
       },
       error: (err) => {
         this.error.handleError(err);
-        this.loadFailed.set(true);
-        this.setAppLoading(false);
+        this.finishLoading(true);
       }
     });
+  }
+
+  private finishLoading(failed: boolean): void {
+    this.loadFailed.set(failed);
+    this.setAppLoading(false);
+  }
+
+  /** Films, series and categories are loaded again when needed. */
+  private forgetCatalog(): void {
+    this.films.set([]);
+    this.series.set([]);
+    this.series$ = null;
+    this.categories$ = null;
+    this.loadFailed.set(false);
   }
 
   /** Loads the films again after a failure. */
@@ -144,11 +154,7 @@ export class VideoService {
 
   /** Drops everything that depends on the user (after logout). */
   clear(): void {
-    this.films.set([]);
-    this.series.set([]);
-    this.series$ = null;
-    this.categories$ = null;
-    this.loadFailed.set(false);
+    this.forgetCatalog();
     this.watchlist.set([]);
   }
 }

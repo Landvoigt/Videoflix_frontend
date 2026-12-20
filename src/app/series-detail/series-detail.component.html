@@ -4,7 +4,7 @@
     <div class="flex justify-center items-center py-40"><img src="assets/svg/rings.svg" alt="Loading"></div>
   } @else if (series(); as series) {
     <!-- Hero -->
-    <section animate.enter="fade-in-slow" class="series-hero">
+    <section animate.enter="animate-fade-in-slow" class="series-hero">
       @if (series.thumbnail_url) {
         <img class="series-hero-image" [src]="series.thumbnail_url" alt="" [attr.draggable]="false">
       }
@@ -51,7 +51,7 @@
 
       <ol class="episode-list">
         @for (episode of episodes(); track episode.key) {
-          <li animate.enter="stagger-in" [style.animation-delay.ms]="$index * 60" class="episode">
+          <li animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60" class="episode">
             <button type="button" class="episode-thumb" (click)="play(episode)" [attr.aria-label]="'Play ' + episode.title">
               @if (episode.thumbnail_url) {
                 <img [src]="episode.thumbnail_url" alt="" [attr.draggable]="false">
@@ -59,8 +59,8 @@
               <span class="episode-play">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-8"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
               </span>
-              @if (watchedPercent(episode)) {
-                <span class="episode-progress"><span [style.width.%]="watchedPercent(episode)"></span></span>
+              @if (progress.watchedPercent(episode)) {
+                <span class="episode-progress"><span [style.width.%]="progress.watchedPercent(episode)"></span></span>
               }
             </button>
             <div class="episode-body">

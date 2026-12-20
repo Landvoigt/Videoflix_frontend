@@ -154,16 +154,20 @@ export class WatchComponent implements OnInit, OnDestroy {
     this.title.setTitle(pageTitle(video.title));
     this.cdr.detectChanges();
 
-    const source = { src: video.hls_url, type: 'application/x-mpegURL' };
+    this.playSource({ src: video.hls_url, type: 'application/x-mpegURL' });
+    this.resume(video);
+    if (video.series) this.loadSeries(video.series, video);
+    this.showOverlay();
+  }
+
+  /** Plays in the existing player (next episode) or creates it. */
+  private playSource(source: { src: string; type: string }): void {
     if (this.player) {
       this.player.src(source);
       this.player.play()?.catch(() => { }); // blocked by the browser: the play button stays
     } else {
       this.player = this.createPlayer(source);
     }
-    this.resume(video);
-    if (video.series) this.loadSeries(video.series, video);
-    this.showOverlay();
   }
 
   private createPlayer(source: { src: string; type: string }): Player {
@@ -179,15 +183,20 @@ export class WatchComponent implements OnInit, OnDestroy {
       this.cancelCountdown();
       this.showOverlay();
     });
-    player.on('ended', () => {
-      this.saveProgress(true);
-      if (this.nextEpisode()) this.startCountdown();
-    });
-    player.on('error', () => {
-      this.failed = true;
-      this.cdr.detectChanges();
-    });
+    player.on('ended', () => this.onEnded());
+    player.on('error', () => this.onError());
     return player;
+  }
+
+  /** Offers the next episode. */
+  private onEnded(): void {
+    this.saveProgress(true);
+    if (this.nextEpisode()) this.startCountdown();
+  }
+
+  private onError(): void {
+    this.failed = true;
+    this.cdr.detectChanges();
   }
 
   private newPlayer(source: { src: string; type: string }): Player {

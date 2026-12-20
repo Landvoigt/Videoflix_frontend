@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
-import { forkJoin, of, catchError } from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { SeriesCardComponent } from '../../series-card/series-card.component';
 import { EmptyStateComponent } from '../../empty-state/empty-state.component';
 import { ErrorService } from '../../services/error.service';
@@ -35,15 +35,11 @@ export class SeriesComponent implements OnInit {
     forkJoin({
       series: this.videoService.getSeries(),
       categories: this.videoService.getCategories().pipe(catchError(() => of([]))),
-    }).subscribe({
-      next: ({ series, categories }) => {
-        this.sections.set(groupByCategory(series, categories));
-        this.loading.set(false);
-      },
+    }).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: ({ series, categories }) => this.sections.set(groupByCategory(series, categories)),
       error: (err) => {
         this.error.handleError(err);
         this.failed.set(true);
-        this.loading.set(false);
       }
     });
   }

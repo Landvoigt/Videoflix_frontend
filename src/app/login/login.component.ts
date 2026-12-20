@@ -1,19 +1,21 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ErrorService } from '../services/error.service';
+import { AlertService } from '../services/alert.service';
 import { AuthService } from '../services/auth.service';
 import { NavigationService } from '../services/navigation.service';
+import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
 
 import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-login',
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, BackgroundGlowComponent],
   templateUrl: './login.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './login.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class LoginComponent {
   readonly loginForm = new FormGroup<Interfaces.LoginFormModel>({
@@ -26,6 +28,7 @@ export class LoginComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly error = inject(ErrorService);
   private readonly auth = inject(AuthService);
+  private readonly alert = inject(AlertService);
   readonly navService = inject(NavigationService);
 
   get identifierFormField() {
@@ -46,8 +49,21 @@ export class LoginComponent {
       .pipe(finalize(() => this.setLoading(false)))
       .subscribe({
         next: () => this.navService.profiles(),
-        error: (err) => this.error.handleError(err)
+        error: (err) => this.isUnconfirmed(err) ? this.offerNewLink(identifier!.trim()) : this.error.handleError(err)
       });
+  }
+
+  /** Right password, but the email address was never confirmed. */
+  private isUnconfirmed(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && error.error?.code === 'email_not_verified';
+  }
+
+  private offerNewLink(identifier: string): void {
+    const email = identifier.includes('@') ? identifier : '';
+    this.alert.showAlert('Please confirm your email address first.', 'warning', {
+      label: 'Send new link',
+      run: () => this.navService.resendVerification(email)
+    });
   }
 
   /** Sets loading flag, re-renders. */

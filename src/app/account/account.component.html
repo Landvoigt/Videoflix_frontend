@@ -1,5 +1,5 @@
 <navbar></navbar>
-<div animate.enter="fade-in"
+<div animate.enter="animate-fade-in"
   class="relative isolate overflow-hidden min-h-[calc(100vh-66px)] bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8">
   <div class="pointer-events-none absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]" aria-hidden="true">
     <div class="relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem]"
@@ -14,7 +14,7 @@
     </p>
 
     @if (loading) {
-      <div class="mt-16 flex justify-center"><div class="spinner"></div></div>
+      <div class="mt-16 flex justify-center"><div class="-mt-0.5 size-[27px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div></div>
     } @else if (user) {
       <!-- Details -->
       <section class="account-card mt-10">
@@ -35,10 +35,10 @@
               <input id="accountUsername" formControlName="username" type="text" autocomplete="username" maxlength="30" class="account-input">
             </div>
             @if (hasError(detailsForm, 'username', 'required')) {
-              <span class="input-error absolute text-danger">* Username is required</span>
+              <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* Username is required</span>
             }
             @if (hasError(detailsForm, 'username', 'pattern')) {
-              <span class="input-error absolute text-danger">* 3-30 letters, digits, . _ or -</span>
+              <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* 3-30 letters, digits, . _ or -</span>
             }
           </div>
 
@@ -59,7 +59,7 @@
           <div class="sm:col-span-2 flex justify-end">
             <button type="submit" [disabled]="detailsForm.invalid || detailsForm.pristine || saving !== null" class="account-btn">
               @if (saving === 'details') {
-                <div class="spinner"></div>
+                <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               } @else {
                 <span>Save</span>
               }
@@ -79,7 +79,7 @@
               <input id="currentPassword" formControlName="current_password" type="password" autocomplete="current-password" class="account-input">
             </div>
             @if (hasError(passwordForm, 'current_password', 'required')) {
-              <span class="input-error absolute text-danger">* Current password is required</span>
+              <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* Current password is required</span>
             }
           </div>
 
@@ -89,10 +89,10 @@
               <input id="newPassword" formControlName="password" type="password" autocomplete="new-password" class="account-input">
             </div>
             @if (hasError(passwordForm, 'password', 'required')) {
-              <span class="input-error absolute text-danger">* New password is required</span>
+              <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* New password is required</span>
             }
             @if (hasError(passwordForm, 'password', 'pattern')) {
-              <span class="input-error absolute text-danger">* At least 8 characters with upper and lower case letters and a digit</span>
+              <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* At least 8 characters with upper and lower case letters and a digit</span>
             }
           </div>
 
@@ -102,14 +102,14 @@
               <input id="confirmNewPassword" formControlName="confirmPassword" type="password" autocomplete="new-password" class="account-input">
             </div>
             @if (hasError(passwordForm, 'confirmPassword', 'passwordsDoNotMatch')) {
-              <span class="input-error absolute text-danger">* Passwords do not match</span>
+              <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* Passwords do not match</span>
             }
           </div>
 
           <div class="flex justify-end">
             <button type="submit" [disabled]="passwordForm.invalid || saving !== null" class="account-btn">
               @if (saving === 'password') {
-                <div class="spinner"></div>
+                <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               } @else {
                 <span>Change password</span>
               }
@@ -129,7 +129,7 @@
             <button type="button" (click)="askDelete()" class="account-btn account-btn-danger">Delete account</button>
           </div>
         } @else {
-          <form animate.enter="fade-in" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="mt-6 grid grid-cols-1 gap-y-6">
+          <form animate.enter="animate-fade-in" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="mt-6 grid grid-cols-1 gap-y-6">
             <div>
               <label for="deletePassword" class="account-label">Enter your password to confirm</label>
               <div class="mt-2">
@@ -140,7 +140,7 @@
               <button type="button" (click)="cancelDelete()" [disabled]="saving !== null" class="account-btn account-btn-secondary">Cancel</button>
               <button type="submit" [disabled]="deleteForm.invalid || saving !== null" class="account-btn account-btn-danger">
                 @if (saving === 'delete') {
-                  <div class="spinner"></div>
+                  <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
                 } @else {
                   <span>Delete for good</span>
                 }

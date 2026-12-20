@@ -7,7 +7,6 @@ import { FooterComponent } from '../footer/footer.component';
   selector: 'app-policy',
   imports: [RouterLink, NavbarComponent, FooterComponent],
   templateUrl: './policy.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './policy.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class PolicyComponent {}

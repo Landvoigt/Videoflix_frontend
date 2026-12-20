@@ -35,14 +35,24 @@ export class NavigationService {
     this.router.navigate(['/login']);
   }
 
-  /** Opens registration confirmation. */
-  registerSuccess() {
-    this.router.navigate(['/register_success']);
+  /** Opens registration confirmation; the email is needed to send the link again. */
+  registerSuccess(email: string) {
+    this.router.navigate(['/register_success'], { state: { email } });
   }
 
   /** Opens password reset request. */
   sendMail() {
     this.router.navigate(['/send_mail']);
+  }
+
+  /** Opens the form for a new verification email. */
+  resendVerification(email: string) {
+    this.router.navigate(['/resend_verification'], { state: { email } });
+  }
+
+  /** Email handed over by the previous page, to prefill a form (not part of the address). */
+  get passedEmail(): string {
+    return (this.locate.getState() as { email?: string } | null)?.email ?? '';
   }
 
   /** Opens profile selection. */

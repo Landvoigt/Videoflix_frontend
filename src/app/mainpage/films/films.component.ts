@@ -11,8 +11,7 @@ import * as Interfaces from '../../interfaces';
   selector: 'app-films',
   imports: [VideoRowComponent, EmptyStateComponent],
   templateUrl: './films.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './films.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FilmsComponent implements OnInit {
   readonly videoService = inject(VideoService);

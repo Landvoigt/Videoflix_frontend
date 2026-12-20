@@ -1,9 +1,9 @@
 @if (loading()) {
-  <div animate.enter="fade-in" class="loading-screen-video-overlay flex justify-center items-center">
+  <div animate.enter="animate-fade-in" class="h-[calc(100vh-66px-176px-2.5rem)] bg-defaultColor flex justify-center items-center">
     <img src="assets/svg/rings.svg" alt="Loading">
   </div>
 } @else {
-  <div class="catalog-page">
+  <div class="flex flex-col gap-7 py-6 sm:gap-10 sm:py-10">
     @for (section of sections(); track section.key) {
       <app-video-row [title]="section.title" [videos]="section.items"></app-video-row>
     } @empty {

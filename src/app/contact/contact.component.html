@@ -1,5 +1,5 @@
 <navbar></navbar>
-<div animate.enter="fade-in" class="bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8"
+<div animate.enter="animate-fade-in" class="bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8"
   style="height: calc(100% - 66px);">
   <div class="absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]"
     aria-hidden="true">
@@ -18,11 +18,11 @@
         name</label>
         <div class="mt-2 relative">
           <input id="firstName" formControlName="firstName" maxlength="60" type="text" autocomplete="given-name" required
-                        class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
+                        class="block w-full rounded-lg border focus:border-inputColorFocus py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
             @if ((firstNameFormField?.dirty || firstNameFormField?.touched)) {
               <span
-                class="input-error absolute form-control-sm text-danger">
+                class="-bottom-[21px] right-1 absolute text-[14px] text-danger italic">
                 @if (firstNameFormField?.hasError('required')) {
                   <span>* Firstname is
                   required</span>
@@ -41,11 +41,11 @@
           name</label>
           <div class="mt-2 relative">
             <input id="lastName" formControlName="lastName" maxlength="60" type="text" autocomplete="family-name" required
-                        class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
+                        class="block w-full rounded-lg border focus:border-inputColorFocus py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
               @if ((lastNameFormField?.dirty || lastNameFormField?.touched)) {
                 <span
-                  class="input-error absolute form-control-sm text-danger">
+                  class="-bottom-[21px] right-1 absolute text-[14px] text-danger italic">
                   @if (lastNameFormField?.hasError('required')) {
                     <span>* Lastname is
                     required</span>
@@ -63,7 +63,7 @@
             class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">Company</label>
             <div class="mt-2 relative">
               <input type="text" formControlName="company" maxlength="100" id="company" autocomplete="organization"
-                        class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
+                        class="block w-full rounded-lg border focus:border-inputColorFocus py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
               </div>
             </div>
@@ -72,11 +72,11 @@
               class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">Email</label>
               <div class="mt-2 relative">
                 <input id="emailContact" formControlName="email" type="email" autocomplete="email" required
-                        class="block w-full rounded-lg border-0 py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
+                        class="block w-full rounded-lg border focus:border-inputColorFocus py-2.5 text-gray-900 shadow-lg ring-1 ring-inset ring-gray-300 
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6">
                   @if ((emailFormField?.dirty || emailFormField?.touched)) {
                     <span
-                      class="input-error absolute form-control-sm text-danger">
+                      class="-bottom-[21px] right-1 absolute text-[14px] text-danger italic">
                       @if (emailFormField?.hasError('required')) {
                         <span>* Email is
                         required</span>
@@ -98,7 +98,7 @@
                         placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-accentColorHover lg:text-lg lg:leading-6"></textarea>
                   @if ((messageFormField?.dirty || messageFormField?.touched)) {
                     <span
-                      class="input-error absolute form-control-sm text-danger">
+                      class="-bottom-[21px] right-1 absolute text-[14px] text-danger italic">
                       @if (messageFormField?.hasError('required')) {
                         <span>* Message is
                         required</span>
@@ -110,14 +110,14 @@
           </div>
           <div class="mt-20">
             <button type="submit" [disabled]="contactForm.invalid || loading"
-                class="submit-btn flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
-                leading-6 text-white shadow-lg hover:bg-accentColorHover focus:outline-hidden focus-visible:ring-2 
-                focus-visible:ring-offset-2 focus-visible:ring-accentColor disabled:opacity-60 disabled:hover:bg-accentColor">
+                class="h-[50px] sm:h-14 flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
+        leading-6 text-white shadow-lg hover:bg-accentColorHover focus:outline-hidden focus-visible:ring-2 
+        focus-visible:ring-offset-2 focus-visible:ring-accentColor disabled:opacity-60 disabled:hover:bg-accentColor">
               @if (!loading) {
                 <span>Let's talk</span>
               }
               @if (loading) {
-                <div class="spinner"></div>
+                <div class="-mt-0.5 size-[27px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               }
             </button>
           </div>

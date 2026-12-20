@@ -1,5 +1,5 @@
 @if (message) {
-  <div animate.enter="fade-in-alert" animate.leave="fade-out-alert">
+  <div animate.enter="animate-fade-in-alert" animate.leave="animate-fade-out-alert">
     <div class="alert-box" [ngClass]="type" [attr.role]="type === 'error' ? 'alert' : 'status'">
       <div class="alert-wrapper">
         @switch (type) {

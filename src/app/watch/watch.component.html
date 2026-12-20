@@ -15,7 +15,7 @@
     }
 
     @if (countdown() !== null && nextEpisode(); as next) {
-      <div animate.enter="fade-in-slow" class="watch-next" role="status">
+      <div animate.enter="animate-fade-in-slow" class="watch-next" role="status">
         @if (next.thumbnail_url) {
           <img [src]="next.thumbnail_url" alt="">
         }
@@ -31,7 +31,7 @@
     }
 
     @if (overlayVisible()) {
-      <div animate.enter="fade-in" animate.leave="fade-out" class="watch-overlay">
+      <div animate.enter="animate-fade-in" animate.leave="animate-fade-out" class="watch-overlay">
         <button type="button" (click)="back()" class="watch-back" aria-label="Back">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-7">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />

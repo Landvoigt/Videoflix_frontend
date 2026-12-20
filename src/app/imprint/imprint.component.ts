@@ -6,7 +6,6 @@ import { FooterComponent } from '../footer/footer.component';
   selector: 'app-imprint',
   imports: [NavbarComponent, FooterComponent],
   templateUrl: './imprint.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './imprint.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ImprintComponent {}

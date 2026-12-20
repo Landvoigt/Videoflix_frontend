@@ -5,13 +5,12 @@ import { VideoService } from '../services/video.service';
 import { ProgressService } from '../services/progress.service';
 import { NavigationService } from '../services/navigation.service';
 import { episodeLabel } from '../utils/episodes';
-import { durationSeconds, formatDuration, formatResolution } from '../utils/format';
+import { formatDuration, formatResolution } from '../utils/format';
+import { previewBox } from '../utils/preview-box';
 
 import * as Interfaces from '../interfaces';
 
 type Player = ReturnType<typeof videojs>;
-
-const MARGIN = 12;
 
 /**
  * Floating preview of the hovered tile: muted video that fills the 16:9 area (no black bars),
@@ -48,48 +47,29 @@ export class TilePreviewComponent implements OnDestroy {
   /** User turned the sound on: next previews start with sound too. */
   private wantsSound: boolean = false;
 
-  /** Card size and position: 1.5x the tile, centered on it, kept inside the window. */
+  /** Card size and position. */
   readonly box = computed(() => {
-    const anchor = this.preview.anchor();
-    if (!anchor) return null;
-
-    const width = Math.min(Math.max(anchor.width * 1.5, 400), 550, window.innerWidth - 2 * MARGIN);
-    const mediaHeight = width * 9 / 16;
-    const left = clamp(anchor.left + anchor.width / 2 - width / 2, MARGIN, window.innerWidth - width - MARGIN);
-    const top = clamp(anchor.top + anchor.height / 2 - mediaHeight / 2, MARGIN,
-      window.innerHeight - mediaHeight - MARGIN);
-    return { width, left, top };
-  });
-
-  /** Watched share of the previewed video in percent (0 = not started). */
-  readonly watchedPercent = computed(() => {
-    const video = this.preview.video();
-    const saved = video && this.progress.positions()[video.key];
-    if (!saved) return 0;
-    return saved.completed ? 100 : Math.min(100, saved.position / (durationSeconds(video.duration) || Infinity) * 100);
+    const tile = this.preview.anchor();
+    return tile ? previewBox(tile, window) : null;
   });
 
   private player?: Player;
 
   constructor() {
-    // (re)create the player whenever another video is previewed
     effect(() => {
       const video = this.preview.video();
       const media = this.mediaRef()?.nativeElement;
-      untracked(() => {
-        this.disposePlayer();
-        if (video && media) this.createPlayer(video, media);
-      });
+      untracked(() => this.show(video, media));
     });
+  }
 
-    // every preview starts with the video, not the info
-    effect(() => {
-      const video = this.preview.video();
-      untracked(() => {
-        this.infoOpen.set(false);
-        if (video) this.progress.load([video.key]);
-      });
-    });
+  /** New player for the previewed video; every preview starts with the video, not the info. */
+  private show(video: Interfaces.Video | null, media: HTMLElement | undefined): void {
+    this.disposePlayer();
+    this.infoOpen.set(false);
+    if (!video || !media) return;
+    this.progress.load([video.key]);
+    this.createPlayer(video, media);
   }
 
   /** Shows title + description instead of the video (pauses it meanwhile), or back to the video. */
@@ -118,23 +98,17 @@ export class TilePreviewComponent implements OnDestroy {
     const player = this.player;
     if (!player) return;
 
-    // the icon mirrors the player (see createPlayer); video.js queues the call until its tech is ready
+    // the icon mirrors the player (see mirrorState); video.js queues the call until its tech is ready
     const mute = !this.muted();
     this.wantsSound = !mute;
     if (!mute && (player.volume() ?? 0) < 0.05) player.volume(0.5);
     player.muted(mute);
   }
 
-  /** Player on an own <video> element, so Angular and video.js never fight over the DOM. */
+  /** Starts muted unless the user turned the sound on before. */
   private createPlayer(video: Interfaces.Video, media: HTMLElement): void {
-    const element = document.createElement('video');
-    element.className = 'video-js';
-    element.setAttribute('playsinline', '');
-    media.appendChild(element);
-
-    this.playing.set(false);
     // no `autoplay: 'muted'`: video.js would mute again on load and undo the user's click
-    const player = videojs(element, {
+    this.player = videojs(this.createVideoElement(media), {
       controls: false,
       muted: !this.wantsSound,
       loop: true,
@@ -143,10 +117,20 @@ export class TilePreviewComponent implements OnDestroy {
       disablePictureInPicture: true,
       sources: [{ src: video.hls_url, type: 'application/x-mpegURL' }]
     });
-    this.player = player;
+    this.mirrorState(this.player);
+  }
+
+  /** Own <video> element, so Angular and video.js never fight over the DOM. */
+  private createVideoElement(media: HTMLElement): HTMLVideoElement {
+    const element = document.createElement('video');
+    element.className = 'video-js';
+    element.setAttribute('playsinline', '');
+    return media.appendChild(element);
+  }
+
+  private mirrorState(player: Player): void {
     // player.muted() reports false until the tech is ready, so start from the requested state
     this.muted.set(!this.wantsSound);
-
     player.ready(() => this.muted.set(!!player.muted()));
     player.on('volumechange', () => this.muted.set(!!player.muted()));
     player.on('playing', () => this.playing.set(true));
@@ -174,8 +158,4 @@ export class TilePreviewComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.disposePlayer();
   }
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(value, max));
 }

@@ -12,7 +12,7 @@ import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
 import { pageTitle } from '../services/title.strategy';
 import { episodeLabel } from '../utils/episodes';
-import { durationSeconds, formatDuration } from '../utils/format';
+import { formatDuration } from '../utils/format';
 
 import * as Interfaces from '../interfaces';
 
@@ -77,13 +77,7 @@ export class SeriesDetailComponent implements OnInit {
   ngOnInit(): void {
     this.progress.refresh();
     this.rest.getSeriesDetail(this.route.snapshot.paramMap.get('key')!).subscribe({
-      next: (series) => {
-        this.series.set(series);
-        this.title.setTitle(pageTitle(series.title));
-        const resume = this.nextEpisode();
-        this.selectedSeason.set(resume?.season_number ?? this.seasons()[0] ?? 1);
-        this.loading.set(false);
-      },
+      next: (series) => this.show(series),
       error: (err) => {
         this.error.handleError(err);
         this.nav.seriesOverview();
@@ -91,15 +85,16 @@ export class SeriesDetailComponent implements OnInit {
     });
   }
 
+  /** Shows the series, opened at the season to continue with. */
+  private show(series: Interfaces.SeriesDetail): void {
+    this.series.set(series);
+    this.title.setTitle(pageTitle(series.title));
+    this.selectedSeason.set(this.nextEpisode()?.season_number ?? this.seasons()[0] ?? 1);
+    this.loading.set(false);
+  }
+
   /** Plays an episode. */
   play(episode: Interfaces.Video | null): void {
     if (episode) this.nav.watch(episode.key);
-  }
-
-  /** Watched share of an episode in percent. */
-  watchedPercent(episode: Interfaces.Video): number {
-    const saved = this.progress.positions()[episode.key];
-    if (!saved) return 0;
-    return saved.completed ? 100 : Math.min(100, saved.position / (durationSeconds(episode.duration) || Infinity) * 100);
   }
 }

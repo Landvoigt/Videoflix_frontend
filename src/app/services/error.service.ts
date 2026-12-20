@@ -34,22 +34,22 @@ export class ErrorService {
     return this.firstMessage(error.error) ?? this.UNEXPECTED_ERROR;
   }
 
-  /** First readable message in a DRF error body. */
-  private firstMessage(body: unknown, field?: string): string | null {
-    if (typeof body === 'string') {
-      return field && field !== 'detail' && field !== 'non_field_errors' ? `${this.label(field)}: ${body}` : body;
-    }
-    if (Array.isArray(body)) {
-      return body.length ? this.firstMessage(body[0], field) : null;
-    }
-    if (body && typeof body === 'object') {
-      const entries = Object.entries(body).filter(([key]) => key !== 'code');
-      for (const [key, value] of entries) {
-        const message = this.firstMessage(value, key);
-        if (message) return message;
-      }
+  /** First readable message in a DRF error body, with the name of the field it belongs to. */
+  private firstMessage(body: unknown, field: string = 'detail'): string | null {
+    if (typeof body === 'string') return this.withField(body, field);
+    if (Array.isArray(body)) return this.firstMessage(body[0], field);
+    if (!body || typeof body !== 'object') return null;
+
+    for (const [key, value] of Object.entries(body)) {
+      const message = key === 'code' ? null : this.firstMessage(value, key);
+      if (message) return message;
     }
     return null;
+  }
+
+  /** "This field is required." of `first_name` -> "First name: This field is required." */
+  private withField(message: string, field: string): string {
+    return field === 'detail' || field === 'non_field_errors' ? message : `${this.label(field)}: ${message}`;
   }
 
   /** `first_name` -> `First name`. */
@@ -60,13 +60,10 @@ export class ErrorService {
 
   /** 5xx/network -> console.error; other HTTP errors -> warn only. */
   private log(error: unknown): void {
-    if (!(error instanceof HttpErrorResponse)) {
-      console.error(error);
-    } else if (error.status === 0 || error.status >= 500) {
-      console.error(error);
-    } else {
+    if (error instanceof HttpErrorResponse && error.status > 0 && error.status < 500) {
       console.warn(`HTTP ${error.status}: ${error.url}`);
+    } else {
+      console.error(error);
     }
   }
-
 }

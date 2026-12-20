@@ -1,18 +1,18 @@
 @if (preview.video(); as video) {
   @if (box(); as box) {
-    <div class="preview-card" animate.enter="preview-in" animate.leave="preview-out"
+    <div class="preview-card" animate.enter="animate-preview-in" animate.leave="animate-preview-out"
       [style.width.px]="box.width" [style.left.px]="box.left" [style.top.px]="box.top"
       (mouseenter)="preview.enterCard()" (mouseleave)="preview.leaveCard()">
 
       <div class="preview-media" (click)="play(video)">
         <div #media class="preview-player"></div>
         @if (!playing() && video.thumbnail_url) {
-          <img class="preview-thumbnail" animate.leave="fade-out" [src]="video.thumbnail_url" alt="" [attr.draggable]="false">
+          <img class="preview-thumbnail" animate.leave="animate-fade-out" [src]="video.thumbnail_url" alt="" [attr.draggable]="false">
         }
 
         @if (infoOpen()) {
           <!-- title + description instead of the video -->
-          <div class="preview-details" animate.enter="fade-in" (click)="$event.stopPropagation()">
+          <div class="preview-details" animate.enter="animate-fade-in" (click)="$event.stopPropagation()">
             <h3 class="preview-details-title">
               @if (video.series) {
                 <span class="preview-episode">{{ episodeLabel(video) }}</span>
@@ -76,8 +76,8 @@
               @if (video.duration) { <span>{{ formatDuration(video.duration) }}</span> }
               @if (video.max_resolution) { <span class="preview-badge">{{ formatResolution(video.max_resolution) }}</span> }
             </div>
-            @if (watchedPercent()) {
-              <div class="preview-progress"><div [style.width.%]="watchedPercent()"></div></div>
+            @if (progress.watchedPercent(video)) {
+              <div class="preview-progress"><div [style.width.%]="progress.watchedPercent(video)"></div></div>
             }
           </div>
         }

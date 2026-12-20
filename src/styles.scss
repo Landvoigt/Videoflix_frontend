@@ -1,50 +1,50 @@
-@use 'sass:meta';
+// Global styles: font, element defaults and the few rules that can't be classes in the HTML.
+// Colours, animations and other design values are Tailwind theme variables in `tailwind.css`.
 
-// Global partials live in the components layer so Tailwind utilities still win over them (as in Tailwind v3).
-@layer components {
-    @include meta.load-css('assets/scss/fonts/fonts.scss');
-
-    @include meta.load-css('assets/scss/keyframes/keyframes.scss');
-    @include meta.load-css('assets/scss/animations/animations.scss');
-
-    @include meta.load-css('assets/scss/utils/helper.scss');
-    @include meta.load-css('assets/scss/utils/scrollbar.scss');
-
-    @include meta.load-css('assets/scss/elements/buttons.scss');
-    @include meta.load-css('assets/scss/elements/inputs.scss');
-    @include meta.load-css('assets/scss/elements/links.scss');
-    @include meta.load-css('assets/scss/elements/loading.scss');
-
-    @include meta.load-css('assets/scss/core/form.scss');
-    @include meta.load-css('assets/scss/core/logo.scss');
-
-    .custom-left-extra {
-        left: -40rem;
-
-        @media(max-width: 835px) {
-            left: -30rem;
-        }
-
-        @media(max-width: 639px) {
-            left: -20rem;
-        }
-    }
-
-    .opa-022 {
-        opacity: 0.22 !important;
-
-        @media(max-width: 639px) {
-            opacity: 0.35 !important;
-        }
-    }
+@font-face {
+  font-display: swap;
+  font-family: "Bungee Shade";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/assets/fonts/bungee-shade-v13-latin-regular.woff2") format("woff2");
 }
 
+// In Tailwind's base layer, so classes in the HTML always win over these defaults.
 @layer base {
-    html,
-    body {
-        height: 100%;
-        background-color: rgb(29, 29, 29);
-    }
+  html,
+  body {
+    height: 100%;
+    background-color: var(--color-defaultColor);
+  }
+
+  // Tailwind v3 compatibility: default border color was gray-200, buttons had a pointer cursor
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a,
+  button {
+    transition: all 105ms ease-in-out;
+  }
+
+  // visible keyboard focus everywhere
+  :focus-visible {
+    outline: 2px solid var(--color-accentText);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 // Deliberately outside any layer: video.js injects unlayered size rules at runtime
@@ -53,6 +53,6 @@
 // to the video's own width. Our players all use `fill`; this more specific rule keeps them
 // sized by their container, independent of when/how video.js adds its styles.
 .video-js.vjs-fill:not(.vjs-audio-only-mode) {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 }

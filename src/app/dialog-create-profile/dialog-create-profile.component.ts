@@ -50,18 +50,20 @@ export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
     if (!this.isEdit || !this.currentProfileId) return;
 
     this.rest.getProfile(this.currentProfileId).subscribe({
-      next: (data) => {
-        this.profile = data;
-        this.savedName = data.name;
-        if (!this.languages.some(({ code }) => code === data.language)) {
-          this.languages.push({ code: data.language, label: data.language });
-        }
-        this.selectedImageIndex = this.profile.avatar_id;
-        this.selectedImage = this.profileImages[this.selectedImageIndex];
-        this.cdr.detectChanges();
-      },
+      next: (profile) => this.edit(profile),
       error: (err) => this.error.handleError(err)
     });
+  }
+
+  /** Fills the form with an existing profile (also if its language is not in our list). */
+  private edit(profile: Models.Profile): void {
+    this.profile = profile;
+    this.savedName = profile.name;
+    if (!this.languages.some(({ code }) => code === profile.language)) {
+      this.languages.push({ code: profile.language, label: profile.language });
+    }
+    this.selectImage(profile.avatar_id);
+    this.cdr.detectChanges();
   }
 
   /** Focuses the name (not on touch screens, where the keyboard would cover the dialog). */

@@ -5,8 +5,7 @@ import { RouterLink } from '@angular/router';
   selector: 'footer',
   imports: [RouterLink],
   templateUrl: './footer.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './footer.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FooterComponent {
   /** Scrolls to top. */

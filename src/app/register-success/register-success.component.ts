@@ -1,11 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NavigationService } from '../services/navigation.service';
+import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
 
 @Component({
   selector: 'app-register-success',
-  imports: [RouterLink],
+  imports: [RouterLink, BackgroundGlowComponent],
   templateUrl: './register-success.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './register-success.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class RegisterSuccessComponent {}
+export class RegisterSuccessComponent {
+  readonly navService = inject(NavigationService);
+}

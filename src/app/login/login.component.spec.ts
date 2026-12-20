@@ -47,6 +47,18 @@ describe('LoginComponent', () => {
         expect(navigate.mock.lastCall![0][0]).toContain('selection');
     });
 
+    it('offers a new link if the email is not confirmed yet', () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        let action: (() => void) | undefined;
+        TestBed.inject(AlertService).getAlert().subscribe((alert) => action = alert?.action?.run);
+        fill('anna@example.com', 'secret');
+        submitButton().click();
+        http.expectOne(LOGIN).flush({ detail: 'Please confirm.', code: 'email_not_verified' }, { status: 403, statusText: 'Forbidden' });
+
+        action!();
+        expect(navigate).toHaveBeenCalledWith(['/resend_verification'], { state: { email: 'anna@example.com' } });
+    });
+
     it('shows the message of the server and can be tried again', () => {
         let message: string | undefined;
         TestBed.inject(AlertService).getAlert().subscribe((alert) => message = alert?.message);

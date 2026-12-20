@@ -14,8 +14,7 @@ import * as Interfaces from '../interfaces';
   selector: 'app-contact',
   imports: [ReactiveFormsModule, NavbarComponent, FooterComponent],
   templateUrl: './contact.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './contact.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ContactComponent {
   readonly contactForm = new FormGroup<Interfaces.ContactFormModel>({
