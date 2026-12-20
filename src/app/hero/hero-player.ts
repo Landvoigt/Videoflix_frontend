@@ -10,10 +10,9 @@ const START_DELAY = 2500;
 const PLAY_DURATION = 60000;
 /** Pause between two runs (ms). */
 const REPLAY_DELAY = 60000;
-/** The preview stays in the background: this share of the volume chosen in the player. */
-const VOLUME_SHARE = 0.35;
-/** Every run starts almost silent: this share of the preview's own volume. */
-const START_SHARE = 0.1;
+/** The preview stays in the background: both are shares of the volume chosen in the player. */
+const START_SHARE = 0.05;
+const FULL_SHARE = 0.4;
 /** Time until the sound has faded in (s). */
 const FADE_IN = 12;
 
@@ -35,12 +34,14 @@ export class HeroPlayer {
   private stopFade: () => void = () => { };
   private stopSoundFade: () => void = () => { };
 
-  /** What the sound fades in to. */
+  /** The sound fades in from `startVolume` to `fullVolume`. */
+  private readonly startVolume: number;
   private readonly fullVolume: number;
 
   /** `chosenVolume`: volume the user chose in the player (0 to 1). */
   constructor(element: HTMLVideoElement, src: string, chosenVolume: number) {
-    this.fullVolume = VOLUME_SHARE * chosenVolume;
+    this.startVolume = START_SHARE * chosenVolume;
+    this.fullVolume = FULL_SHARE * chosenVolume;
     this.player = videojs(element, {
       controls: false,
       preload: 'auto',
@@ -89,10 +90,6 @@ export class HeroPlayer {
     this.clearTimers();
     this.stopSoundFade();
     this.player.dispose();
-  }
-
-  private get startVolume(): number {
-    return START_SHARE * this.fullVolume;
   }
 
   private get volume(): number {
