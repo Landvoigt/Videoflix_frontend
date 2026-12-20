@@ -90,11 +90,6 @@ export class RestService {
     return this.http.get<Models.Profile[]>(`${this.apiBaseUrl}/profiles/`);
   }
 
-  /** GET single profile. */
-  getProfile(id: number): Observable<Models.Profile> {
-    return this.http.get<Models.Profile>(`${this.apiBaseUrl}/profiles/${id}/`);
-  }
-
   /** POST new profile (max 3 per account). */
   addProfile(payload: Partial<Models.Profile>): Observable<Models.Profile> {
     return this.http.post<Models.Profile>(`${this.apiBaseUrl}/profiles/`, payload);

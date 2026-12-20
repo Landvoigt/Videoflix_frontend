@@ -1,7 +1,7 @@
 <!-- Floating glass bar, gets smaller while scrolling -->
 <header
   class="fixed left-1/2 z-200 flex w-[calc(100%-24px)] -translate-x-1/2 items-center justify-between rounded-full border border-white/15 pr-2.75 pl-5
-    shadow-[0_12px_40px_rgb(0_0_0/0.45),inset_0_1px_0_rgb(255_255_255/0.12)] backdrop-blur-[22px] backdrop-saturate-150
+    shadow-[0_12px_40px_rgb(0_0_0/0.45)] backdrop-blur-[22px] backdrop-saturate-150
     transition-all duration-350 ease-out md:w-[calc(100%-48px)] md:pr-4 md:pl-7"
   [class]="scrolled() ? 'top-3 h-15 max-w-[840px] bg-glass/75' : 'top-3 h-15 max-w-[1080px] bg-glass/60 md:top-4.5 md:h-18'">
   <a [routerLink]="loggedIn() ? '/dashboard' : '/welcome'" (click)="closeMenu()"
@@ -37,8 +37,9 @@
         </button>
       }
       <div class="relative">
-        <button type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="user-menu" aria-label="Profile menu" class="flex rounded-full">
-          <img class="size-9.5 rounded-full border-2 border-white/25 object-cover hover:border-accentColorHover" [src]="avatar()" alt="">
+        <button type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="user-menu" aria-label="Profile menu"
+          class="flex rounded-full bg-white/25 p-0.5 duration-250 hover:scale-110 hover:accent-glow" [class.accent-glow]="menuOpen()">
+          <img class="size-8.5 rounded-full object-cover" [src]="avatar()" alt="">
         </button>
         @if (menuOpen()) {
           <div id="user-menu" animate.enter="animate-fade-in" (click)="closeMenu()"

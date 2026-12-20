@@ -37,9 +37,9 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   private readonly navService = inject(NavigationService);
   private readonly videoService = inject(VideoService);
 
-  get title(): string {
-    if (!this.profiles.length) return 'Create up to 3 profiles';
-    return this.profiles.length < 3 ? 'Select a profile or create a new one' : 'Select a profile';
+  get hint(): string {
+    if (!this.profiles.length) return 'Create a profile to get started. You can have up to 3.';
+    return this.profiles.length < 3 ? 'Choose a profile or create a new one' : 'Choose a profile';
   }
 
   /** Listens to profiles, loads them. */
@@ -76,8 +76,7 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   }
 
   /** Opens dialog in edit mode. */
-  openEditProfile(event: MouseEvent, profileId: number): void {
-    event.stopPropagation();
+  openEditProfile(profileId: number): void {
     this.opener = document.activeElement;
     this.currentProfileId = profileId;
     this.isEdit = true;

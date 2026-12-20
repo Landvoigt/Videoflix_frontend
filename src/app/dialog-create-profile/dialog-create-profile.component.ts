@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
 import { RestService } from '../services/rest.service';
@@ -10,7 +10,7 @@ import * as Models from '../models';
 
 @Component({
   selector: 'app-dialog-create-profile',
-  imports: [CommonModule, FormsModule],
+  imports: [NgTemplateOutlet, FormsModule],
   templateUrl: './dialog-create-profile.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dialog-create-profile.component.scss'
@@ -24,8 +24,8 @@ export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
   profile: Models.Profile = new Models.Profile('', 0);
   profileImages: string[] = Models.ProfileImages;
 
-  selectedImage: string | null = null;
-  selectedImageIndex: number | null = null;
+  /** New profiles start with any picture, so only a name is missing. */
+  selectedImageIndex: number = Math.floor(Math.random() * Models.ProfileImages.length);
   languages = [...Models.ProfileLanguages];
 
   loading: boolean = false;
@@ -42,28 +42,27 @@ export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
   private readonly profileService = inject(ProfileService);
 
   get valid(): boolean {
-    return this.selectedImage !== null && this.profile.name.trim().length > 2;
+    return this.profile.name.trim().length > 2;
   }
 
-  /** Loads profile when editing. */
+  /** Picture shown in the preview. */
+  get picture(): string {
+    return this.profileImages[this.selectedImageIndex];
+  }
+
   ngOnInit(): void {
-    if (!this.isEdit || !this.currentProfileId) return;
-
-    this.rest.getProfile(this.currentProfileId).subscribe({
-      next: (profile) => this.edit(profile),
-      error: (err) => this.error.handleError(err)
-    });
+    const existing = this.profileService.profilesSubject.value.find(({ id }) => id === this.currentProfileId);
+    if (this.isEdit && existing) this.edit(existing);
   }
 
-  /** Fills the form with an existing profile (also if its language is not in our list). */
+  /** Fills the form with a copy of the profile (also if its language is not in our list). */
   private edit(profile: Models.Profile): void {
-    this.profile = profile;
+    this.profile = { ...profile };
     this.savedName = profile.name;
+    this.selectedImageIndex = profile.avatar_id;
     if (!this.languages.some(({ code }) => code === profile.language)) {
       this.languages.push({ code: profile.language, label: profile.language });
     }
-    this.selectImage(profile.avatar_id);
-    this.cdr.detectChanges();
   }
 
   /** Focuses the name (not on touch screens, where the keyboard would cover the dialog). */
@@ -71,21 +70,14 @@ export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
     if (window.matchMedia('(hover: hover)').matches) this.nameInput?.nativeElement.focus();
   }
 
-  /** Selects avatar, or deselects if already selected. */
   selectImage(index: number) {
-    if (index === this.selectedImageIndex) {
-      this.selectedImage = null;
-      this.selectedImageIndex = null;
-    } else {
-      this.selectedImage = this.profileImages[index];
-      this.selectedImageIndex = index;
-    }
+    this.selectedImageIndex = index;
   }
 
   /** Saves profile (create or update). */
   createOrEdit() {
     if (!this.valid || this.loading) return;
-    const payload = { name: this.profile.name.trim(), avatar_id: this.selectedImageIndex ?? 0, language: this.profile.language };
+    const payload = { name: this.profile.name.trim(), avatar_id: this.selectedImageIndex, language: this.profile.language };
     this.run(this.isEdit ? this.rest.updateProfile(this.profile.id!, payload) : this.rest.addProfile(payload));
   }
 
