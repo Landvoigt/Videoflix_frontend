@@ -15,15 +15,9 @@ export interface DetailResponse {
   providedIn: 'root'
 })
 export class RestService {
-  private readonly baseUrl: string = environment.BASE_URL;
   private readonly apiBaseUrl: string = environment.API_BASE_URL;
 
   private readonly http = inject(HttpClient);
-
-  /** Backend base URL (for media). */
-  getBaseUrl(): string {
-    return this.baseUrl;
-  }
 
   // ---- auth (refresh token travels as httpOnly cookie, see auth interceptor) ----
 
@@ -113,10 +107,9 @@ export class RestService {
 
   // ---- videos ----
 
-  /** GET films visible to the user (optionally of one category). */
-  getVideos(category?: string): Observable<Interfaces.Video[]> {
-    const params: Record<string, string> = category ? { category } : {};
-    return this.http.get<Interfaces.Video[]>(`${this.apiBaseUrl}/videos/`, { params });
+  /** GET films visible to the user. */
+  getVideos(): Observable<Interfaces.Video[]> {
+    return this.http.get<Interfaces.Video[]>(`${this.apiBaseUrl}/videos/`);
   }
 
   /** GET film or episode by key (fresh signed stream URL). */
@@ -124,10 +117,9 @@ export class RestService {
     return this.http.get<Interfaces.Video>(`${this.apiBaseUrl}/videos/${key}/`);
   }
 
-  /** GET series visible to the user (optionally of one category). */
-  getSeries(category?: string): Observable<Interfaces.Series[]> {
-    const params: Record<string, string> = category ? { category } : {};
-    return this.http.get<Interfaces.Series[]>(`${this.apiBaseUrl}/series/`, { params });
+  /** GET series visible to the user. */
+  getSeries(): Observable<Interfaces.Series[]> {
+    return this.http.get<Interfaces.Series[]>(`${this.apiBaseUrl}/series/`);
   }
 
   /** GET series with its episodes. */
@@ -147,6 +139,11 @@ export class RestService {
     return this.http.put<Interfaces.WatchProgress>(`${this.apiBaseUrl}/profiles/${profileId}/progress/${videoKey}/`, { position });
   }
 
+  /** DELETE position (counts as never watched). */
+  deleteProgress(profileId: number, videoKey: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiBaseUrl}/profiles/${profileId}/progress/${videoKey}/`);
+  }
+
   /** GET unfinished films / next episodes, newest first. */
   getContinueWatching(profileId: number): Observable<Interfaces.ContinueWatchingItem[]> {
     return this.http.get<Interfaces.ContinueWatchingItem[]>(`${this.apiBaseUrl}/profiles/${profileId}/continue-watching/`);
@@ -157,7 +154,7 @@ export class RestService {
     return this.http.get<Interfaces.Category[]>(`${this.apiBaseUrl}/categories/`);
   }
 
-  // ---- watchlist ("My list") ----
+  // ---- watchlist ----
 
   /** GET watchlist videos of profile, newest first. */
   getWatchlist(profileId: number): Observable<Interfaces.Video[]> {

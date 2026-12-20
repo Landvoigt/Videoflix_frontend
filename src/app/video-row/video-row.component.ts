@@ -1,19 +1,21 @@
 import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, HostListener, Input, OnChanges, ViewChild, signal } from '@angular/core';
 import { VideoComponent } from '../video/video.component';
+import { SeriesCardComponent } from '../series-card/series-card.component';
 
 import * as Interfaces from '../interfaces';
 
-/** Titled, horizontally scrolling row of video tiles with arrow buttons. */
+/** Titled, horizontally scrolling row of video tiles and/or series cards with arrow buttons. */
 @Component({
   selector: 'app-video-row',
-  imports: [VideoComponent],
+  imports: [VideoComponent, SeriesCardComponent],
   templateUrl: './video-row.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './video-row.component.scss'
 })
 export class VideoRowComponent implements AfterViewInit, OnChanges {
   @Input({ required: true }) title!: string;
-  @Input({ required: true }) videos: Interfaces.Video[] = [];
+  @Input() videos: Interfaces.Video[] = [];
+  @Input() series: Interfaces.Series[] = [];
 
   @ViewChild('track', { static: true }) track!: ElementRef<HTMLElement>;
 

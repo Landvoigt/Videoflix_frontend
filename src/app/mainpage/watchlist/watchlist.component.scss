@@ -19,10 +19,8 @@
   // fixed tracks (no 1fr stretching): tiles have exactly the size they have in the rows
   grid-template-columns: repeat(auto-fill, clamp(13.75rem, 22.5vw, 21.25rem));
   gap: 1.25rem 0.75rem;
-}
 
-.watchlist-empty {
-  font-style: italic;
-  color: rgba(240, 248, 255, 0.92);
-  text-shadow: 4px 4px 8px rgba(0, 0, 0, 1);
+  @media (max-width: 639px) {
+    grid-template-columns: 1fr 1fr;
+  }
 }

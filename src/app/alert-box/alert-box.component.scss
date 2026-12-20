@@ -35,6 +35,18 @@
             font-weight: 500;
         }
 
+        .alert-action {
+            padding: 0.25rem 0.75rem;
+            border: 1.5px solid currentColor;
+            border-radius: 0.375rem;
+            font-size: 15px;
+            font-weight: 700;
+
+            &:hover {
+                background: rgba(0, 0, 0, 0.12);
+            }
+        }
+
         .alert-close {
             background: none;
             border: none;

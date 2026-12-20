@@ -1,6 +1,6 @@
-<navbar [closeMenu]="closeMenu"></navbar>
+<navbar></navbar>
 <div class="privacy-content">
-    <div animate.enter="fade-in" (click)="closeUserMenu()"
+    <div animate.enter="fade-in"
         class="bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8" style="height: calc(100% - 66px);">
         <div class="absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]"
             aria-hidden="true">
@@ -393,10 +393,10 @@
                 <p>If you have any questions about this Privacy Policy, You can contact us through our contact form
                 </p>
                 <div class="mt-10 flex items-center justify-center gap-x-6">
-                    <a (click)="navService.contact()" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
+                    <a routerLink="/contact" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
                         text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-xs 
                         hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 
-                        focus-visible:outline-accentColor cursor-pointer">Click
+                        focus-visible:outline-accentText cursor-pointer">Click
                         here</a>
                 </div>
             </div>

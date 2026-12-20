@@ -1,13 +1,24 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { Location } from '@angular/common';
+import { filter } from 'rxjs';
 
+/** Navigation from code; templates use `routerLink`. */
 @Injectable({
   providedIn: 'root'
 })
 export class NavigationService {
   private readonly router = inject(Router);
   private readonly locate = inject(Location);
+
+  /** Page the player was opened from. */
+  private beforePlayer: string | null = null;
+
+  constructor() {
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
+      if (!event.urlAfterRedirects.startsWith('/watch/')) this.beforePlayer = event.urlAfterRedirects;
+    });
+  }
 
   /** Browser back. */
   back() {
@@ -24,11 +35,6 @@ export class NavigationService {
     this.router.navigate(['/login']);
   }
 
-  /** Opens registration. */
-  register() {
-    this.router.navigate(['/register']);
-  }
-
   /** Opens registration confirmation. */
   registerSuccess() {
     this.router.navigate(['/register_success']);
@@ -39,9 +45,19 @@ export class NavigationService {
     this.router.navigate(['/send_mail']);
   }
 
-  /** Opens the player for a film or episode. */
-  watch(videoKey: string) {
-    this.router.navigate(['/watch', videoKey]);
+  /** Opens profile selection. */
+  profiles() {
+    this.router.navigate(['/selection']);
+  }
+
+  /** Opens dashboard. */
+  dashboard() {
+    this.router.navigate(['/dashboard']);
+  }
+
+  /** Opens the overview of all series. */
+  seriesOverview() {
+    this.router.navigate(['/series']);
   }
 
   /** Opens the detail page of a series. */
@@ -49,39 +65,24 @@ export class NavigationService {
     this.router.navigate(['/series', seriesKey]);
   }
 
-  /** Opens account settings. */
-  account() {
-    this.router.navigate(['/account']);
+  /** Opens the player for a film or episode. */
+  watch(videoKey: string) {
+    this.router.navigate(['/watch', videoKey]);
   }
 
-  /** Opens profile selection. */
-  profiles() {
-    this.router.navigate(['/selection']);
+  /** Switches the player to the next episode (browser back skips the previous one). */
+  watchNext(videoKey: string) {
+    this.router.navigate(['/watch', videoKey], { replaceUrl: true });
   }
 
-  /** Opens main page. */
-  main() {
-    this.router.navigate(['/mainpage']);
+  /** Leaves the player to where it was opened; opened by link: to the series or the dashboard. */
+  leavePlayer(seriesKey: string | null | undefined) {
+    if (this.beforePlayer) {
+      this.router.navigateByUrl(this.beforePlayer);
+    } else if (seriesKey) {
+      this.series(seriesKey);
+    } else {
+      this.dashboard();
+    }
   }
-
-  /** Opens imprint. */
-  imprint() {
-    this.router.navigate(['/imprint']);
-  }
-
-  /** Opens contact form. */
-  contact() {
-    this.router.navigate(['/contact']);
-  }
-
-  /** Opens privacy policy. */
-  policy() {
-    this.router.navigate(['/policy']);
-  }
-
-  /** Opens error page with params. */
-  error(params: any) {
-    this.router.navigate(['/error'], params);
-  }
-
 }

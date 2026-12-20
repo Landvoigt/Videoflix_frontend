@@ -2,8 +2,8 @@
 @if (previewVideoData) {
   <div class="random-video-wrapper relative flex w-full">
     <div animate.enter="fade-in-super-slow" class="random-video-container relative w-full h-full overflow-hidden">
-      @if (thumbnailVisible && previewVideoData?.thumbnail_url) {
-        <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="previewVideoData?.thumbnail_url"
+      @if (thumbnailVisible && previewVideoData.thumbnail_url) {
+        <img animate.enter="fade-in-xslow" animate.leave="fade-out-xslow" [src]="previewVideoData.thumbnail_url"
           class="absolute z-20 w-full h-full object-cover" alt="" [attr.draggable]="false"
           (dragstart)="$event.preventDefault()">
       }
@@ -32,10 +32,10 @@
             <div class="flex items-center justify-center gap-x-3 md:gap-x-5 mt-2">
               <button type="button" (click)="play()"
                 class="w-36 rounded-md bg-accentColor px-6 py-2 text-base font-semibold text-white text-center
-                  shadow-md hover:bg-accentColorHover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColor whitespace-nowrap">
+                  shadow-md hover:bg-accentColorHover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentText whitespace-nowrap">
                 Play
               </button>
-              <button type="button" (click)="toggleWatchlist()" [disabled]="videoService.updatingViewList()"
+              <button type="button" (click)="toggleWatchlist()" [disabled]="videoService.updatingWatchlist()"
                 class="flex items-center rounded-md bg-greyTransparent px-4 md:px-6 py-2 text-base
                   font-semibold text-white text-center shadow-md hover:bg-greyTransparentHover hover:text-accentColor whitespace-nowrap
                   disabled:opacity-70 disabled:pointer-events-none">
@@ -69,30 +69,44 @@
     </div>
   </div>
 } @else {
-  <app-empty-catalog></app-empty-catalog>
+  @if (videoService.loadFailed()) {
+    <app-empty-state heading="The films could not be loaded" text="Please check your connection and try again." action="Try again"
+      (actionClick)="videoService.retryFilms()"></app-empty-state>
+  } @else {
+    <app-empty-state heading="Nothing to watch yet" text="New films will show up here as soon as they are available."></app-empty-state>
+  }
 }
 
 <!-- Continue watching -->
-@if (videoService.continueWatching().length) {
+@if (progress.continueWatching().length) {
   <section animate.enter="fade-in-slow" class="continue-watching">
-    <h3 class="continue-watching-title">Continue watching</h3>
+    <h2 class="continue-watching-title">Continue watching</h2>
     <div class="continue-watching-row">
-      @for (item of videoService.continueWatching(); track item.video.key) {
-        <button type="button" class="continue-card" (click)="resume(item)" [attr.aria-label]="'Continue ' + item.video.title">
-          <div class="continue-card-image">
-            @if (item.video.thumbnail_url) {
-              <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
-            }
-            <div class="continue-card-play">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+      @for (item of progress.continueWatching(); track item.video.key) {
+        <div class="continue-card" animate.leave="fade-out">
+          <button type="button" class="continue-card-open" (click)="resume(item)" [attr.aria-label]="'Continue ' + entryTitle(item) + ' ' + entryEpisode(item)">
+            <div class="continue-card-image">
+              @if (item.video.thumbnail_url) {
+                <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
+              }
+              <div class="continue-card-play">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+              </div>
+              <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
             </div>
-            <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
-          </div>
-          <div class="continue-card-text">
-            <span class="truncate">{{ item.video.title }}</span>
-            <span class="continue-card-left">{{ remaining(item) }}</span>
-          </div>
-        </button>
+            <div class="continue-card-text">
+              <span class="truncate">{{ entryTitle(item) }}</span>
+              <span class="continue-card-left">{{ remaining(item) }}</span>
+            </div>
+            @if (entryEpisode(item)) {
+              <div class="continue-card-episode truncate">{{ entryEpisode(item) }}</div>
+            }
+          </button>
+          <button type="button" class="continue-card-remove" (click)="remove(item)"
+            [attr.aria-label]="'Remove ' + entryTitle(item) + ' from continue watching'" title="Remove from continue watching">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
       }
     </div>
   </section>
@@ -100,8 +114,11 @@
 
 <!-- Rows -->
 <div class="dashboard-rows">
-  @if (newest.length) {
-    <app-video-row title="New on Videoflix" [videos]="newest"></app-video-row>
+  @if (newestFilms().length) {
+    <app-video-row title="New on Videoflix" [videos]="newestFilms()"></app-video-row>
+  }
+  @if (newestSeries().length) {
+    <app-video-row title="Series" [series]="newestSeries()"></app-video-row>
   }
   @if (videoService.watchlist().length) {
     <app-video-row title="Your watchlist" [videos]="videoService.watchlist()"></app-video-row>

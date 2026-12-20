@@ -1,12 +1,12 @@
 <div class="watchlist-page">
-  <h3 class="watchlist-title">Watchlist</h3>
-  @if (videoData.length > 0) {
+  @if (videoService.watchlist().length) {
+    <h2 class="watchlist-title">Watchlist</h2>
     <div class="watchlist-grid">
-      @for (video of videoData; track video.key) {
+      @for (video of videoService.watchlist(); track video.key) {
         <app-video [video]="video" animate.enter="stagger-in" animate.leave="fade-out" [style.animation-delay.ms]="$index * 60"></app-video>
       }
     </div>
   } @else {
-    <p class="watchlist-empty">It's a bit empty here. How about adding some videos to your watchlist?</p>
+    <app-empty-state heading="Your watchlist is empty" text="Use the + on a film or episode to keep it here."></app-empty-state>
   }
 </div>

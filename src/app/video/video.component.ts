@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, ElementRef, Input, OnDestroy, inject } from '@angular/core';
 import { NavigationService } from '../services/navigation.service';
 import { TilePreviewService } from '../services/tile-preview.service';
+import { episodeLabel } from '../utils/episodes';
 
 import * as Interfaces from '../interfaces';
 
@@ -14,6 +15,8 @@ import * as Interfaces from '../interfaces';
 })
 export class VideoComponent implements OnDestroy {
   @Input({ required: true }) video!: Interfaces.Video;
+
+  readonly episodeLabel = episodeLabel;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly preview = inject(TilePreviewService);

@@ -1,14 +1,18 @@
 @if (loading()) {
-  <div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
-    bg-linear-to-r from-default-from to-default-to">
-    <img src="assets/svg/rings.svg" alt="Loading Rings">
+  <div animate.enter="fade-in" class="loading-screen-video-overlay flex justify-center items-center">
+    <img src="assets/svg/rings.svg" alt="Loading">
   </div>
 } @else {
   <div class="catalog-page">
     @for (section of sections(); track section.key) {
       <app-video-row [title]="section.title" [videos]="section.items"></app-video-row>
     } @empty {
-      <app-empty-catalog></app-empty-catalog>
+      @if (videoService.loadFailed()) {
+        <app-empty-state heading="The films could not be loaded" text="Please check your connection and try again." action="Try again"
+          (actionClick)="videoService.retryFilms()"></app-empty-state>
+      } @else {
+        <app-empty-state heading="No films yet" text="New films will show up here as soon as they are available."></app-empty-state>
+      }
     }
   </div>
 }

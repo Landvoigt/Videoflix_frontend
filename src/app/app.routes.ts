@@ -12,6 +12,11 @@ import { WatchComponent } from './watch/watch.component';
 import { SeriesDetailComponent } from './series-detail/series-detail.component';
 import { ProfilesComponent } from './profiles/profiles.component';
 import { MainpageComponent } from './mainpage/mainpage.component';
+import { DashboardComponent } from './mainpage/dashboard/dashboard.component';
+import { FilmsComponent } from './mainpage/films/films.component';
+import { SeriesComponent } from './mainpage/series/series.component';
+import { WatchlistComponent } from './mainpage/watchlist/watchlist.component';
+import { SearchComponent } from './mainpage/search/search.component';
 import { ErrorPageComponent } from './error-page/error-page.component';
 import { AuthService } from './services/auth.service';
 
@@ -22,26 +27,35 @@ export const routes: Routes = [
     { path: '', redirectTo: 'welcome', pathMatch: 'full' },
 
     { path: 'welcome', component: FrontpageComponent },
-    { path: 'login', component: LoginComponent, canActivate: [loggedOut] },
-    { path: 'register', component: RegisterComponent, canActivate: [loggedOut] },
-    { path: 'register_success', component: RegisterSuccessComponent, canActivate: [loggedOut] },
-    { path: 'send_mail', component: SendMailComponent, canActivate: [loggedOut] },
+    { path: 'login', title: 'Log in', component: LoginComponent, canActivate: [loggedOut] },
+    { path: 'register', title: 'Register', component: RegisterComponent, canActivate: [loggedOut] },
+    { path: 'register_success', title: 'Account created', component: RegisterSuccessComponent, canActivate: [loggedOut] },
+    { path: 'send_mail', title: 'Forgot password', component: SendMailComponent, canActivate: [loggedOut] },
     // targets of the links in the backend's emails
-    { path: 'verify-email', component: VerifyEmailComponent },
-    { path: 'reset-password', component: ResetPasswordComponent },
+    { path: 'verify-email', title: 'Confirm email', component: VerifyEmailComponent },
+    { path: 'reset-password', title: 'Reset password', component: ResetPasswordComponent },
 
-    { path: 'account', component: AccountComponent, canActivate: [loggedIn] },
-    { path: 'dashboard', redirectTo: 'mainpage' },
+    // sections share one frame (navbar, loading screen, footer)
+    {
+        path: '', component: MainpageComponent, canActivate: [loggedIn], children: [
+            { path: 'dashboard', title: 'Dashboard', component: DashboardComponent },
+            { path: 'films', title: 'Films', component: FilmsComponent },
+            { path: 'series', title: 'Series', component: SeriesComponent },
+            { path: 'watchlist', title: 'Watchlist', component: WatchlistComponent },
+            { path: 'search', title: 'Search', component: SearchComponent },
+        ]
+    },
+    { path: 'mainpage', redirectTo: 'dashboard' }, // old address
 
-    { path: 'selection', component: ProfilesComponent, canActivate: [loggedIn] },
-    { path: 'mainpage', component: MainpageComponent, canActivate: [loggedIn] },
-    { path: 'watch/:key', component: WatchComponent, canActivate: [loggedIn] },
-    { path: 'series/:key', component: SeriesDetailComponent, canActivate: [loggedIn] },
+    { path: 'selection', title: 'Profiles', component: ProfilesComponent, canActivate: [loggedIn] },
+    { path: 'account', title: 'Account', component: AccountComponent, canActivate: [loggedIn] },
+    { path: 'series/:key', title: 'Series', component: SeriesDetailComponent, canActivate: [loggedIn] },
+    { path: 'watch/:key', title: 'Player', component: WatchComponent, canActivate: [loggedIn] },
 
-    { path: 'contact', loadComponent: () => import('./contact/contact.component').then(m => m.ContactComponent) },
-    { path: 'imprint', loadComponent: () => import('./imprint/imprint.component').then(m => m.ImprintComponent) },
-    { path: 'policy', loadComponent: () => import('./policy/policy.component').then(m => m.PolicyComponent) },
+    { path: 'contact', title: 'Contact', loadComponent: () => import('./contact/contact.component').then(m => m.ContactComponent) },
+    { path: 'imprint', title: 'Imprint', loadComponent: () => import('./imprint/imprint.component').then(m => m.ImprintComponent) },
+    { path: 'policy', title: 'Privacy policy', loadComponent: () => import('./policy/policy.component').then(m => m.PolicyComponent) },
 
-    { path: 'error', component: ErrorPageComponent },
+    { path: 'error', title: 'Page not found', component: ErrorPageComponent },
     { path: '**', redirectTo: 'error' },
 ];

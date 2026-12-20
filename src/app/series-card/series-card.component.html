@@ -1,0 +1,14 @@
+<a class="series-card" [routerLink]="['/series', series.key]">
+  <div class="series-card-image">
+    @if (series.thumbnail_url) {
+      <img [src]="series.thumbnail_url" alt="" loading="lazy" [attr.draggable]="false">
+    } @else {
+      <span class="logo-text text-4xl text-textColorSecondary" aria-hidden="true">V</span>
+    }
+    <span class="series-card-badge">{{ series.age_rating }}+</span>
+  </div>
+  <div class="series-card-body">
+    <span class="series-card-title">{{ series.title }}</span>
+    <span class="series-card-meta">{{ series.release_year ? series.release_year + ' · ' : '' }}{{ counts }}</span>
+  </div>
+</a>

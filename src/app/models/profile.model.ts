@@ -20,3 +20,12 @@ export const ProfileImages: string[] = Array.from(
     { length: 18 },
     (_, i) => `/assets/img/profile-images/profile_${i + 1}.png`
 );
+
+/** Languages to choose from in the profile dialog. */
+export const ProfileLanguages: readonly { code: string; label: string }[] = [
+    { code: 'en', label: 'English' },
+    { code: 'de', label: 'Deutsch' },
+    { code: 'fr', label: 'Français' },
+    { code: 'it', label: 'Italiano' },
+    { code: 'es', label: 'Español' },
+];

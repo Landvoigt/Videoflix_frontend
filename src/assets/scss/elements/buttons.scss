@@ -25,13 +25,6 @@ button {
         --tw-bg-opacity: 1;
         background-color: #aa42f0;
     }
-
-    @media(max-width: 768px) {}
-}
-
-.btn-container-right {
-    left: unset !important;
-    right: 2rem;
 }
 
 .submit-btn {

@@ -192,3 +192,22 @@
   line-height: 1.5;
   color: rgba(240, 248, 255, 0.82);
 }
+
+.preview-watched {
+  font-weight: 600;
+  color: rgba(240, 248, 255, 0.95);
+}
+
+.preview-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
+
+  div {
+    height: 100%;
+    background: #d90505;
+  }
+}

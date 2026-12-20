@@ -1,12 +1,12 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { LogoComponent } from '../logo/logo.component';
 import { AuthService } from '../services/auth.service';
-import { NavigationService } from '../services/navigation.service';
 
 @Component({
   selector: 'app-frontpage',
-  imports: [CommonModule, LogoComponent],
+  imports: [RouterLink, CommonModule, LogoComponent],
   templateUrl: './frontpage.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './frontpage.component.scss'
@@ -17,7 +17,6 @@ export class FrontpageComponent implements OnInit {
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly authService = inject(AuthService);
-  readonly navService = inject(NavigationService);
 
   /** Reads login state (restores session from refresh cookie). */
   ngOnInit(): void {

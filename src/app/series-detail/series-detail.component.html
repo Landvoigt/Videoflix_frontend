@@ -1,5 +1,5 @@
-<navbar [closeMenu]="closeMenu" [currentPage]="'series'"></navbar>
-<div (click)="closeUserMenu()" class="series-detail min-h-[calc(100vh-66px)] bg-linear-to-r from-default-from to-default-to">
+<navbar></navbar>
+<main class="series-detail min-h-[calc(100vh-66px)] bg-linear-to-r from-default-from to-default-to">
   @if (loading()) {
     <div class="flex justify-center items-center py-40"><img src="assets/svg/rings.svg" alt="Loading"></div>
   } @else if (series(); as series) {
@@ -10,11 +10,11 @@
       }
       <div class="series-hero-shade"></div>
       <div class="series-hero-content">
-        <button type="button" (click)="backToOverview()" class="series-back" aria-label="Back">
+        <a routerLink="/series" class="series-back" aria-label="All series" title="All series">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
           </svg>
-        </button>
+        </a>
         <h1 class="series-title">{{ series.title }}</h1>
         <div class="series-meta">
           @if (series.release_year) { <span>{{ series.release_year }}</span> }
@@ -59,18 +59,22 @@
               <span class="episode-play">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-8"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
               </span>
+              @if (watchedPercent(episode)) {
+                <span class="episode-progress"><span [style.width.%]="watchedPercent(episode)"></span></span>
+              }
             </button>
             <div class="episode-body">
               <div class="episode-head">
                 <span class="episode-title">{{ episode.episode_number }}. {{ episode.title }}</span>
+                @if (progress.isWatched(episode.key)) { <span class="episode-watched">✓ Watched</span> }
                 @if (episode.duration) { <span class="episode-duration">{{ formatDuration(episode.duration) }}</span> }
               </div>
               @if (episode.description) {
                 <p class="episode-description">{{ episode.description }}</p>
               }
             </div>
-            <button type="button" class="episode-list-btn" [disabled]="videoService.updatingViewList()"
-              (click)="videoService.toggleVideoInViewList(episode)"
+            <button type="button" class="episode-list-btn" [disabled]="videoService.updatingWatchlist()"
+              (click)="videoService.toggleWatchlist(episode)"
               [attr.aria-label]="videoService.isOnWatchlist(episode) ? 'Remove from watchlist' : 'Add to watchlist'"
               [title]="videoService.isOnWatchlist(episode) ? 'Remove from watchlist' : 'Add to watchlist'">
               @if (videoService.isOnWatchlist(episode)) {
@@ -84,5 +88,5 @@
       </ol>
     </section>
   }
-</div>
+</main>
 <footer></footer>

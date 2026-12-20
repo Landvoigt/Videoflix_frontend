@@ -1,5 +1,5 @@
 <section class="row">
-  <h3 class="row-title">{{ title }}</h3>
+  <h2 class="row-title">{{ title }}</h2>
   <div class="row-viewport">
     @if (canScrollLeft()) {
       <button type="button" class="row-arrow row-arrow-left" (click)="scroll(-1)" aria-label="Scroll left">
@@ -9,6 +9,9 @@
     <div #track class="row-track" (scroll)="updateArrows()">
       @for (video of videos; track video.key) {
         <app-video class="row-item" [video]="video" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 60"></app-video>
+      }
+      @for (item of series; track item.key) {
+        <app-series-card class="row-item" [series]="item" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 60"></app-series-card>
       }
     </div>
     @if (canScrollRight()) {

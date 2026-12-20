@@ -1,37 +1,25 @@
 @if (loading()) {
-  <div animate.enter="fade-in" animate.leave="fade-out" class="loading-screen-video-overlay flex justify-center items-center
-    bg-linear-to-r from-default-from to-default-to">
-    <img src="assets/svg/rings.svg" alt="Loading Rings">
+  <div animate.enter="fade-in" class="loading-screen-video-overlay flex justify-center items-center">
+    <img src="assets/svg/rings.svg" alt="Loading">
   </div>
 } @else {
   <div class="series-page">
     @for (section of sections(); track section.key) {
       <section>
-        <h3 class="catalog-title">{{ section.title }}</h3>
+        <h2 class="catalog-title">{{ section.title }}</h2>
         <div class="series-grid">
           @for (item of section.items; track item.key) {
-            <button type="button" class="series-card" (click)="nav.series(item.key)"
-              animate.enter="stagger-in" [style.animation-delay.ms]="$index * 80">
-              <div class="series-card-image">
-                @if (item.thumbnail_url) {
-                  <img [src]="item.thumbnail_url" alt="" [attr.draggable]="false">
-                } @else {
-                  <span class="logo-text text-4xl text-textColorSecondary">V</span>
-                }
-                <span class="series-card-badge">{{ item.age_rating }}+</span>
-              </div>
-              <div class="series-card-body">
-                <span class="series-card-title">{{ item.title }}</span>
-                <span class="series-card-meta">
-                  @if (item.release_year) { {{ item.release_year }} · }{{ counts(item) }}
-                </span>
-              </div>
-            </button>
+            <app-series-card [series]="item" animate.enter="stagger-in" [style.animation-delay.ms]="$index * 80"></app-series-card>
           }
         </div>
       </section>
     } @empty {
-      <p class="text-md text-textColorPrimary text-shadow-xl md:text-xl italic">No series available yet.</p>
+      @if (failed()) {
+        <app-empty-state heading="The series could not be loaded" text="Please check your connection and try again." action="Try again"
+          (actionClick)="load()"></app-empty-state>
+      } @else {
+        <app-empty-state heading="No series yet" text="New series will show up here as soon as they are available."></app-empty-state>
+      }
     }
   </div>
 }

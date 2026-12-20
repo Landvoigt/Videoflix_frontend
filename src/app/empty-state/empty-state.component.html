@@ -1,0 +1,9 @@
+<div class="empty">
+  <h2 class="empty-title">{{ heading }}</h2>
+  @if (text) {
+    <p>{{ text }}</p>
+  }
+  @if (action) {
+    <button type="button" class="empty-action" (click)="actionClick.emit()">{{ action }}</button>
+  }
+</div>

@@ -10,34 +10,37 @@ export class AlertService {
   private alertSubject = new BehaviorSubject<Interfaces.Alert | null>(null);
   private hideTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  readonly DURATION: number = 2750;
+  /** Alerts stay at least this long (ms), longer texts get more time to read. */
+  readonly MIN_DURATION: number = 4000;
+  readonly DURATION_PER_CHARACTER: number = 70;
+  /** Alerts with a button stay long enough to use it (ms). */
+  readonly ACTION_DURATION: number = 8000;
 
   /** Stream of current alert (null = none). */
   getAlert(): Observable<Interfaces.Alert | null> {
     return this.alertSubject.asObservable();
   }
 
-  /** Shows alert of given type. */
-  showAlert(alert: string, type: 'success' | 'error' | 'info' | 'warning'): void {
-    this.show(alert, type);
-  }
-
   /** Shows error alert. */
   showError(error: string): void {
-    this.show(error, 'error');
+    this.showAlert(error, 'error');
   }
 
-  /** Emits alert, replaces previous one; clears after `DURATION`. */
-  show(message: string, type: 'success' | 'error' | 'info' | 'warning') {
+  /** Shows alert (optionally with a button), replaces the previous one, hides it after a while. */
+  showAlert(message: string, type: Interfaces.Alert['type'], action?: Interfaces.AlertAction): void {
     this.cancelHide();
-    this.alertSubject.next({ message, type });
-    this.hideTimeoutId = setTimeout(() => this.clearAlert(), this.DURATION);
+    this.alertSubject.next({ message, type, action });
+    this.hideTimeoutId = setTimeout(() => this.clearAlert(), this.duration(message, action));
   }
 
   /** Clears current alert. */
   clearAlert() {
     this.cancelHide();
     this.alertSubject.next(null);
+  }
+
+  private duration(message: string, action?: Interfaces.AlertAction): number {
+    return Math.max(this.MIN_DURATION, message.length * this.DURATION_PER_CHARACTER, action ? this.ACTION_DURATION : 0);
   }
 
   /** Stops pending auto-hide. */

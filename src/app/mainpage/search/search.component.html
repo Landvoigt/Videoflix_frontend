@@ -1,0 +1,45 @@
+<div class="search-page">
+  <h1 class="sr-only">Search</h1>
+  <div class="search-field" role="search">
+    <svg class="search-icon size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z" />
+    </svg>
+    <input #input type="text" [value]="query()" (input)="onInput(input.value)" placeholder="Search films and series"
+      aria-label="Search films and series" autocomplete="off" enterkeyhint="search">
+    @if (query()) {
+      <button type="button" (click)="clear()" aria-label="Clear search">
+        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    }
+  </div>
+
+  @if (films().length) {
+    <section>
+      <h2 class="search-title">Films</h2>
+      <div class="search-grid">
+        @for (film of films(); track film.key) {
+          <app-video [video]="film"></app-video>
+        }
+      </div>
+    </section>
+  }
+  @if (series().length) {
+    <section>
+      <h2 class="search-title">Series</h2>
+      <div class="search-grid">
+        @for (item of series(); track item.key) {
+          <app-series-card [series]="item"></app-series-card>
+        }
+      </div>
+    </section>
+  }
+  @if (!films().length && !series().length) {
+    @if (query().trim()) {
+      <app-empty-state [heading]="'Nothing found for “' + query().trim() + '”'" text="Try another title, category or year."></app-empty-state>
+    } @else {
+      <app-empty-state heading="What are you looking for?" text="Search by title, description, category or year."></app-empty-state>
+    }
+  }
+</div>

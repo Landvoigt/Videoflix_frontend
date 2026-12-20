@@ -1,26 +1,32 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, ChangeDetectionStrategy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
 import { VideoService } from '../services/video.service';
-import { StorageService } from '../services/storage.service';
-import { formatDuration } from '../utils/format';
+import { ProfileService } from '../services/profile.service';
+import { ProgressService } from '../services/progress.service';
+import { pageTitle } from '../services/title.strategy';
+import { episodeLabel } from '../utils/episodes';
+import { durationSeconds, formatDuration } from '../utils/format';
 
 import * as Interfaces from '../interfaces';
 
 /** Series page: info, season tabs and episode list. */
 @Component({
   selector: 'app-series-detail',
-  imports: [NavbarComponent, FooterComponent],
+  imports: [RouterLink, NavbarComponent, FooterComponent],
   templateUrl: './series-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './series-detail.component.scss'
 })
 export class SeriesDetailComponent implements OnInit {
   readonly formatDuration = formatDuration;
+  readonly episodeLabel = episodeLabel;
 
   readonly series = signal<Interfaces.SeriesDetail | null>(null);
   readonly selectedSeason = signal<number>(1);
@@ -40,54 +46,49 @@ export class SeriesDetailComponent implements OnInit {
   readonly nextEpisode = computed(() => {
     const series = this.series();
     if (!series) return null;
-    const resume = this.videoService.continueWatching().find((item) => item.video.series === series.key);
+    const resume = this.progress.continueWatching().find((item) => item.video.series === series.key);
     return resume?.video ?? series.episodes[0] ?? null;
   });
 
   /** True if the profile already started this series. */
   readonly started = computed(() => {
     const series = this.series();
-    return !!series && this.videoService.continueWatching().some((item) => item.video.series === series.key);
+    return !!series && this.progress.continueWatching().some((item) => item.video.series === series.key);
   });
 
-  closeMenu: boolean = false;
-
-  private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
-  private readonly storage = inject(StorageService);
+  private readonly title = inject(Title);
+  readonly progress = inject(ProgressService);
   readonly videoService = inject(VideoService);
-  readonly nav = inject(NavigationService);
+  private readonly nav = inject(NavigationService);
+  private readonly profile = toSignal(inject(ProfileService).currentProfile$);
+
+  constructor() {
+    // what was watched of the shown season (once the profile is known)
+    effect(() => {
+      const keys = this.episodes().map((episode) => episode.key);
+      if (this.profile()) untracked(() => this.progress.load(keys));
+    });
+  }
 
   /** Loads the series (the navbar restores the selected profile after a reload). */
   ngOnInit(): void {
-    const key = this.route.snapshot.paramMap.get('key');
-    if (!key) {
-      this.nav.main();
-      return;
-    }
-
-    this.videoService.refreshContinueWatching();
-
-    this.rest.getSeriesDetail(key).subscribe({
+    this.progress.refresh();
+    this.rest.getSeriesDetail(this.route.snapshot.paramMap.get('key')!).subscribe({
       next: (series) => {
         this.series.set(series);
+        this.title.setTitle(pageTitle(series.title));
         const resume = this.nextEpisode();
         this.selectedSeason.set(resume?.season_number ?? this.seasons()[0] ?? 1);
         this.loading.set(false);
       },
       error: (err) => {
         this.error.handleError(err);
-        this.nav.main();
+        this.nav.seriesOverview();
       }
     });
-  }
-
-  /** Back to the series overview of the main page. */
-  backToOverview(): void {
-    this.storage.set('currentPage', 'series');
-    this.nav.main();
   }
 
   /** Plays an episode. */
@@ -95,17 +96,10 @@ export class SeriesDetailComponent implements OnInit {
     if (episode) this.nav.watch(episode.key);
   }
 
-  /** "S1:E3". */
-  episodeLabel(episode: Interfaces.Video): string {
-    return `S${episode.season_number}:E${episode.episode_number}`;
-  }
-
-  /** Pulses `closeMenu` so the navbar closes its menus. */
-  closeUserMenu() {
-    this.closeMenu = true;
-    setTimeout(() => {
-      this.closeMenu = false;
-      this.cdr.detectChanges();
-    }, 10);
+  /** Watched share of an episode in percent. */
+  watchedPercent(episode: Interfaces.Video): number {
+    const saved = this.progress.positions()[episode.key];
+    if (!saved) return 0;
+    return saved.completed ? 100 : Math.min(100, saved.position / (durationSeconds(episode.duration) || Infinity) * 100);
   }
 }

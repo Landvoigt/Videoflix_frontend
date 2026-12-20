@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { EMPTY } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { authInterceptor } from '../interceptors/auth.interceptor';
 import { SessionExpiredError } from '../utils/errors';
@@ -31,7 +32,7 @@ describe('session handling', () => {
                 provideZonelessChangeDetection(),
                 provideHttpClient(withInterceptors([authInterceptor])),
                 provideHttpClientTesting(),
-                { provide: Router, useValue: { navigate } },
+                { provide: Router, useValue: { navigate, events: EMPTY } },
             ],
         });
         auth = TestBed.inject(AuthService);

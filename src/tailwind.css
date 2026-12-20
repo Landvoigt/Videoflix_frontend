@@ -9,6 +9,9 @@
   --color-defaultColor: rgb(29, 29, 29);
   --color-accentColor: #7400c2;
   --color-accentColorHover: #aa42f0;
+  /* accent for text: the one above is too dark to read on the dark background */
+  --color-accentText: #c084fc;
+  --color-accentTextHover: #e0c3ff;
 
   --color-textColorPrimary: rgba(240, 248, 255, 0.92);
   --color-textColorSecondary: rgba(240, 248, 255, 0.77);
@@ -55,5 +58,11 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--color-accentText);
+    outline-offset: 2px;
   }
 }

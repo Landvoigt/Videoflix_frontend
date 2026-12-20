@@ -13,12 +13,12 @@
         @if (infoOpen()) {
           <!-- title + description instead of the video -->
           <div class="preview-details" animate.enter="fade-in" (click)="$event.stopPropagation()">
-            <h4 class="preview-details-title">
+            <h3 class="preview-details-title">
               @if (video.series) {
-                <span class="preview-episode">S{{ video.season_number }}:E{{ video.episode_number }}</span>
+                <span class="preview-episode">{{ episodeLabel(video) }}</span>
               }
               {{ video.title }}
-            </h4>
+            </h3>
             <div class="preview-meta">
               @if (video.release_year) { <span>{{ video.release_year }}</span> }
               @if (video.duration) { <span>{{ formatDuration(video.duration) }}</span> }
@@ -37,8 +37,8 @@
             [attr.aria-pressed]="infoOpen()" aria-label="Info" title="Info">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" clip-rule="evenodd" /></svg>
           </button>
-          <button type="button" class="preview-btn" (click)="videoService.toggleVideoInViewList(video)"
-            [disabled]="videoService.updatingViewList()"
+          <button type="button" class="preview-btn" (click)="videoService.toggleWatchlist(video)"
+            [disabled]="videoService.updatingWatchlist()"
             [attr.aria-label]="videoService.isOnWatchlist(video) ? 'Remove from watchlist' : 'Add to watchlist'"
             [title]="videoService.isOnWatchlist(video) ? 'Remove from watchlist' : 'Add to watchlist'">
             @if (videoService.isOnWatchlist(video)) {
@@ -64,17 +64,21 @@
 
         @if (!infoOpen()) {
           <div class="preview-bar preview-bar-bottom" (click)="$event.stopPropagation()">
-            <h4 class="preview-title">
+            <h3 class="preview-title">
               @if (video.series) {
-                <span class="preview-episode">S{{ video.season_number }}:E{{ video.episode_number }}</span>
+                <span class="preview-episode">{{ episodeLabel(video) }}</span>
               }
               {{ video.title }}
-            </h4>
+            </h3>
             <div class="preview-meta">
+              @if (progress.isWatched(video.key)) { <span class="preview-watched">✓ Watched</span> }
               @if (video.release_year) { <span>{{ video.release_year }}</span> }
               @if (video.duration) { <span>{{ formatDuration(video.duration) }}</span> }
               @if (video.max_resolution) { <span class="preview-badge">{{ formatResolution(video.max_resolution) }}</span> }
             </div>
+            @if (watchedPercent()) {
+              <div class="preview-progress"><div [style.width.%]="watchedPercent()"></div></div>
+            }
           </div>
         }
       </div>

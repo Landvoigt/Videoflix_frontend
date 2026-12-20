@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, Validators, FormControl } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ErrorService } from '../services/error.service';
@@ -9,7 +10,7 @@ import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.component.scss'

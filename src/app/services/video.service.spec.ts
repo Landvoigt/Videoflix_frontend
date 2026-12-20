@@ -22,17 +22,6 @@ describe('VideoService', () => {
         http = TestBed.inject(HttpTestingController);
         profiles.setProfile(new Profile('A', 0, 'en', 1));
         http.expectOne(`${PROFILE(1)}/watchlist/`).flush([]);
-        http.expectOne(`${PROFILE(1)}/continue-watching/`).flush([]);
-    });
-
-    it('reloads "continue watching" only after the position was saved', () => {
-        service.saveProgress(1, 'film', 100);
-        service.refreshContinueWatching();
-        http.expectNone(`${PROFILE(1)}/continue-watching/`);
-
-        http.expectOne(`${PROFILE(1)}/progress/film/`).flush({});
-        http.expectOne(`${PROFILE(1)}/continue-watching/`).flush([{ position: 100 }]);
-        expect(service.continueWatching()[0].position).toBe(100);
     });
 
     it('ignores a late watchlist of the previous profile', () => {

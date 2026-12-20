@@ -9,16 +9,16 @@
     </div>
     
     <div class="text-center mb-80 z-10">
-        <p class="text-base font-semibold text-accentColor sm:text-xl md:text-2xl lg:text-3xl">Account Created Successfully!</p>
+        <p class="text-base font-semibold text-accentText sm:text-xl md:text-2xl lg:text-3xl">Account Created Successfully!</p>
         <p class="mt-6 text-md leading-8 text-textColorSecondary sm:text-md md:text-lg lg:text-xl">
             A confirmation email has been sent to your inbox.<br>
             Please click the link in the email to activate your account.
         </p>
         <div class="mt-10 flex items-center justify-center gap-x-6">
-            <a (click)="navService.login()" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
+            <a routerLink="/login" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
             text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-xs 
             hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 
-            focus-visible:outline-accentColor cursor-pointer">Back to Login</a>
+            focus-visible:outline-accentText cursor-pointer">Back to Login</a>
         </div>
     </div>
 </main>

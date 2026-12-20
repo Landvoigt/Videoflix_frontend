@@ -1,13 +1,12 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
-import { NavigationService } from '../services/navigation.service';
 
 /** Target of the link in the verification email: `/verify-email?uid=…&token=…`. */
 @Component({
   selector: 'app-verify-email',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './verify-email.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './verify-email.component.scss'
@@ -23,7 +22,6 @@ export class VerifyEmailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
-  readonly navService = inject(NavigationService);
 
   /** Confirms email address with uid + token from the link. */
   ngOnInit(): void {

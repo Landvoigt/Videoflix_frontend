@@ -2,8 +2,10 @@ import { Component, ChangeDetectionStrategy, ElementRef, OnDestroy, computed, ef
 import videojs from 'video.js';
 import { TilePreviewService } from '../services/tile-preview.service';
 import { VideoService } from '../services/video.service';
+import { ProgressService } from '../services/progress.service';
 import { NavigationService } from '../services/navigation.service';
-import { formatDuration, formatResolution } from '../utils/format';
+import { episodeLabel } from '../utils/episodes';
+import { durationSeconds, formatDuration, formatResolution } from '../utils/format';
 
 import * as Interfaces from '../interfaces';
 
@@ -26,9 +28,11 @@ const MARGIN = 12;
 export class TilePreviewComponent implements OnDestroy {
   readonly formatDuration = formatDuration;
   readonly formatResolution = formatResolution;
+  readonly episodeLabel = episodeLabel;
 
   readonly preview = inject(TilePreviewService);
   readonly videoService = inject(VideoService);
+  readonly progress = inject(ProgressService);
   private readonly nav = inject(NavigationService);
 
   private readonly mediaRef = viewChild<ElementRef<HTMLElement>>('media');
@@ -57,6 +61,14 @@ export class TilePreviewComponent implements OnDestroy {
     return { width, left, top };
   });
 
+  /** Watched share of the previewed video in percent (0 = not started). */
+  readonly watchedPercent = computed(() => {
+    const video = this.preview.video();
+    const saved = video && this.progress.positions()[video.key];
+    if (!saved) return 0;
+    return saved.completed ? 100 : Math.min(100, saved.position / (durationSeconds(video.duration) || Infinity) * 100);
+  });
+
   private player?: Player;
 
   constructor() {
@@ -72,8 +84,11 @@ export class TilePreviewComponent implements OnDestroy {
 
     // every preview starts with the video, not the info
     effect(() => {
-      this.preview.video();
-      untracked(() => this.infoOpen.set(false));
+      const video = this.preview.video();
+      untracked(() => {
+        this.infoOpen.set(false);
+        if (video) this.progress.load([video.key]);
+      });
     });
   }
 

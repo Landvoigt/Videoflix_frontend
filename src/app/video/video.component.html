@@ -7,7 +7,7 @@
   }
   <span class="tile-caption">
     @if (video.series) {
-      <span class="tile-episode">S{{ video.season_number }}:E{{ video.episode_number }}</span>
+      <span class="tile-episode">{{ episodeLabel(video) }}</span>
     }
     <span class="tile-title">{{ video.title }}</span>
   </span>

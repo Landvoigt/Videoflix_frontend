@@ -68,10 +68,10 @@
 }
 
 .continue-card {
+  position: relative;
   flex: 0 0 16rem;
   min-width: 0; // long titles are cut off instead of widening the card
   scroll-snap-align: start;
-  text-align: left;
   color: rgba(240, 248, 255, 0.92);
 
   &:hover .continue-card-image {
@@ -85,6 +85,50 @@
       opacity: 1;
     }
   }
+
+  &:hover .continue-card-remove {
+    opacity: 1;
+  }
+}
+
+.continue-card-open {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+// appears on hover or keyboard focus; always there on touch screens
+.continue-card-remove {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid rgba(240, 248, 255, 0.7);
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: rgba(240, 248, 255, 0.95);
+  opacity: 0;
+
+  &:hover {
+    border-color: #aa42f0;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.continue-card-episode {
+  font-size: 0.8rem;
+  color: rgba(240, 248, 255, 0.6);
 }
 
 .continue-card-image {

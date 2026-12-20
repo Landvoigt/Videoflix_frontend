@@ -16,7 +16,7 @@ export class ErrorPageComponent {
   /** Back to main page if a profile is active, else landing page. */
   relocate() {
     if (this.profileService.profileSelected) {
-      this.navService.main();
+      this.navService.dashboard();
     } else {
       this.navService.welcome();
     }

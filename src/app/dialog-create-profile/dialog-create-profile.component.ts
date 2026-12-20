@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
@@ -15,7 +15,7 @@ import * as Models from '../models';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dialog-create-profile.component.scss'
 })
-export class DialogCreateProfileComponent implements OnInit {
+export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
   @Input() isEdit: boolean = false;
   @Input() currentProfileId: number | null = null;
 
@@ -26,13 +26,24 @@ export class DialogCreateProfileComponent implements OnInit {
 
   selectedImage: string | null = null;
   selectedImageIndex: number | null = null;
+  languages = [...Models.ProfileLanguages];
+
   loading: boolean = false;
-  loadingBtn: 'add' | 'edit' | 'delete' = 'add';
+  /** Asking whether the profile should really be deleted. */
+  confirmDelete: boolean = false;
+  /** Name as stored (the input may have been changed). */
+  savedName: string = '';
+
+  @ViewChild('nameInput') nameInput?: ElementRef<HTMLInputElement>;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
   private readonly profileService = inject(ProfileService);
+
+  get valid(): boolean {
+    return this.selectedImage !== null && this.profile.name.trim().length > 2;
+  }
 
   /** Loads profile when editing. */
   ngOnInit(): void {
@@ -41,12 +52,21 @@ export class DialogCreateProfileComponent implements OnInit {
     this.rest.getProfile(this.currentProfileId).subscribe({
       next: (data) => {
         this.profile = data;
+        this.savedName = data.name;
+        if (!this.languages.some(({ code }) => code === data.language)) {
+          this.languages.push({ code: data.language, label: data.language });
+        }
         this.selectedImageIndex = this.profile.avatar_id;
         this.selectedImage = this.profileImages[this.selectedImageIndex];
         this.cdr.detectChanges();
       },
       error: (err) => this.error.handleError(err)
     });
+  }
+
+  /** Focuses the name (not on touch screens, where the keyboard would cover the dialog). */
+  ngAfterViewInit(): void {
+    if (window.matchMedia('(hover: hover)').matches) this.nameInput?.nativeElement.focus();
   }
 
   /** Selects avatar, or deselects if already selected. */
@@ -62,20 +82,33 @@ export class DialogCreateProfileComponent implements OnInit {
 
   /** Saves profile (create or update). */
   createOrEdit() {
-    this.profile.avatar_id = this.selectedImageIndex ?? 0;
-    if (this.isEdit) {
-      const { name, avatar_id } = this.profile;
-      this.run('edit', this.rest.updateProfile(this.profile.id!, { name: name.trim(), avatar_id }));
-    } else {
-      const { name, avatar_id, language } = this.profile;
-      this.run('add', this.rest.addProfile({ name: name.trim(), avatar_id, language }));
-    }
+    if (!this.valid || this.loading) return;
+    const payload = { name: this.profile.name.trim(), avatar_id: this.selectedImageIndex ?? 0, language: this.profile.language };
+    this.run(this.isEdit ? this.rest.updateProfile(this.profile.id!, payload) : this.rest.addProfile(payload));
+  }
+
+  /** Asks before deleting. */
+  askDelete() {
+    this.confirmDelete = true;
+  }
+
+  /** Back to the form. */
+  cancelDelete() {
+    this.confirmDelete = false;
   }
 
   /** Deletes profile. */
   delete() {
     const id = this.profile.id!;
-    this.run('delete', this.rest.deleteProfile(id), () => this.profileService.onProfileDeleted(id));
+    this.run(this.rest.deleteProfile(id), () => this.profileService.onProfileDeleted(id));
+  }
+
+  /** Escape: back to the form or close. */
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.loading) return;
+    if (this.confirmDelete) this.cancelDelete();
+    else this.close();
   }
 
   /** Closes dialog without saving. */
@@ -83,10 +116,9 @@ export class DialogCreateProfileComponent implements OnInit {
     this.closeDialog.emit();
   }
 
-  /** Runs request with loading state on given button, closes dialog on success. */
-  private run(button: 'add' | 'edit' | 'delete', request: Observable<unknown>, onSuccess?: () => void): void {
+  /** Runs request with loading state, closes dialog on success. */
+  private run(request: Observable<unknown>, onSuccess?: () => void): void {
     this.loading = true;
-    this.loadingBtn = button;
     this.cdr.detectChanges();
 
     request

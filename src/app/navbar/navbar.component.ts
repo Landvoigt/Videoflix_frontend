@@ -1,55 +1,46 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Subscription } from 'rxjs';
-import { NavigationService } from '../services/navigation.service';
+import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../services/profile.service';
 import { AuthService } from '../services/auth.service';
-import { StorageService } from '../services/storage.service';
 
 import * as Models from '../models';
 
-export type MainPage = 'dashboard' | 'films' | 'series' | 'watchlist';
-
-/** Sections of the main page, in navbar order. */
-export const MAIN_PAGES: { key: MainPage; label: string }[] = [
-  { key: 'dashboard', label: 'Dashboard' },
-  { key: 'films', label: 'Films' },
-  { key: 'series', label: 'Series' },
-  { key: 'watchlist', label: 'Watchlist' },
-];
-
 @Component({
   selector: 'navbar',
-  imports: [CommonModule],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './navbar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() closeMenu: boolean = false;
-  @Input() currentPage: MainPage | null = null;
-  @Output() pageChanged = new EventEmitter<MainPage>();
-
-  readonly pages = MAIN_PAGES;
+export class NavbarComponent implements OnInit {
+  readonly sections = [
+    { path: '/dashboard', label: 'Dashboard' },
+    { path: '/films', label: 'Films' },
+    { path: '/series', label: 'Series' },
+    { path: '/watchlist', label: 'Watchlist' },
+  ];
   readonly DEFAULT_AVATAR: string = '/assets/svg/default_avatar.svg';
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly profileService = inject(ProfileService);
+  readonly authService = inject(AuthService);
 
   /** False until the session was checked; until then neither app menu nor login links are shown. */
   readonly sessionKnown = signal(false);
   readonly loggedIn = computed(() => !!this.authService.accessToken());
+  readonly profile = toSignal(this.profileService.currentProfile$, { initialValue: null });
 
-  userMenuOpen: boolean = false;
-  mobileMenuOpen: boolean = false;
+  /** Avatar of current profile or default. */
+  readonly avatar = computed(() => {
+    const avatarId = this.profile()?.avatar_id;
+    return (avatarId != null && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
+  });
 
-  currentProfile: Models.Profile | null = null;
-  private profileSub?: Subscription;
+  readonly userMenuOpen = signal(false);
+  readonly mobileMenuOpen = signal(false);
 
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly storage = inject(StorageService);
-  readonly authService = inject(AuthService);
-  readonly navService = inject(NavigationService);
-  readonly profileService = inject(ProfileService);
-
-  /** Tracks current profile; on public pages and after a reload also restores session and profile. */
+  /** On public pages and after a reload: restores session and profile. */
   ngOnInit(): void {
     this.authService.ensureSession().subscribe((loggedIn) => {
       this.sessionKnown.set(true);
@@ -57,77 +48,27 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
         this.profileService.restoreProfile().subscribe({ error: () => { } });
       }
     });
-
-    this.profileSub = this.profileService.currentProfile$.subscribe((profile: Models.Profile | null) => {
-      this.currentProfile = profile;
-      this.cdr.detectChanges();
-    });
-  }
-
-  /** Parent pulses `closeMenu` to close all menus. */
-  ngOnChanges() {
-    if (this.closeMenu) {
-      this.closeUserMenu();
-      this.closeMobileMenu();
-    }
-  }
-
-  /** Logo: dashboard, or landing page for guests. */
-  goHome() {
-    if (this.loggedIn()) {
-      this.changePage('dashboard');
-    } else {
-      this.navService.welcome();
-    }
   }
 
   toggleUserMenu() {
-    this.userMenuOpen = !this.userMenuOpen;
-  }
-
-  closeUserMenu() {
-    this.userMenuOpen = false;
+    this.userMenuOpen.update((open) => !open);
+    this.mobileMenuOpen.set(false);
   }
 
   toggleMobileMenu() {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
+    this.mobileMenuOpen.update((open) => !open);
+    this.userMenuOpen.set(false);
   }
 
-  closeMobileMenu() {
-    this.mobileMenuOpen = false;
+  @HostListener('document:keydown.escape')
+  closeMenus() {
+    this.userMenuOpen.set(false);
+    this.mobileMenuOpen.set(false);
   }
 
-  /** Switches main page section, remembers it. */
-  changePage(page: MainPage) {
-    this.closeUserMenu();
-    this.closeMobileMenu();
-    this.navService.main();
-    this.currentPage = page;
-    this.pageChanged.emit(page);
-    this.storage.set('currentPage', page);
-  }
-
-  /** True if section is active. */
-  activePage(page: MainPage): boolean {
-    return this.currentPage === page;
-  }
-
-  goToProfiles() {
-    this.navService.profiles();
-  }
-
-  goToAccount() {
-    this.closeUserMenu();
-    this.navService.account();
-  }
-
-  /** Avatar of current profile or default. */
-  getProfileImage(): string {
-    const avatarId = this.currentProfile?.avatar_id;
-    return (avatarId != null && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
-  }
-
-  ngOnDestroy(): void {
-    this.profileSub?.unsubscribe();
+  /** A click anywhere else closes the menus. */
+  @HostListener('document:click', ['$event.target'])
+  onDocumentClick(target: EventTarget | null) {
+    if (target instanceof Node && !this.host.nativeElement.contains(target)) this.closeMenus();
   }
 }

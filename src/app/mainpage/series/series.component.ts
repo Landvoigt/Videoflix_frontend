@@ -1,17 +1,17 @@
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
 import { forkJoin, of, catchError } from 'rxjs';
-import { RestService } from '../../services/rest.service';
+import { SeriesCardComponent } from '../../series-card/series-card.component';
+import { EmptyStateComponent } from '../../empty-state/empty-state.component';
 import { ErrorService } from '../../services/error.service';
-import { NavigationService } from '../../services/navigation.service';
 import { VideoService } from '../../services/video.service';
 import { CatalogSection, groupByCategory } from '../../utils/catalog';
 
 import * as Interfaces from '../../interfaces';
 
-/** Series, "Trending" (no category) first, then one section per category; a click opens the series page. */
+/** Series, "Trending" (no category) first, then one section per category. */
 @Component({
   selector: 'app-series',
-  imports: [],
+  imports: [SeriesCardComponent, EmptyStateComponent],
   templateUrl: './series.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './series.component.scss'
@@ -19,16 +19,21 @@ import * as Interfaces from '../../interfaces';
 export class SeriesComponent implements OnInit {
   readonly sections = signal<CatalogSection<Interfaces.Series>[]>([]);
   readonly loading = signal(true);
+  readonly failed = signal(false);
 
-  private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
   private readonly videoService = inject(VideoService);
-  readonly nav = inject(NavigationService);
+
+  ngOnInit(): void {
+    this.load();
+  }
 
   /** Loads series and categories, groups them. */
-  ngOnInit(): void {
+  load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
     forkJoin({
-      series: this.rest.getSeries(),
+      series: this.videoService.getSeries(),
       categories: this.videoService.getCategories().pipe(catchError(() => of([]))),
     }).subscribe({
       next: ({ series, categories }) => {
@@ -37,15 +42,9 @@ export class SeriesComponent implements OnInit {
       },
       error: (err) => {
         this.error.handleError(err);
+        this.failed.set(true);
         this.loading.set(false);
       }
     });
-  }
-
-  /** "2 seasons · 14 episodes". */
-  counts(series: Interfaces.Series): string {
-    const seasons = `${series.season_count} ${series.season_count === 1 ? 'season' : 'seasons'}`;
-    const episodes = `${series.episode_count} ${series.episode_count === 1 ? 'episode' : 'episodes'}`;
-    return `${seasons} · ${episodes}`;
   }
 }

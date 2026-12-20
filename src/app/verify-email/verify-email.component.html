@@ -12,15 +12,15 @@
         @if (loading) {
             <div class="flex justify-center"><div class="spinner"></div></div>
         } @else {
-        <p class="text-base font-semibold text-accentColor sm:text-xl md:text-2xl lg:text-3xl">{{ success ? 'Email confirmed!' : 'Confirmation failed' }}</p>
+        <p class="text-base font-semibold text-accentText sm:text-xl md:text-2xl lg:text-3xl">{{ success ? 'Email confirmed!' : 'Confirmation failed' }}</p>
         <p class="mt-6 text-md leading-8 text-textColorSecondary sm:text-md md:text-lg lg:text-xl">
             {{ message }}
         </p>
         <div class="mt-10 flex items-center justify-center gap-x-6">
-            <a (click)="navService.login()" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
+            <a routerLink="/login" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
             text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-xs 
             hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 
-            focus-visible:outline-accentColor cursor-pointer">{{ success ? 'Log in' : 'Back to Login' }}</a>
+            focus-visible:outline-accentText cursor-pointer">{{ success ? 'Log in' : 'Back to Login' }}</a>
         </div>
     }
     </div>

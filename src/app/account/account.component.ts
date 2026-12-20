@@ -46,7 +46,6 @@ export class AccountComponent implements OnInit {
   loading: boolean = true;
   saving: Section | null = null;
   confirmDelete: boolean = false;
-  closeMenu: boolean = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly rest = inject(RestService);
@@ -116,12 +115,6 @@ export class AccountComponent implements OnInit {
     this.run('delete', this.auth.deleteAccount(password!), () => {
       this.alert.showAlert('Your account has been deleted.', 'success');
     });
-  }
-
-  /** Pulses `closeMenu` so the navbar closes its menus. */
-  closeUserMenu() {
-    this.closeMenu = true;
-    setTimeout(() => this.render(() => this.closeMenu = false), 10);
   }
 
   /** Shows account data in the form, keeps it for the session. */

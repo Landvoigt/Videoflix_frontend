@@ -3,7 +3,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { finalize } from 'rxjs';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
-import { NavigationService } from '../services/navigation.service';
 import { AlertService } from '../services/alert.service';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
@@ -28,13 +27,11 @@ export class ContactComponent {
   });
 
   loading: boolean = false;
-  closeMenu: boolean = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly rest = inject(RestService);
   private readonly error = inject(ErrorService);
   private readonly alert = inject(AlertService);
-  readonly navService = inject(NavigationService);
 
   get firstNameFormField() {
     return this.contactForm.get('firstName');
@@ -50,15 +47,6 @@ export class ContactComponent {
 
   get messageFormField() {
     return this.contactForm.get('message');
-  }
-
-  /** Pulses `closeMenu` so the navbar closes its menus. */
-  closeUserMenu() {
-    this.closeMenu = true;
-    setTimeout(() => {
-      this.closeMenu = false;
-      this.cdr.detectChanges();
-    }, 10);
   }
 
   /** Sends contact form. */

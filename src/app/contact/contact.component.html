@@ -1,5 +1,5 @@
-<navbar [closeMenu]="closeMenu"></navbar>
-<div animate.enter="fade-in" (click)="closeUserMenu()" class="bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8"
+<navbar></navbar>
+<div animate.enter="fade-in" class="bg-linear-to-r from-default-from to-default-to px-6 py-12 lg:px-8"
   style="height: calc(100% - 66px);">
   <div class="absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]"
     aria-hidden="true">
@@ -107,22 +107,6 @@
                   }
                 </div>
               </div>
-              <!-- <div class="flex gap-x-4 sm:col-span-2">
-              <div class="flex h-6 items-center">
-                <button type="button"
-                  class="flex w-8 flex-none cursor-pointer rounded-full bg-gray-200 p-px ring-1 ring-inset ring-textColorPrimary/5 transition-colors duration-200 ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                  role="switch" aria-checked="false" aria-labelledby="switch-1-label">
-                  <span class="sr-only">Agree to policies</span>
-                  <span aria-hidden="true"
-                  class="h-4 w-4 translate-x-0 transform rounded-full bg-white shadow-xs ring-1 ring-textColorPrimary/5 transition duration-200 ease-in-out"></span>
-                </button>
-              </div>
-              <label class="text-sm md:text-md leading-6 text-textColorSecondary" id="switch-1-label">
-                By selecting this, you agree to our
-                <a (click)="navService.imprint()"
-                class="font-semibold text-accentColor hover:text-accentColorHover cursor-pointer">privacy&nbsp;policy</a>.
-              </label>
-            </div> -->
           </div>
           <div class="mt-20">
             <button type="submit" [disabled]="contactForm.invalid || loading"

@@ -14,7 +14,8 @@ import * as Interfaces from '../interfaces';
 })
 export class AlertBoxComponent implements OnInit, OnDestroy {
   message: string = '';
-  type: 'success' | 'error' | 'info' | 'warning' = 'info';
+  type: Interfaces.Alert['type'] = 'info';
+  action?: Interfaces.AlertAction;
 
   private alertSub?: Subscription;
 
@@ -26,6 +27,7 @@ export class AlertBoxComponent implements OnInit, OnDestroy {
     this.alertSub = this.alert.getAlert().subscribe((alert: Interfaces.Alert | null) => {
       this.message = alert?.message ?? '';
       this.type = alert?.type ?? 'info';
+      this.action = alert?.action;
       this.cdr.detectChanges();
     });
   }
@@ -33,6 +35,13 @@ export class AlertBoxComponent implements OnInit, OnDestroy {
   /** Hides alert. */
   close() {
     this.alert.clearAlert();
+  }
+
+  /** Runs the action of the alert (e.g. undo) and hides it. */
+  runAction() {
+    const action = this.action;
+    this.close();
+    action?.run();
   }
 
   /** Stops alert listener. */

@@ -1,6 +1,6 @@
 @if (message) {
   <div animate.enter="fade-in-alert" animate.leave="fade-out-alert">
-    <div class="alert-box" [ngClass]="type">
+    <div class="alert-box" [ngClass]="type" [attr.role]="type === 'error' ? 'alert' : 'status'">
       <div class="alert-wrapper">
         @switch (type) {
           @case ('error') {
@@ -26,7 +26,10 @@
                 }
               }
               <div class="alert-text">{{ message }}</div>
-              <button (click)="close()" class="alert-close">
+              @if (action) {
+                <button type="button" (click)="runAction()" class="alert-action">{{ action.label }}</button>
+              }
+              <button type="button" (click)="close()" class="alert-close" aria-label="Close">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                   stroke="currentColor" class="size-5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
