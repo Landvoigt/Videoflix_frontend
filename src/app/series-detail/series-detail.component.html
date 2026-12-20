@@ -64,8 +64,8 @@
               }
             </button>
             <div class="episode-body">
-              <div class="episode-head">
-                <span class="episode-title">{{ episode.episode_number }}. {{ episode.title }}</span>
+              <span class="episode-title">{{ episode.episode_number }}. {{ episode.title }}</span>
+              <div class="episode-meta">
                 @if (progress.isWatched(episode.key)) { <span class="episode-watched">✓ Watched</span> }
                 @if (episode.duration) { <span class="episode-duration">{{ formatDuration(episode.duration) }}</span> }
               </div>

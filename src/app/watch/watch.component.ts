@@ -10,6 +10,7 @@ import { AlertService } from '../services/alert.service';
 import { NavigationService } from '../services/navigation.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
+import { VolumeService } from '../services/volume.service';
 import { pageTitle } from '../services/title.strategy';
 import { episodeAfter, episodeLabel } from '../utils/episodes';
 import { formatDuration, formatResolution } from '../utils/format';
@@ -74,6 +75,7 @@ export class WatchComponent implements OnInit, OnDestroy {
   private readonly alert = inject(AlertService);
   private readonly profileService = inject(ProfileService);
   private readonly progress = inject(ProgressService);
+  private readonly volume = inject(VolumeService);
   private readonly nav = inject(NavigationService);
 
   /** Loads the video of the address; also when it changes to the next episode. */
@@ -172,6 +174,7 @@ export class WatchComponent implements OnInit, OnDestroy {
 
   private createPlayer(source: { src: string; type: string }): Player {
     const player = this.newPlayer(source);
+    this.volume.connect(player);
     player.ready(() => player.el().querySelector<HTMLElement>('.vjs-tech')?.focus({ preventScroll: true }));
     player.on('timeupdate', () => this.saveProgress());
     player.on('pause', () => {

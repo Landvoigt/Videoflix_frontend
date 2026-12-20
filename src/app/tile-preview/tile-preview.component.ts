@@ -3,6 +3,7 @@ import videojs from 'video.js';
 import { TilePreviewService } from '../services/tile-preview.service';
 import { VideoService } from '../services/video.service';
 import { ProgressService } from '../services/progress.service';
+import { VolumeService } from '../services/volume.service';
 import { NavigationService } from '../services/navigation.service';
 import { episodeLabel } from '../utils/episodes';
 import { formatDuration, formatResolution } from '../utils/format';
@@ -33,6 +34,7 @@ export class TilePreviewComponent implements OnDestroy {
   readonly videoService = inject(VideoService);
   readonly progress = inject(ProgressService);
   private readonly nav = inject(NavigationService);
+  private readonly volume = inject(VolumeService);
 
   private readonly mediaRef = viewChild<ElementRef<HTMLElement>>('media');
 
@@ -101,7 +103,7 @@ export class TilePreviewComponent implements OnDestroy {
     // the icon mirrors the player (see mirrorState); video.js queues the call until its tech is ready
     const mute = !this.muted();
     this.wantsSound = !mute;
-    if (!mute && (player.volume() ?? 0) < 0.05) player.volume(0.5);
+    if (!mute) player.volume(this.previewVolume);
     player.muted(mute);
   }
 
@@ -140,13 +142,18 @@ export class TilePreviewComponent implements OnDestroy {
   /** Plays with sound if the user wants it; if the browser refuses that, plays muted. */
   private startPlayback(player: Player): void {
     if (this.infoOpen()) return; // info was opened while loading; toggling back starts it
-    if (!player.muted()) player.volume(0.5);
+    if (!player.muted()) player.volume(this.previewVolume);
     const attempt = player.play();
     attempt?.catch(() => {
       if (player.isDisposed() || player.muted()) return;
       player.muted(true);
       player.play()?.catch(() => { });
     });
+  }
+
+  /** Previews are half as loud as the chosen volume. */
+  private get previewVolume(): number {
+    return this.volume.level / 2;
   }
 
   private disposePlayer(): void {

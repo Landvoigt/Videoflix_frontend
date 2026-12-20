@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Profile } from '../models';
 import { ProfileService } from '../services/profile.service';
+import { VolumeService } from '../services/volume.service';
 import { WatchComponent } from './watch.component';
 
 const API = environment.API_BASE_URL;
@@ -23,7 +24,12 @@ class FakePlayer {
     readonly dispose = vi.fn();
     on(event: string, handler: () => void) { this.handlers[event] = handler; }
     one(event: string, handler: () => void) { this.on(event, handler); }
-    ready() { }
+    level = 1;
+    isMuted = false;
+    ready(handler: () => void) { handler(); }
+    el() { return document.createElement('div'); }
+    volume(value?: number) { return value === undefined ? this.level : this.level = value; }
+    muted(value?: boolean) { return value === undefined ? this.isMuted : this.isMuted = value; }
     readyState() { return 1; }
     pause() { this.isPaused = true; }
     paused() { return this.isPaused; }
@@ -95,6 +101,24 @@ describe('WatchComponent', () => {
         http.expectOne(`${API}/videos/e2/`).flush(episode(2));
         expect(player.src).toHaveBeenCalledWith(expect.objectContaining({ src: '/e2.m3u8' }));
         expect(component.nextEpisode()).toBeNull();
+    });
+
+    it('keeps the chosen volume for the next player', () => {
+        player.level = 0.5;
+        player.handlers['volumechange']();
+        const next = new FakePlayer();
+        TestBed.inject(VolumeService).connect(next as never);
+        expect([next.level, next.isMuted]).toEqual([0.5, false]);
+    });
+
+    it('treats volume 0 as muted and remembers the volume before', () => {
+        player.level = 0.3;
+        player.handlers['volumechange']();
+        player.level = 0;
+        player.handlers['volumechange']();
+        const next = new FakePlayer();
+        TestBed.inject(VolumeService).connect(next as never);
+        expect([next.level, next.isMuted]).toEqual([0.3, true]);
     });
 
     it('stays when the countdown is cancelled', () => {

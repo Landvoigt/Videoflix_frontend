@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, HostList
 import { NavigationService } from '../services/navigation.service';
 import { TilePreviewService } from '../services/tile-preview.service';
 import { VideoService } from '../services/video.service';
+import { VolumeService } from '../services/volume.service';
 import { formatResolution } from '../utils/format';
 import { HeroPlayer } from './hero-player';
 
@@ -22,12 +23,10 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   readonly formatResolution = formatResolution;
   readonly player = signal<HeroPlayer | null>(null);
 
-  private inView: boolean = true;
-  private viewObserver?: IntersectionObserver;
-
   readonly videoService = inject(VideoService);
   private readonly nav = inject(NavigationService);
   private readonly tilePreview = inject(TilePreviewService);
+  private readonly volume = inject(VolumeService);
 
   constructor() {
     // a tile preview takes over the sound
@@ -37,19 +36,13 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    const element = this.videoElement.nativeElement;
-    this.viewObserver = new IntersectionObserver(([entry]) => {
-      this.inView = entry.isIntersecting;
-      this.updateVisibility();
-    }, { threshold: 0.2 });
-    this.viewObserver.observe(element);
-    this.player.set(new HeroPlayer(element, this.video.hls_url));
+    this.player.set(new HeroPlayer(this.videoElement.nativeElement, this.video.hls_url, this.volume.level));
   }
 
-  /** Scrolled away or other tab: nobody sees the preview. */
+  /** Other tab: the preview pauses. It goes on while the page is scrolled. */
   @HostListener('document:visibilitychange')
-  updateVisibility(): void {
-    this.player()?.setVisible(this.inView && !document.hidden);
+  onVisibilityChange(): void {
+    this.player()?.setVisible(!document.hidden);
   }
 
   play(): void {
@@ -57,7 +50,6 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.viewObserver?.disconnect();
     this.player()?.dispose();
     this.player.set(null);
   }

@@ -10,8 +10,12 @@ const START_DELAY = 2500;
 const PLAY_DURATION = 60000;
 /** Pause between two runs (ms). */
 const REPLAY_DELAY = 60000;
-/** Volume at the start of a run, and after the user turned the sound on. */
-const START_VOLUME = 0.4;
+/** The preview stays in the background: this share of the volume chosen in the player. */
+const VOLUME_SHARE = 0.35;
+/** Every run starts almost silent: this share of the preview's own volume. */
+const START_SHARE = 0.1;
+/** Time until the sound has faded in (s). */
+const FADE_IN = 12;
 
 /** Plays the big preview on the dashboard: a minute with sound fading in, then a minute pause, and so on. */
 export class HeroPlayer {
@@ -22,7 +26,7 @@ export class HeroPlayer {
 
   private readonly player: Player;
   private mutedByUser: boolean = false;
-  /** Somebody can see the preview (in view, tab in front). */
+  /** The tab is in front. */
   private visible: boolean = true;
   /** Pausing between two runs. */
   private pausing: boolean = false;
@@ -31,7 +35,12 @@ export class HeroPlayer {
   private stopFade: () => void = () => { };
   private stopSoundFade: () => void = () => { };
 
-  constructor(element: HTMLVideoElement, src: string) {
+  /** What the sound fades in to. */
+  private readonly fullVolume: number;
+
+  /** `chosenVolume`: volume the user chose in the player (0 to 1). */
+  constructor(element: HTMLVideoElement, src: string, chosenVolume: number) {
+    this.fullVolume = VOLUME_SHARE * chosenVolume;
     this.player = videojs(element, {
       controls: false,
       preload: 'auto',
@@ -50,7 +59,9 @@ export class HeroPlayer {
   toggleMute(): void {
     this.mutedByUser = !this.muted();
     this.player.muted(this.mutedByUser);
-    if (!this.mutedByUser) this.player.volume(START_VOLUME);
+    if (this.mutedByUser) return;
+    if (!this.pausing) this.stopFade();
+    this.player.volume(this.fullVolume);
   }
 
   /** Quickly fades the sound out (while a tile preview is open). */
@@ -59,7 +70,7 @@ export class HeroPlayer {
     this.stopSoundFade = fade(this.volume, 0, 10, 10, (volume) => this.player.volume(volume), () => this.player.muted(true));
   }
 
-  /** Stops the preview while nobody can see it, goes on afterwards. */
+  /** Stops the preview while the tab is in the background, goes on afterwards. */
   setVisible(visible: boolean): void {
     if (visible === this.visible) return;
     this.visible = visible;
@@ -78,6 +89,10 @@ export class HeroPlayer {
     this.clearTimers();
     this.stopSoundFade();
     this.player.dispose();
+  }
+
+  private get startVolume(): number {
+    return START_SHARE * this.fullVolume;
   }
 
   private get volume(): number {
@@ -140,7 +155,7 @@ export class HeroPlayer {
 
   private async playWithSound(): Promise<void> {
     this.player.muted(false);
-    this.player.volume(START_VOLUME);
+    this.player.volume(this.startVolume);
     try {
       await this.player.play();
     } catch {
@@ -149,7 +164,7 @@ export class HeroPlayer {
     }
     if (this.player.isDisposed() || this.player.paused()) return; // left or stopped meanwhile
     this.stopFade();
-    this.stopFade = fade(START_VOLUME, 1, 12, 1000, (volume) => this.player.volume(volume));
+    this.stopFade = fade(this.startVolume, this.fullVolume, FADE_IN * 4, 250, (volume) => this.player.volume(volume));
   }
 
   private playMuted(): void {

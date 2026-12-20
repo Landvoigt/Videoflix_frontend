@@ -212,37 +212,43 @@
   transition: opacity 150ms ease;
 }
 
+// title and description on the left, "watched" and duration centred on the right, next to the button
 .episode-body {
   flex: 1;
   min-width: 0;
-}
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.5rem;
 
-.episode-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-
-  // title on its own line, "watched" and duration below
+  // below the title
   @media (max-width: 639px) {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0 0.75rem;
+    grid-template-columns: 1fr;
   }
 }
 
 .episode-title {
-  flex: 1;
   min-width: 0;
   font-weight: 600;
+}
+
+.episode-meta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
 
   @media (max-width: 639px) {
-    flex-basis: 100%;
+    grid-column: 1;
+    grid-row: auto;
+    gap: 0.75rem;
   }
 }
 
 .episode-watched {
-  flex-shrink: 0;
-  font-size: 0.85rem;
   color: #c084fc;
 }
 
@@ -262,9 +268,13 @@
 }
 
 .episode-duration {
-  flex-shrink: 0;
   color: rgba(240, 248, 255, 0.6);
-  font-size: 0.9rem;
+
+  // same width in every row, so the columns line up
+  @media (min-width: 640px) {
+    min-width: 3.5rem;
+    text-align: right;
+  }
 }
 
 .episode-description {
