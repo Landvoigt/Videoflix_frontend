@@ -7,14 +7,14 @@ import { AlertService } from '../services/alert.service';
 import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
 import { EmailRegex } from '../utils/regex';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 import * as Interfaces from '../interfaces';
 
 /** Asks for an email address to send a link to: new password, or (route data `verification`) confirm the email. */
 @Component({
   selector: 'app-send-mail',
-  imports: [ReactiveFormsModule, BackgroundGlowComponent],
+  imports: [ReactiveFormsModule, MazeBackgroundComponent],
   templateUrl: './send-mail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })

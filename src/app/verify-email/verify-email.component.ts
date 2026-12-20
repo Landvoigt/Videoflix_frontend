@@ -2,12 +2,12 @@ import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject }
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 /** Target of the link in the verification email: `/verify-email?uid=…&token=…`. */
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink, BackgroundGlowComponent],
+  imports: [RouterLink, MazeBackgroundComponent],
   templateUrl: './verify-email.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })

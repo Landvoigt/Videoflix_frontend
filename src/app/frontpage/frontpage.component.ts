@@ -1,12 +1,11 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { LogoComponent } from '../logo/logo.component';
 import { AuthService } from '../services/auth.service';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 @Component({
   selector: 'app-frontpage',
-  imports: [RouterLink, CommonModule, LogoComponent],
+  imports: [RouterLink, MazeBackgroundComponent],
   templateUrl: './frontpage.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './frontpage.component.scss'

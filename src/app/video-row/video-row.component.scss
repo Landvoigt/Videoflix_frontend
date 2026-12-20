@@ -33,9 +33,9 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 2.5rem;
-  // room above and below, so focus rings are not cut off
-  margin: -0.5rem 0;
-  padding: 0.5rem 2.5rem;
+  // room above and below, so focus rings and the hover glow are not cut off
+  margin: -1.25rem 0;
+  padding: 1.25rem 2.5rem;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -57,7 +57,7 @@
 
   @media (max-width: 639px) {
     scroll-padding: 0 1rem;
-    padding: 0.5rem 1rem;
+    padding: 1.25rem 1rem;
   }
 }
 

@@ -19,7 +19,7 @@ import * as Interfaces from '../interfaces';
 })
 export class AuthService {
   /** Name of the lock that lets only one browser tab refresh at a time. */
-  private readonly REFRESH_LOCK: string = 'videoflix-refresh';
+  private readonly REFRESH_LOCK: string = 'liamov-refresh';
 
   readonly accessToken = signal<string | null>(null);
   readonly user = signal<Interfaces.User | null>(null);

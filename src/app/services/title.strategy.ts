@@ -2,9 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
-const APP_NAME = 'Videoflix';
+const APP_NAME = 'Liamov';
 
-/** "Films · Videoflix" */
+/** "Films · Liamov" */
 export function pageTitle(title?: string): string {
   return title ? `${title} · ${APP_NAME}` : APP_NAME;
 }

@@ -6,13 +6,13 @@ import { NavigationService } from '../services/navigation.service';
 import { ErrorService } from '../services/error.service';
 import { ProfileService } from '../services/profile.service';
 import { VideoService } from '../services/video.service';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 import * as Models from '../models';
 
 @Component({
   selector: 'app-profiles',
-  imports: [RouterLink, DialogCreateProfileComponent, BackgroundGlowComponent],
+  imports: [RouterLink, DialogCreateProfileComponent, MazeBackgroundComponent],
   templateUrl: './profiles.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profiles.component.scss'

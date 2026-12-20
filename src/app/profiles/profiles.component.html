@@ -1,11 +1,11 @@
 <main animate.enter="animate-fade-in" [attr.inert]="isDialogOpen ? '' : null"
-  class="flex min-h-screen flex-col items-center justify-center gap-8 bg-linear-to-r from-default-from to-default-to px-4 py-24">
+  class="relative isolate flex min-h-screen flex-col items-center justify-center gap-8 bg-linear-to-r from-default-from to-default-to px-4 py-24">
   <a routerLink="/" class="accent-glow absolute top-8 left-8 z-3 rounded-full px-2 py-2" aria-label="Back">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 md:size-7" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
     </svg>
   </a>
-  <app-background-glow></app-background-glow>
+  <app-maze-background class="blurred"></app-maze-background>
 
   <section class="z-1 flex flex-col items-center gap-8 rounded-[2.5rem] border border-white/12 bg-glass/50 px-6 py-10 shadow-[0_0_140px_rgb(116_0_194/0.4)]
     backdrop-blur-[22px] md:gap-10 md:px-16 md:py-14">
@@ -14,7 +14,7 @@
         @switch (state) {
           @case ('loading') { &nbsp; }
           @case ('failed') { Your profiles could not be loaded }
-          @default { {{ profiles.length ? 'Who’s watching?' : 'Welcome to Videoflix' }} }
+          @default { {{ profiles.length ? 'Who’s watching?' : 'Welcome to Liamov' }} }
         }
       </h1>
       <p class="mt-3 text-textColorSecondary md:text-lg">{{ state === 'ready' ? hint : '&nbsp;' }}</p>

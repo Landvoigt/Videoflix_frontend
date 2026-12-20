@@ -8,14 +8,14 @@ import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
 import { PasswordRegex } from '../utils/regex';
 import { passwordMatchValidator } from '../utils/validators';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 import * as Interfaces from '../interfaces';
 
 /** Target of the link in the reset email: `/reset-password?uid=…&token=…`. */
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, BackgroundGlowComponent],
+  imports: [ReactiveFormsModule, MazeBackgroundComponent],
   templateUrl: './reset-password.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })

@@ -10,13 +10,16 @@
   overflow: hidden;
   border-radius: 0.375rem;
   border: 1px solid rgba(241, 248, 253, 0.15);
-  background: linear-gradient(to right, #000510, #320e4d);
+  // gradient only inside (for missing pictures); the see-through border sits on black, so it never looks purple
+  background: linear-gradient(to right, #000510, #320e4d) padding-box, linear-gradient(black, black) border-box;
   text-align: left;
-  transition: border-color 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 
+  // same purple edge and glow as the glass buttons (e.g. "Add to watchlist")
   &:hover,
   &:focus-visible {
-    border-color: #aa42f0;
+    border-color: rgba(192, 132, 252, 0.9);
+    box-shadow: 0 0 18px rgba(170, 66, 240, 0.5);
   }
 
   &:focus-visible {

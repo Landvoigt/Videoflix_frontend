@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavigationService } from '../services/navigation.service';
 import { ProfileService } from '../services/profile.service';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 @Component({
   selector: 'app-error-page',
-  imports: [BackgroundGlowComponent],
+  imports: [MazeBackgroundComponent],
   templateUrl: './error-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })

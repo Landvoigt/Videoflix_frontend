@@ -5,8 +5,8 @@
     transition-all duration-350 ease-out md:w-[calc(100%-48px)] md:pr-4 md:pl-7"
   [class]="scrolled() ? 'top-3 h-15 max-w-[840px] bg-glass/75' : 'top-3 h-15 max-w-[1080px] bg-glass/60 md:top-4.5 md:h-18'">
   <a [routerLink]="loggedIn() ? '/dashboard' : '/welcome'" (click)="closeMenu()"
-    class="shrink-0 font-logo leading-none text-textColorPrimary transition-all duration-350" [class.max-md:hidden]="search.active()"
-    [class]="scrolled() ? 'text-lg' : 'text-lg md:text-[1.45rem]'">Videoflix</a>
+    class="shrink-0 font-black leading-none tracking-tight text-textColorPrimary transition-all duration-350" [class.max-md:hidden]="search.active()"
+    [class]="scrolled() ? 'text-xl' : 'text-xl md:text-[1.6rem]'" aria-label="Liamov">LIA<span class="bg-linear-135 from-[#c27cfa] to-[#7400c2] bg-clip-text pr-[0.06em] text-transparent drop-shadow-[0_0_12px_rgb(170_66_240/0.55)]"><span class="mx-[0.06em] text-[0.6em]">.</span>MOV</span></a>
 
   @if (loggedIn()) {
     @if (search.active()) {
@@ -38,7 +38,7 @@
       }
       <div class="relative">
         <button type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="user-menu" aria-label="Profile menu"
-          class="flex rounded-full bg-white/25 p-0.5 duration-250 hover:scale-110 hover:accent-glow" [class.accent-glow]="menuOpen()">
+          class="flex rounded-full bg-white/25 p-0.5 hover:accent-glow" [class.accent-glow]="menuOpen()">
           <img class="size-8.5 rounded-full object-cover" [src]="avatar()" alt="">
         </button>
         @if (menuOpen()) {

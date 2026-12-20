@@ -6,13 +6,13 @@ import { ErrorService } from '../services/error.service';
 import { NavigationService } from '../services/navigation.service';
 import { EmailRegex, PasswordRegex, UsernameRegex } from '../utils/regex';
 import { passwordMatchValidator } from '../utils/validators';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, BackgroundGlowComponent],
+  imports: [ReactiveFormsModule, MazeBackgroundComponent],
   templateUrl: './register.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })

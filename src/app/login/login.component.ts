@@ -7,13 +7,13 @@ import { ErrorService } from '../services/error.service';
 import { AlertService } from '../services/alert.service';
 import { AuthService } from '../services/auth.service';
 import { NavigationService } from '../services/navigation.service';
-import { BackgroundGlowComponent } from '../background-glow/background-glow.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-login',
-  imports: [RouterLink, ReactiveFormsModule, BackgroundGlowComponent],
+  imports: [RouterLink, ReactiveFormsModule, MazeBackgroundComponent],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })
