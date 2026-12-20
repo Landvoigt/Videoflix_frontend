@@ -22,7 +22,6 @@ export class NavbarComponent implements OnInit {
     { path: '/series', label: 'Series' },
     { path: '/watchlist', label: 'Watchlist' },
   ];
-  readonly DEFAULT_AVATAR: string = '/assets/svg/default_avatar.svg';
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly profileService = inject(ProfileService);
@@ -37,10 +36,7 @@ export class NavbarComponent implements OnInit {
   readonly profile = toSignal(this.profileService.currentProfile$, { initialValue: null });
 
   /** Avatar of current profile or default. */
-  readonly avatar = computed(() => {
-    const avatarId = this.profile()?.avatar_id;
-    return (avatarId != null && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
-  });
+  readonly avatar = computed(() => Models.profileImage(this.profile()?.avatar_id));
 
   readonly menuOpen = signal(false);
   /** Scrolled down: the bar takes less space. */

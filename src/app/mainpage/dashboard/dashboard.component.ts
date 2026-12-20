@@ -30,8 +30,12 @@ export class DashboardComponent implements OnInit {
   readonly newestFilms = computed(() => newestFirst(this.videoService.films()));
   readonly newestSeries = computed(() => newestFirst(this.videoService.series()));
 
+  /** Nothing to show in the big preview, but there are rows. */
+  readonly onlyRows = computed(() => !this.videoService.loadFailed() && (this.newestSeries().length > 0 || this.progress.continueWatching().length > 0));
+
   /** Picks a random preview, refreshes "continue watching", loads the series. */
   ngOnInit(): void {
+    this.videoService.refreshOldFilms();
     const films = this.videoService.films();
     this.heroFilm = films[Math.floor(Math.random() * films.length)];
     this.progress.refresh();

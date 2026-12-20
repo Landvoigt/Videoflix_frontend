@@ -1,10 +1,10 @@
-import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, HostListener, Input, OnChanges, ViewChild, signal } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, ElementRef, HostListener, Input, OnDestroy, ViewChild, signal } from '@angular/core';
 import { VideoComponent } from '../video/video.component';
 import { SeriesCardComponent } from '../series-card/series-card.component';
 
 import * as Interfaces from '../interfaces';
 
-/** Titled, horizontally scrolling row of video tiles and/or series cards with arrow buttons. */
+/** Titled, horizontally scrolling row with arrow buttons: video tiles, series cards and/or own content. */
 @Component({
   selector: 'app-video-row',
   imports: [VideoComponent, SeriesCardComponent],
@@ -12,7 +12,7 @@ import * as Interfaces from '../interfaces';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './video-row.component.scss'
 })
-export class VideoRowComponent implements AfterViewInit, OnChanges {
+export class VideoRowComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) title!: string;
   @Input() videos: Interfaces.Video[] = [];
   @Input() series: Interfaces.Series[] = [];
@@ -22,13 +22,12 @@ export class VideoRowComponent implements AfterViewInit, OnChanges {
   readonly canScrollLeft = signal(false);
   readonly canScrollRight = signal(false);
 
-  ngAfterViewInit(): void {
-    // after the tiles are rendered
-    setTimeout(() => this.updateArrows());
-  }
+  /** Tells when tiles are added or removed. */
+  private readonly tiles = new MutationObserver(() => this.updateArrows());
 
-  ngOnChanges(): void {
-    setTimeout(() => this.updateArrows());
+  ngAfterViewInit(): void {
+    this.tiles.observe(this.track.nativeElement, { childList: true });
+    this.updateArrows();
   }
 
   /** Scrolls by most of the visible width. */
@@ -40,9 +39,12 @@ export class VideoRowComponent implements AfterViewInit, OnChanges {
   /** Shows arrows only where there is more to see. */
   @HostListener('window:resize')
   updateArrows(): void {
-    const track = this.track?.nativeElement;
-    if (!track) return;
+    const track = this.track.nativeElement;
     this.canScrollLeft.set(track.scrollLeft > 4);
     this.canScrollRight.set(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+  }
+
+  ngOnDestroy(): void {
+    this.tiles.disconnect();
   }
 }

@@ -102,6 +102,10 @@ export class HeroPlayer {
     this.player.ready(mirrorMuted);
     this.player.on('volumechange', mirrorMuted);
     this.player.on('playing', () => this.running.set(!this.pausing));
+    this.player.on('error', () => {
+      this.clearTimers();
+      this.running.set(false); // the picture instead of a black video
+    });
   }
 
   /** Plays for `PLAY_DURATION`. */

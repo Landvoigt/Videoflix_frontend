@@ -5,6 +5,8 @@
   @if (videoService.loadFailed()) {
     <app-empty-state class="block pt-14" heading="The films could not be loaded" text="Please check your connection and try again." action="Try again"
       (actionClick)="videoService.retryFilms()"></app-empty-state>
+  } @else if (onlyRows()) {
+    <div class="h-24"></div> <!-- the rows start below the navbar -->
   } @else {
     <app-empty-state class="block pt-14" heading="Nothing to watch yet" text="New films will show up here as soon as they are available."></app-empty-state>
   }
@@ -12,37 +14,34 @@
 
 <!-- Continue watching -->
 @if (progress.continueWatching().length) {
-  <section animate.enter="animate-fade-in-slow" class="continue-watching">
-    <h2 class="continue-watching-title">Continue watching</h2>
-    <div class="continue-watching-row">
-      @for (item of progress.continueWatching(); track item.video.key) {
-        <div class="continue-card" animate.leave="animate-fade-out">
-          <button type="button" class="continue-card-open" (click)="resume(item)" [attr.aria-label]="'Continue ' + entryTitle(item) + ' ' + entryEpisode(item)">
-            <div class="continue-card-image">
-              @if (item.video.thumbnail_url) {
-                <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
-              }
-              <div class="continue-card-play">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
-              </div>
-              <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
-            </div>
-            <div class="continue-card-text">
-              <span class="truncate">{{ entryTitle(item) }}</span>
-              <span class="continue-card-left">{{ remaining(item) }}</span>
-            </div>
-            @if (entryEpisode(item)) {
-              <div class="continue-card-episode truncate">{{ entryEpisode(item) }}</div>
+  <app-video-row title="Continue watching" animate.enter="animate-fade-in-slow" class="continue-watching">
+    @for (item of progress.continueWatching(); track item.video.key) {
+      <div class="continue-card" animate.leave="animate-fade-out">
+        <button type="button" class="continue-card-open" (click)="resume(item)" [attr.aria-label]="'Continue ' + entryTitle(item) + ' ' + entryEpisode(item)">
+          <div class="continue-card-image">
+            @if (item.video.thumbnail_url) {
+              <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
             }
-          </button>
-          <button type="button" class="continue-card-remove glass-button" (click)="remove(item)"
-            [attr.aria-label]="'Remove ' + entryTitle(item) + ' from continue watching'" title="Remove from continue watching">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
-          </button>
-        </div>
-      }
-    </div>
-  </section>
+            <div class="continue-card-play">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+            </div>
+            <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
+          </div>
+          <div class="continue-card-text">
+            <span class="truncate">{{ entryTitle(item) }}</span>
+            <span class="continue-card-left">{{ remaining(item) }}</span>
+          </div>
+          @if (entryEpisode(item)) {
+            <div class="continue-card-episode truncate">{{ entryEpisode(item) }}</div>
+          }
+        </button>
+        <button type="button" class="continue-card-remove glass-button" (click)="remove(item)"
+          [attr.aria-label]="'Remove ' + entryTitle(item) + ' from continue watching'" title="Remove from continue watching">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+    }
+  </app-video-row>
 }
 
 <!-- Rows -->

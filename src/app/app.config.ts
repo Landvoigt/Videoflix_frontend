@@ -1,9 +1,14 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
-import { TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
+import { NavigationError, TitleStrategy, provideRouter, withInMemoryScrolling, withNavigationErrorHandler } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { AppTitleStrategy } from './services/title.strategy';
 import { authInterceptor } from './interceptors/auth.interceptor';
+
+/** A page that is loaded on demand is missing: there is a new version, so open the address with that one. */
+function reloadAfterRelease({ error, url }: NavigationError): void {
+  if (/dynamically imported module|module script failed/i.test(String((error as Error)?.message))) window.location.assign(url);
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -12,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withInMemoryScrolling({
       anchorScrolling: 'enabled',
       scrollPositionRestoration: 'enabled'
-    })),
+    }), withNavigationErrorHandler(reloadAfterRelease)),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
   ]

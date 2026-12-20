@@ -45,6 +45,7 @@ export class TilePreviewService {
     this.cancelClose();
     clearTimeout(this.openTimeout);
     this.openTimeout = setTimeout(() => {
+      if (!element.isConnected) return; // gone meanwhile, e.g. while typing a search
       const rect = element.getBoundingClientRect();
       this.anchor.set({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
       this.video.set(video);

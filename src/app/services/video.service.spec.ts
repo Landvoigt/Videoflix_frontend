@@ -32,4 +32,26 @@ describe('VideoService', () => {
         late.flush([{ key: 'a' }]);
         expect([...service.watchlistKeys()]).toEqual(['b']);
     });
+
+    it('refreshes old films in the background and keeps them if that fails', () => {
+        const FILMS = `${environment.API_BASE_URL}/videos/`;
+        const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+        service.refreshOldFilms();
+        http.expectNone(FILMS); // nothing loaded yet, or it failed
+        service.fetchFilms();
+        http.expectOne(FILMS).flush([{ key: 'old' }]);
+        service.refreshOldFilms();
+        http.expectNone(FILMS); // still fresh
+
+        now.mockReturnValue(1_000_000 + 2 * 60 * 60 * 1000);
+        service.refreshOldFilms();
+        http.expectOne(FILMS).flush(null, { status: 500, statusText: 'Server Error' });
+        expect(service.films().map(({ key }) => key)).toEqual(['old']);
+        expect(service.loadFailed()).toBe(false);
+
+        service.fetchFilms();
+        http.expectOne(FILMS).flush([{ key: 'new' }]);
+        expect(service.films().map(({ key }) => key)).toEqual(['new']);
+        now.mockRestore();
+    });
 });

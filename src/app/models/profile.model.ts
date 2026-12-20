@@ -22,6 +22,11 @@ export const ProfileImages: string[] = Array.from(
     (_, i) => `/assets/img/profile-images/profile_${i + 1}.webp`
 );
 
+/** Picture of a profile; a neutral one if its number is unknown (e.g. pictures were removed). */
+export function profileImage(avatarId: number | undefined): string {
+    return ProfileImages[avatarId ?? -1] ?? '/assets/svg/default_avatar.svg';
+}
+
 /** Languages to choose from in the profile dialog. */
 export const ProfileLanguages: readonly { code: string; label: string }[] = [
     { code: 'en', label: 'English' },

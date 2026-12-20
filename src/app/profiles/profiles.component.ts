@@ -19,7 +19,7 @@ import * as Models from '../models';
 })
 export class ProfilesComponent implements OnInit, OnDestroy {
   profiles: Models.Profile[] = [];
-  profileImages: string[] = Models.ProfileImages;
+  readonly profileImage = Models.profileImage;
 
   isDialogOpen: boolean = false;
   isEdit: boolean = false;
@@ -97,11 +97,6 @@ export class ProfilesComponent implements OnInit, OnDestroy {
     this.videoService.setAppLoading(true);
     this.videoService.fetchFilms(true);
     this.navService.dashboard();
-  }
-
-  /** Avatar path for id. */
-  getProfileImage(avatarId: number): string {
-    return this.profileImages[avatarId];
   }
 
   ngOnDestroy(): void {

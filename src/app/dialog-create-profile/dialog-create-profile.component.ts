@@ -47,7 +47,7 @@ export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
 
   /** Picture shown in the preview. */
   get picture(): string {
-    return this.profileImages[this.selectedImageIndex];
+    return Models.profileImage(this.selectedImageIndex);
   }
 
   ngOnInit(): void {

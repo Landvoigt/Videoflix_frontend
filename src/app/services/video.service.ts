@@ -19,6 +19,9 @@ export class VideoService {
   /** All films. */
   readonly films = signal<Interfaces.Video[]>([]);
   private filmsLoading: boolean = false;
+  /** The stream links of the films expire after some hours, and new films may have been added. */
+  private readonly MAX_AGE: number = 60 * 60 * 1000;
+  private filmsLoadedAt: number = 0;
 
   /** All series, once loaded by `getSeries`. */
   readonly series = signal<Interfaces.Series[]>([]);
@@ -44,26 +47,38 @@ export class VideoService {
     });
   }
 
-  /** Loads the films once (or the whole catalog again if forced), ends app loading. */
+  /** Loads the films once (or the whole catalog again if forced), ends app loading. Old films are refreshed in the background. */
   fetchFilms(forceReload: boolean = false): void {
-    if (this.filmsLoading) return;
     if (forceReload) this.forgetCatalog();
-    if (this.films().length > 0) {
-      this.setAppLoading(false);
-      return;
-    }
+    if (this.films().length > 0) this.setAppLoading(false);
+    if (this.filmsLoading || !this.filmsOutdated) return;
 
     this.filmsLoading = true;
     this.rest.getVideos().pipe(finalize(() => this.filmsLoading = false)).subscribe({
-      next: (films) => {
-        this.films.set(films);
-        this.finishLoading(false);
-      },
-      error: (err) => {
-        this.error.handleError(err);
-        this.finishLoading(true);
-      }
+      next: (films) => this.showFilms(films),
+      error: (err) => this.films().length ? console.warn('Films could not be refreshed', err) : this.showFailure(err)
     });
+  }
+
+  /** For pages that show films: a new list in the background if theirs is old. Failed or empty lists are not asked for again. */
+  refreshOldFilms(): void {
+    if (this.films().length) this.fetchFilms();
+  }
+
+  private get filmsOutdated(): boolean {
+    return !this.films().length || Date.now() - this.filmsLoadedAt > this.MAX_AGE;
+  }
+
+  private showFilms(films: Interfaces.Video[]): void {
+    if (this.films().length) this.series$ = this.categories$ = null; // as old as the films
+    this.films.set(films);
+    this.filmsLoadedAt = Date.now();
+    this.finishLoading(false);
+  }
+
+  private showFailure(error: unknown): void {
+    this.error.handleError(error);
+    this.finishLoading(true);
   }
 
   private finishLoading(failed: boolean): void {

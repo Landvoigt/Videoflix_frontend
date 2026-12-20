@@ -13,6 +13,8 @@ export class NavigationService {
 
   /** Last page besides player and search; both lead back there. */
   private lastPage: string | null = null;
+  /** The player was opened on that page: the browser's "back" returns to it, where it was scrolled to. */
+  private lastPageIsPrevious: boolean = false;
 
   constructor() {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
@@ -77,6 +79,7 @@ export class NavigationService {
 
   /** Opens the player for a film or episode. */
   watch(videoKey: string) {
+    this.lastPageIsPrevious = this.router.url === this.lastPage;
     this.router.navigate(['/watch', videoKey]);
   }
 
@@ -92,7 +95,10 @@ export class NavigationService {
 
   /** Leaves the player to where it was opened; opened by link: to the series or the dashboard. */
   leavePlayer(seriesKey: string | null | undefined) {
-    if (this.lastPage) {
+    if (this.lastPageIsPrevious) {
+      this.lastPageIsPrevious = false;
+      this.locate.back();
+    } else if (this.lastPage) {
       this.router.navigateByUrl(this.lastPage);
     } else if (seriesKey) {
       this.series(seriesKey);

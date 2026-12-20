@@ -22,6 +22,7 @@ export class FilmsComponent implements OnInit {
   readonly sections = computed(() => groupByCategory(this.videoService.films(), this.categories() ?? []));
 
   ngOnInit(): void {
+    this.videoService.refreshOldFilms();
     this.videoService.getCategories().subscribe({
       next: (categories) => this.categories.set(categories),
       error: () => this.categories.set([])

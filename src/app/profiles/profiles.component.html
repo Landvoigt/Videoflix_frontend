@@ -25,7 +25,7 @@
         <div class="group relative w-32 md:w-40 lg:w-44">
           <button type="button" class="profile-open block w-full rounded-[1.75rem]" (click)="startApp(profile)" [attr.aria-label]="'Watch as ' + profile.name">
             <span class="picture">
-              <img [src]="getProfileImage(profile.avatar_id)" alt="" class="size-full object-cover">
+              <img [src]="profileImage(profile.avatar_id)" alt="" class="size-full object-cover">
             </span>
             <span class="mt-4 block truncate px-1 text-lg font-medium text-textColorSecondary transition-colors duration-200 group-hover:text-white">{{ profile.name }}</span>
           </button>

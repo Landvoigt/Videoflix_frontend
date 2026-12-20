@@ -13,6 +13,7 @@
     }
   </div>
   <div #track class="row-track" [class.more-left]="canScrollLeft()" [class.more-right]="canScrollRight()" (scroll)="updateArrows()">
+    <ng-content></ng-content>
     @for (video of videos; track video.key) {
       <app-video class="row-item" [video]="video" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-video>
     }
