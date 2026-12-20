@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'footer',
@@ -8,6 +9,12 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FooterComponent {
+  private readonly authService = inject(AuthService);
+
+  readonly year: number = new Date().getFullYear();
+  /** Logged in, phones have the sections at the bottom: leave space for them. */
+  readonly loggedIn = computed(() => !!this.authService.accessToken());
+
   /** Scrolls to top. */
   scrollTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });

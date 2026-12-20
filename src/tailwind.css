@@ -19,13 +19,12 @@
   --color-textColorSecondary: rgba(240, 248, 255, 0.77);
   --color-textColorHover: rgb(207 135 255);
 
-  --color-borderColorPopup: #e3d9ffb8;
-  --color-borderColorLight: #e5e7eb38;
   --color-borderColorVideoBox: rgba(241, 248, 253, 0.2);
 
   --color-inputColorFocus: #2528eb;
 
-  --color-navColorHover: rgb(186 213 255 / 44%);
+  /* navbar and its menus */
+  --color-glass: rgb(10 4 24);
 
   --color-greyTransparent: #9f9f9fa3;
   --color-greyTransparentHover: #dbdbdbe0;
@@ -38,8 +37,6 @@
   --color-default-from: #000510;
   --color-welcome-to: #3a0b4f;
   --color-welcome-from: #000510;
-  --color-nav-to: #2c246b;
-  --color-nav-from: #9727a5cf;
 
   /* text shadows (previously custom plugin) */
   --text-shadow-sm: 1px 1px 2px rgba(0, 0, 0, 0.75);
@@ -69,4 +66,11 @@
   @keyframes slide-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-100%); } }
   @keyframes preview-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
   @keyframes preview-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.9); } }
+}
+
+/* Highlighted entry of the navbar; as utility, so it wins over the colours of the link */
+@utility nav-active {
+  color: white !important;
+  background-image: linear-gradient(135deg, var(--color-accentColor), var(--color-accentColorHover));
+  box-shadow: 0 0 22px rgb(170 66 240 / 0.5);
 }

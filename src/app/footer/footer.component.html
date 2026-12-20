@@ -1,28 +1,16 @@
-<div
-    class="flex flex-col justify-between h-58 sm:h-44 w-full gap-2 sm:gap-8 pt-5 pb-5 pl-8 pr-8 bg-linear-to-r from-nav-from to-nav-to border-t-2 border-borderColorPopup text-textColorPrimary">
-    <div class="flex flex-col sm:flex-row justify-between items-start flex-1">
-        <div class="flex flex-col justify-start gap-1 h-12 sm:h-full w-3/12 sm:pt-4">
-            <button type="button" (click)="scrollTop()" class="mr-4 font-logo max-md:m-0 text-xl leading-[1.1rem] text-left text-textColorPrimary" title="Back to top">Videoflix</button>
-            <span class="text-sm max-md:whitespace-nowrap">Unleash Unlimited Entertainment</span>
-        </div>
-        <div class="flex sm:justify-center items-end sm:items-start gap-4 h-12 sm:h-full w-6/12 sm:pt-4">
-            <a href="https://github.com/Landvoigt" target="_blank" rel="noopener" class="flex hover:scale-125">
-                <img src="assets/icons/github.png" alt="GitHub" class="size-5">
-            </a>
-            <a href="mailto:mail@timvoigt.ch" target="_blank" rel="noopener" class="flex hover:scale-125">
-                <img src="assets/icons/email.png" alt="Email" class="size-5">
-            </a>
-            <a href="https://linkedin.com/in/timvoigt1996" target="_blank" rel="noopener" class="flex hover:scale-125">
-                <img src="assets/icons/linkedin.png" alt="LinkedIn" class="size-5">
-            </a>
-        </div>
-        <div class="flex sm:flex-col justify-start items-end gap-2 h-12 sm:h-full w-3/12 sm:pt-4">
-            <a routerLink="/contact" class="leading-[1.1rem] hover:text-textColorHover max-md:whitespace-nowrap">Contact</a>
-            <a routerLink="/imprint" class="leading-[1.1rem] hover:text-textColorHover max-md:whitespace-nowrap">Imprint</a>
-            <a routerLink="/policy" class="leading-[1.1rem] hover:text-textColorHover max-md:whitespace-nowrap">Privacy Policy</a>
-        </div>
+<div class="bg-linear-to-r from-default-from to-default-to px-4 sm:px-10">
+  <div class="h-px bg-linear-to-r from-transparent via-accentColorHover to-transparent" aria-hidden="true"></div>
+  <div class="flex flex-col items-center justify-between gap-4 pt-5 pb-7 text-sm text-textColorSecondary sm:flex-row" [class.max-md:pb-28]="loggedIn()">
+    <button type="button" (click)="scrollTop()" class="hover:text-white sm:flex-1 sm:text-left" title="Back to top">© {{ year }} Videoflix</button>
+    <div class="flex items-center gap-5">
+      <a href="https://github.com/Landvoigt" target="_blank" rel="noopener" class="opacity-65 hover:opacity-100"><img src="assets/icons/github.png" alt="GitHub" class="size-4.5"></a>
+      <a href="mailto:mail@timvoigt.ch" target="_blank" rel="noopener" class="opacity-65 hover:opacity-100"><img src="assets/icons/email.png" alt="Email" class="size-4.5"></a>
+      <a href="https://linkedin.com/in/timvoigt1996" target="_blank" rel="noopener" class="opacity-65 hover:opacity-100"><img src="assets/icons/linkedin.png" alt="LinkedIn" class="size-4.5"></a>
     </div>
-    <div class="flex border-t border-borderColorLight pt-1">
-        <div class="text-xs">© 2024 Videoflix</div>
+    <div class="flex gap-6 sm:flex-1 sm:justify-end">
+      <a routerLink="/contact" class="hover:text-white">Contact</a>
+      <a routerLink="/imprint" class="hover:text-white">Imprint</a>
+      <a routerLink="/policy" class="hover:text-white">Privacy</a>
     </div>
+  </div>
 </div>

@@ -1,12 +1,12 @@
 .series-hero {
   position: relative;
-  min-height: 26rem;
+  min-height: 31rem;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
 
   @media (max-width: 639px) {
-    min-height: 22rem;
+    min-height: 26rem;
   }
 }
 
@@ -29,11 +29,11 @@
 .series-hero-content {
   position: relative;
   max-width: 42rem;
-  padding: 2rem 2.5rem 2.5rem;
+  padding: 7rem 2.5rem 2.5rem; // the picture goes behind the navbar, the text does not
   color: rgba(240, 248, 255, 0.92);
 
   @media (max-width: 639px) {
-    padding: 1.5rem 1rem 2rem;
+    padding: 5.5rem 1rem 2rem;
   }
 }
 

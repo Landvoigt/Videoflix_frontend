@@ -1,5 +1,13 @@
 .random-video-wrapper {
-  height: calc(100vh - 4rem);
+  // above the section links on phones
+  --hero-bottom: 50px;
+  height: 100vh;
+  height: 100svh; // without the address bar of phones
+
+  @media (max-width: 767px) {
+    --hero-bottom: 110px;
+  }
+
   position: relative;
 
   video {
@@ -23,12 +31,12 @@
     .random-video-overlay {
       left: 0;
       top: 0;
-      // info at the bottom, its lower edge level with the mute button (bottom: 50px)
-      padding: 0 5% 50px;
+      // info at the bottom, its lower edge level with the mute button
+      padding: 0 5% var(--hero-bottom);
 
       .fsk-logo {
         top: 0;
-        margin-top: 9%;
+        margin-top: max(9%, 6rem);
         right: 0;
         z-index: 1;
         background-color: rgba(0, 0, 0, 0.3);
@@ -37,7 +45,7 @@
 
     .mute-btn-container {
       right: 50px;
-      bottom: 50px;
+      bottom: var(--hero-bottom);
       z-index: 100;
       border-radius: 9999px; // round, like the tile preview buttons
     }

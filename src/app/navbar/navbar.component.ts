@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../services/profile.service';
@@ -6,12 +7,12 @@ import { AuthService } from '../services/auth.service';
 
 import * as Models from '../models';
 
+/** Floating bar at the top; pages start behind it, so they leave space or show a big picture there. */
 @Component({
   selector: 'navbar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive],
   templateUrl: './navbar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './navbar.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class NavbarComponent implements OnInit {
   readonly sections = [
@@ -37,8 +38,9 @@ export class NavbarComponent implements OnInit {
     return (avatarId != null && Models.ProfileImages[avatarId]) || this.DEFAULT_AVATAR;
   });
 
-  readonly userMenuOpen = signal(false);
-  readonly mobileMenuOpen = signal(false);
+  readonly menuOpen = signal(false);
+  /** Scrolled down: the bar takes less space. */
+  readonly scrolled = signal(false);
 
   /** On public pages and after a reload: restores session and profile. */
   ngOnInit(): void {
@@ -50,25 +52,23 @@ export class NavbarComponent implements OnInit {
     });
   }
 
-  toggleUserMenu() {
-    this.userMenuOpen.update((open) => !open);
-    this.mobileMenuOpen.set(false);
-  }
-
-  toggleMobileMenu() {
-    this.mobileMenuOpen.update((open) => !open);
-    this.userMenuOpen.set(false);
+  toggleMenu() {
+    this.menuOpen.update((open) => !open);
   }
 
   @HostListener('document:keydown.escape')
-  closeMenus() {
-    this.userMenuOpen.set(false);
-    this.mobileMenuOpen.set(false);
+  closeMenu() {
+    this.menuOpen.set(false);
   }
 
-  /** A click anywhere else closes the menus. */
+  /** A click anywhere else closes the menu. */
   @HostListener('document:click', ['$event.target'])
   onDocumentClick(target: EventTarget | null) {
-    if (target instanceof Node && !this.host.nativeElement.contains(target)) this.closeMenus();
+    if (target instanceof Node && !this.host.nativeElement.contains(target)) this.closeMenu();
+  }
+
+  @HostListener('window:scroll')
+  onScroll() {
+    this.scrolled.set(window.scrollY > 80);
   }
 }

@@ -1,80 +1,62 @@
-<nav class="bg-linear-to-r from-nav-from to-nav-to border-b-2 border-borderColorPopup" aria-label="Main">
-  <div class="mx-auto max-w-7xl px-2 md:px-6 lg:px-8">
-    <div class="relative flex h-16 items-center justify-between">
-      @if (loggedIn()) {
-        <!-- Mobile menu button -->
-        <div class="absolute inset-y-0 left-0 flex items-center md:hidden">
-          <button type="button" (click)="toggleMobileMenu()" aria-controls="mobile-menu" [attr.aria-expanded]="mobileMenuOpen()"
-            [attr.aria-label]="mobileMenuOpen() ? 'Close menu' : 'Open menu'"
-            class="inline-flex items-center justify-center rounded-md p-2 text-textColorPrimary hover:bg-navColorHover hover:text-white">
-            <svg class="block h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-              @if (mobileMenuOpen()) {
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              } @else {
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              }
-            </svg>
-          </button>
-        </div>
-      }
+<!-- Floating glass bar, gets smaller while scrolling -->
+<header
+  class="fixed left-1/2 z-200 flex w-[calc(100%-24px)] -translate-x-1/2 items-center justify-between rounded-full border border-white/15 pr-2 pl-5
+    shadow-[0_12px_40px_rgb(0_0_0/0.45),inset_0_1px_0_rgb(255_255_255/0.12)] backdrop-blur-[22px] backdrop-saturate-150
+    transition-all duration-350 ease-out md:w-[calc(100%-48px)] md:pr-3 md:pl-6"
+  [class]="scrolled() ? 'top-3 h-13 max-w-[820px] bg-glass/75' : 'top-3 h-13.5 max-w-[1060px] bg-glass/60 md:top-4.5 md:h-15.5'">
+  <a [routerLink]="loggedIn() ? '/dashboard' : '/welcome'" (click)="closeMenu()"
+    class="shrink-0 font-logo leading-none text-textColorPrimary transition-all duration-350" [class]="scrolled() ? 'text-lg' : 'text-lg md:text-[1.45rem]'">Videoflix</a>
 
-      <div class="flex flex-1 items-center md:justify-start" [class.justify-center]="loggedIn()">
-        <a [routerLink]="loggedIn() ? '/dashboard' : '/welcome'" (click)="closeMenus()"
-          class="mr-4 font-logo max-md:m-0 shrink-0 text-2xl text-textColorPrimary">Videoflix</a>
-        @if (loggedIn()) {
-          <div class="hidden md:ml-6 md:flex gap-4">
-            @for (section of sections; track section.path) {
-              <a [routerLink]="section.path" routerLinkActive="bg-navColorHover text-white" ariaCurrentWhenActive="page"
-                class="rounded-md px-3 py-2 text-md font-medium text-gray-300 hover:bg-navColorHover hover:text-white">{{ section.label }}</a>
+  @if (loggedIn()) {
+    <nav class="hidden gap-1 md:flex lg:absolute lg:left-1/2 lg:-translate-x-1/2" aria-label="Main">
+      <ng-container [ngTemplateOutlet]="links"></ng-container>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <a routerLink="/search" routerLinkActive="nav-active" (click)="closeMenu()" aria-label="Search" title="Search"
+        class="rounded-full p-2 text-textColorPrimary hover:bg-white/10 hover:text-white">
+        <svg class="size-5.5" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z" />
+        </svg>
+      </a>
+      <div class="relative">
+        <button type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="user-menu" aria-label="Profile menu" class="flex rounded-full">
+          <img class="size-9.5 rounded-full border-2 border-white/25 object-cover hover:border-accentColorHover" [src]="avatar()" alt="">
+        </button>
+        @if (menuOpen()) {
+          <div id="user-menu" animate.enter="animate-fade-in" (click)="closeMenu()"
+            class="absolute right-0 mt-4 w-52 overflow-hidden rounded-2xl border border-white/15 bg-glass p-1.5 shadow-[0_18px_50px_rgb(0_0_0/0.6)]">
+            @if (profile(); as profile) {
+              <p class="truncate px-3 pt-1.5 pb-2 text-sm text-textColorSecondary">{{ profile.name }}</p>
             }
+            <a routerLink="/selection" class="block rounded-xl px-3 py-2 text-textColorPrimary hover:bg-white/10 hover:text-white focus-visible:-outline-offset-2">Switch profile</a>
+            <a routerLink="/account" class="block rounded-xl px-3 py-2 text-textColorPrimary hover:bg-white/10 hover:text-white focus-visible:-outline-offset-2">Account</a>
+            <button type="button" (click)="authService.logout()"
+              class="block w-full rounded-xl px-3 py-2 text-left text-textColorPrimary hover:bg-white/10 hover:text-white focus-visible:-outline-offset-2">Sign out</button>
           </div>
         }
       </div>
-
-      @if (loggedIn()) {
-        <div class="absolute inset-y-0 right-0 flex items-center gap-1 sm:gap-3 pr-2 md:static md:ml-6 md:pr-0">
-          <a routerLink="/search" routerLinkActive="bg-navColorHover text-white" (click)="closeMenus()" aria-label="Search" title="Search"
-            class="rounded-full p-2 text-textColorPrimary hover:bg-navColorHover hover:text-white">
-            <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z" />
-            </svg>
-          </a>
-          <span class="hidden sm:flex text-md text-textColorPrimary">{{ profile()?.name }}</span>
-
-          <!-- Profile menu -->
-          <div class="relative">
-            <button type="button" (click)="toggleUserMenu()" [attr.aria-expanded]="userMenuOpen()" aria-controls="user-menu" aria-label="Profile menu"
-              class="flex rounded-full bg-gray-800">
-              <img class="h-10 w-10 rounded-full border-2 border-borderColorPopup hover:brightness-125" [src]="avatar()" alt="">
-            </button>
-            @if (userMenuOpen()) {
-              <div id="user-menu" animate.enter="animate-fade-in" (click)="closeMenus()"
-                class="absolute right-0 z-1000 mt-2 w-48 origin-top-right overflow-hidden rounded-md border border-borderColorPopup bg-defaultColor shadow-lg">
-                <a routerLink="/selection" class="user-menu-item">Switch profile</a>
-                <a routerLink="/account" class="user-menu-item">Account</a>
-                <button type="button" (click)="authService.logout()" class="user-menu-item">Sign out</button>
-              </div>
-            }
-          </div>
-        </div>
-      } @else if (sessionKnown()) {
-        <div class="flex items-center gap-2 sm:gap-4">
-          <a routerLink="/login"
-            class="rounded-md px-3 py-2 text-md font-medium text-textColorPrimary hover:bg-navColorHover hover:text-white whitespace-nowrap">Log in</a>
-          <a routerLink="/register"
-            class="rounded-md bg-accentColor px-3 py-2 text-md font-medium text-white hover:bg-accentColorHover whitespace-nowrap">Register</a>
-        </div>
-      }
     </div>
-  </div>
-
-  <!-- Mobile menu -->
-  @if (mobileMenuOpen() && loggedIn()) {
-    <div animate.enter="animate-slide-down" animate.leave="animate-slide-up" class="md:hidden space-y-1 px-2 pb-3 pt-2" id="mobile-menu" (click)="closeMenus()">
-      @for (section of sections; track section.path) {
-        <a [routerLink]="section.path" routerLinkActive="bg-navColorHover text-white" ariaCurrentWhenActive="page"
-          class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-navColorHover hover:text-white">{{ section.label }}</a>
-      }
+  } @else if (sessionKnown()) {
+    <div class="flex items-center gap-1">
+      <a routerLink="/login" class="rounded-full px-3 py-1.5 font-medium whitespace-nowrap text-textColorPrimary hover:bg-white/10 hover:text-white md:px-4">Log in</a>
+      <a routerLink="/register" class="nav-active rounded-full px-4 py-1.5 font-medium whitespace-nowrap hover:brightness-125">Register</a>
     </div>
   }
-</nav>
+</header>
+
+<!-- Phones: the sections at the bottom, in reach of the thumb -->
+@if (loggedIn()) {
+  <nav aria-label="Main"
+    class="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-200 flex -translate-x-1/2 gap-0.5 rounded-full border border-white/15 bg-glass/85 p-1.5
+      shadow-[0_12px_40px_rgb(0_0_0/0.5)] backdrop-blur-[22px] md:hidden">
+    <ng-container [ngTemplateOutlet]="links"></ng-container>
+  </nav>
+}
+
+<ng-template #links>
+  @for (section of sections; track section.path) {
+    <a [routerLink]="section.path" routerLinkActive="nav-active" ariaCurrentWhenActive="page" (click)="closeMenu()"
+      class="rounded-full px-2.5 py-2 text-sm font-medium text-textColorSecondary hover:bg-white/10 hover:text-white min-[380px]:px-3.5 md:px-4 md:text-[0.95rem]">{{ section.label }}</a>
+  }
+</ng-template>

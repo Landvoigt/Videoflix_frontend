@@ -1,5 +1,5 @@
 <navbar></navbar>
-<main class="series-detail min-h-[calc(100vh-66px)] bg-linear-to-r from-default-from to-default-to">
+<main class="series-detail min-h-screen bg-linear-to-r from-default-from to-default-to">
   @if (loading()) {
     <div class="flex justify-center items-center py-40"><img src="assets/svg/rings.svg" alt="Loading"></div>
   } @else if (series(); as series) {
