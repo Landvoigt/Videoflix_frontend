@@ -10,10 +10,7 @@
             {{ message }}
         </p>
         <div class="mt-10 flex items-center justify-center gap-x-6">
-            <a routerLink="/login" class="rounded-md bg-accentColor px-3.5 py-2 sm:py-2 md:py-2.5 lg:py-2.5 
-            text-md sm:text-md md:text-lg lg:text-lg font-semibold text-white shadow-xs 
-            hover:bg-accentColorHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 
-            focus-visible:outline-accentText cursor-pointer">{{ success ? 'Log in' : 'Back to Login' }}</a>
+            <a routerLink="/login" class="accent-glow rounded-full px-6 py-2 sm:py-2 md:py-2.5 lg:py-2.5 text-md sm:text-md md:text-lg lg:text-lg font-semibold cursor-pointer">{{ success ? 'Log in' : 'Back to Login' }}</a>
         </div>
         @if (!success) {
             <p class="mt-8"><a routerLink="/resend_verification" class="cursor-pointer font-semibold text-accentText hover:text-accentTextHover">Get a new link</a></p>

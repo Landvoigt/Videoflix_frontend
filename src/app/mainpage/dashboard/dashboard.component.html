@@ -3,10 +3,10 @@
   <app-hero [video]="film"></app-hero>
 } @else {
   @if (videoService.loadFailed()) {
-    <app-empty-state heading="The films could not be loaded" text="Please check your connection and try again." action="Try again"
+    <app-empty-state class="block pt-14" heading="The films could not be loaded" text="Please check your connection and try again." action="Try again"
       (actionClick)="videoService.retryFilms()"></app-empty-state>
   } @else {
-    <app-empty-state heading="Nothing to watch yet" text="New films will show up here as soon as they are available."></app-empty-state>
+    <app-empty-state class="block pt-14" heading="Nothing to watch yet" text="New films will show up here as soon as they are available."></app-empty-state>
   }
 }
 
@@ -35,7 +35,7 @@
               <div class="continue-card-episode truncate">{{ entryEpisode(item) }}</div>
             }
           </button>
-          <button type="button" class="continue-card-remove" (click)="remove(item)"
+          <button type="button" class="continue-card-remove glass-button" (click)="remove(item)"
             [attr.aria-label]="'Remove ' + entryTitle(item) + ' from continue watching'" title="Remove from continue watching">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
           </button>

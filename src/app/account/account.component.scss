@@ -44,15 +44,9 @@
   align-items: center;
   min-width: 10rem;
   height: 44px;
-  border-radius: 0.5rem;
-  background-color: #7400c2;
+  border-radius: 9999px;
   padding: 0 1.25rem;
   font-weight: 600;
-  color: white;
-
-  &:hover:not(:disabled) {
-    background-color: #aa42f0;
-  }
 
   &:disabled {
     opacity: 0.6;
@@ -61,17 +55,10 @@
 }
 
 .account-btn-danger {
+  color: white;
   background-color: #b30404;
 
   &:hover:not(:disabled) {
     background-color: #d90505;
-  }
-}
-
-.account-btn-secondary {
-  background-color: #9f9f9fa3;
-
-  &:hover:not(:disabled) {
-    background-color: #6b6b6b;
   }
 }

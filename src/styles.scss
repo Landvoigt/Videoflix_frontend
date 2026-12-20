@@ -14,7 +14,11 @@
   html,
   body {
     height: 100%;
-    background-color: var(--color-defaultColor);
+  }
+
+  // same background as the pages, so nothing flashes while a page fades in
+  html {
+    background: var(--color-default-from) linear-gradient(to right, var(--color-default-from), var(--color-default-to));
   }
 
   // Tailwind v3 compatibility: default border color was gray-200, buttons had a pointer cursor

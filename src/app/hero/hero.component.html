@@ -28,16 +28,21 @@
         </div>
         <div class="flex items-center justify-center gap-x-3 md:gap-x-5 mt-2">
           <button type="button" (click)="play()"
-            class="w-36 rounded-md bg-accentColor px-6 py-2 text-base font-semibold text-white text-center
-              shadow-md hover:bg-accentColorHover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentText whitespace-nowrap">
+            class="accent-glow w-36 rounded-full px-6 py-2 text-base font-semibold text-center whitespace-nowrap">
             Play
           </button>
           <button type="button" (click)="videoService.toggleWatchlist(video)" [disabled]="videoService.updatingWatchlist()"
-            class="flex items-center rounded-md bg-greyTransparent px-4 md:px-6 py-2 text-base
-              font-semibold text-white text-center shadow-md hover:bg-greyTransparentHover hover:text-accentColor whitespace-nowrap
-              disabled:opacity-70 disabled:pointer-events-none">
-            <span class="hidden md:flex">{{ videoService.isOnWatchlist(video) ? 'Remove from' : 'Add to' }} watchlist</span>
-            <span aria-hidden="true" class="flex md:hidden pb-0.5 text-xl">{{ videoService.isOnWatchlist(video) ? '-' : '+' }}</span>
+            [class.selected]="videoService.isOnWatchlist(video)" [title]="videoService.isOnWatchlist(video) ? 'Remove from watchlist' : 'Add to watchlist'"
+            [attr.aria-label]="videoService.isOnWatchlist(video) ? 'Remove from watchlist' : 'Add to watchlist'"
+            class="glass-button flex h-10 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap max-md:w-10 md:pr-5 md:pl-4">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="size-5" aria-hidden="true">
+              @if (videoService.isOnWatchlist(video)) {
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" />
+              } @else {
+                <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+              }
+            </svg>
+            <span class="max-md:hidden">{{ videoService.isOnWatchlist(video) ? 'On watchlist' : 'Add to watchlist' }}</span>
           </button>
         </div>
         <div class="fsk-logo absolute flex justify-start items-center h-8 md:h-12 w-20 md:w-28 pl-5 md:pl-8
@@ -47,8 +52,7 @@
       </div>
     </div>
 
-    <button type="button" class="mute-btn-container absolute flex justify-center items-center rounded-full bg-accentColor p-2
-      border-2 border-textColorPrimary text-white shadow-xs hover:bg-accentColorHover"
+    <button type="button" class="accent-glow mute-btn-container absolute flex justify-center items-center rounded-full p-2 border-2 border-textColorPrimary"
       (click)="player()?.toggleMute()" [attr.aria-label]="(player()?.muted() ?? true) ? 'Unmute' : 'Mute'">
       @if (player()?.muted() ?? true) {
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6 md:size-7">

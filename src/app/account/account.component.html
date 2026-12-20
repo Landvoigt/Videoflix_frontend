@@ -57,7 +57,7 @@
           </div>
 
           <div class="sm:col-span-2 flex justify-end">
-            <button type="submit" [disabled]="detailsForm.invalid || detailsForm.pristine || saving !== null" class="account-btn">
+            <button type="submit" [disabled]="detailsForm.invalid || detailsForm.pristine || saving !== null" class="account-btn accent-glow">
               @if (saving === 'details') {
                 <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               } @else {
@@ -107,7 +107,7 @@
           </div>
 
           <div class="flex justify-end">
-            <button type="submit" [disabled]="passwordForm.invalid || saving !== null" class="account-btn">
+            <button type="submit" [disabled]="passwordForm.invalid || saving !== null" class="account-btn accent-glow">
               @if (saving === 'password') {
                 <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               } @else {
@@ -137,7 +137,7 @@
               </div>
             </div>
             <div class="flex justify-end gap-4">
-              <button type="button" (click)="cancelDelete()" [disabled]="saving !== null" class="account-btn account-btn-secondary">Cancel</button>
+              <button type="button" (click)="cancelDelete()" [disabled]="saving !== null" class="account-btn glass-button">Cancel</button>
               <button type="submit" [disabled]="deleteForm.invalid || saving !== null" class="account-btn account-btn-danger">
                 @if (saving === 'delete') {
                   <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>

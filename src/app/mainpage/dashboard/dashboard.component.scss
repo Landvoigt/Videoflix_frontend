@@ -59,17 +59,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 1.5px solid rgba(240, 248, 255, 0.7);
+  width: 32px;
+  height: 32px;
   border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.6);
-  color: rgba(240, 248, 255, 0.95);
   opacity: 0;
-
-  &:hover {
-    border-color: #aa42f0;
-  }
 
   &:focus-visible {
     opacity: 1;

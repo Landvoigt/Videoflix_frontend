@@ -1,5 +1,5 @@
 <div animate.enter="animate-fade-in" class="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8 bg-linear-to-r from-default-from to-default-to">
-  <button type="button" (click)="navService.back()" class="absolute top-8 left-8 z-3 rounded-lg bg-accentColor text-white shadow-lg hover:bg-accentColorHover px-2 py-2" aria-label="Back">
+  <button type="button" (click)="navService.back()" class="accent-glow absolute top-8 left-8 z-3 rounded-full px-2 py-2" aria-label="Back">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
       class="size-6 sm:size-6 md:size-7 lg:size-7">
       <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -122,9 +122,7 @@
 
             <div class="mt-10!">
               <button type="submit" [disabled]="registerForm.invalid || loading"
-                    class="h-[50px] sm:h-14 flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
-          leading-6 text-white shadow-lg hover:bg-accentColorHover focus:outline-hidden focus-visible:ring-2 
-          focus-visible:ring-offset-2 focus-visible:ring-accentColor disabled:opacity-60 disabled:hover:bg-accentColor">
+                    class="accent-glow h-[50px] sm:h-14 flex w-full justify-center rounded-full px-3 py-4 text-lg font-semibold leading-6 disabled:opacity-60">
                 @if (!loading) {
                   <span>Register</span>
                 }

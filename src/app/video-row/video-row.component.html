@@ -1,23 +1,23 @@
-<section class="row">
-  <h2 class="row-title">{{ title }}</h2>
-  <div class="row-viewport">
-    @if (canScrollLeft()) {
-      <button type="button" class="row-arrow row-arrow-left" (click)="scroll(-1)" aria-label="Scroll left">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-7"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
-      </button>
+<section>
+  <div class="row-head">
+    <h2 class="row-title">{{ title }}</h2>
+    @if (canScrollLeft() || canScrollRight()) {
+      <div class="row-arrows">
+        <button type="button" class="row-arrow glass-button" [disabled]="!canScrollLeft()" (click)="scroll(-1)" aria-label="Scroll left">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+        </button>
+        <button type="button" class="row-arrow glass-button" [disabled]="!canScrollRight()" (click)="scroll(1)" aria-label="Scroll right">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+        </button>
+      </div>
     }
-    <div #track class="row-track" (scroll)="updateArrows()">
-      @for (video of videos; track video.key) {
-        <app-video class="row-item" [video]="video" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-video>
-      }
-      @for (item of series; track item.key) {
-        <app-series-card class="row-item" [series]="item" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-series-card>
-      }
-    </div>
-    @if (canScrollRight()) {
-      <button type="button" class="row-arrow row-arrow-right" (click)="scroll(1)" aria-label="Scroll right">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-7"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
-      </button>
+  </div>
+  <div #track class="row-track" [class.more-left]="canScrollLeft()" [class.more-right]="canScrollRight()" (scroll)="updateArrows()">
+    @for (video of videos; track video.key) {
+      <app-video class="row-item" [video]="video" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-video>
+    }
+    @for (item of series; track item.key) {
+      <app-series-card class="row-item" [series]="item" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-series-card>
     }
   </div>
 </section>

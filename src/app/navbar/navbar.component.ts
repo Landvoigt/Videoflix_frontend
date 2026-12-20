@@ -1,8 +1,9 @@
-import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, HostListener, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../services/profile.service';
+import { SearchService } from '../services/search.service';
 import { AuthService } from '../services/auth.service';
 
 import * as Models from '../models';
@@ -26,6 +27,9 @@ export class NavbarComponent implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly profileService = inject(ProfileService);
   readonly authService = inject(AuthService);
+  readonly search = inject(SearchService);
+
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   /** False until the session was checked; until then neither app menu nor login links are shown. */
   readonly sessionKnown = signal(false);
@@ -42,6 +46,11 @@ export class NavbarComponent implements OnInit {
   /** Scrolled down: the bar takes less space. */
   readonly scrolled = signal(false);
 
+  constructor() {
+    // ready to type as soon as the search opens
+    effect(() => this.searchInput()?.nativeElement.focus());
+  }
+
   /** On public pages and after a reload: restores session and profile. */
   ngOnInit(): void {
     this.authService.ensureSession().subscribe((loggedIn) => {
@@ -56,7 +65,18 @@ export class NavbarComponent implements OnInit {
     this.menuOpen.update((open) => !open);
   }
 
+  openSearch() {
+    this.closeMenu();
+    this.search.open();
+  }
+
+  /** Escape closes the menu, then ends the search. */
   @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.menuOpen()) this.closeMenu();
+    else if (this.search.active()) this.search.cancel();
+  }
+
   closeMenu() {
     this.menuOpen.set(false);
   }

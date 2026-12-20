@@ -10,7 +10,7 @@
     @if (failed) {
       <div class="watch-failed" role="alert">
         <p>This video can't be played right now.</p>
-        <button type="button" class="watch-btn" (click)="load(video!.key)">Try again</button>
+        <button type="button" class="watch-btn accent-glow" (click)="load(video!.key)">Try again</button>
       </div>
     }
 
@@ -23,8 +23,8 @@
           <span class="watch-next-label">Next episode in {{ countdown() }}s</span>
           <span class="watch-next-title">{{ episodeLabel(next) }} · {{ next.title }}</span>
           <div class="watch-next-actions">
-            <button type="button" class="watch-btn" (click)="playNext()">Play now</button>
-            <button type="button" class="watch-btn watch-btn-plain" (click)="cancelCountdown()">Cancel</button>
+            <button type="button" class="watch-btn accent-glow" (click)="playNext()">Play now</button>
+            <button type="button" class="watch-btn glass-button" (click)="cancelCountdown()">Cancel</button>
           </div>
         </div>
       </div>
@@ -32,7 +32,7 @@
 
     @if (overlayVisible()) {
       <div animate.enter="animate-fade-in" animate.leave="animate-fade-out" class="watch-overlay">
-        <button type="button" (click)="back()" class="watch-back" aria-label="Back">
+        <button type="button" (click)="back()" class="watch-back accent-glow" aria-label="Back">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-7">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
           </svg>
@@ -53,7 +53,7 @@
           </div>
         }
         @if (nextEpisode()) {
-          <button type="button" class="watch-btn watch-skip" (click)="playNext()">Next episode</button>
+          <button type="button" class="watch-btn watch-skip accent-glow" (click)="playNext()">Next episode</button>
         }
       </div>
     }

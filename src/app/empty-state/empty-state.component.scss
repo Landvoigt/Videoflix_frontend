@@ -17,12 +17,6 @@
 .empty-action {
   margin-top: 1rem;
   padding: 0.5rem 1.5rem;
-  border-radius: 0.375rem;
-  background: #7400c2;
+  border-radius: 9999px;
   font-weight: 600;
-  color: white;
-
-  &:hover {
-    background: #aa42f0;
-  }
 }

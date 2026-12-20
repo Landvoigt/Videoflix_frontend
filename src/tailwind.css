@@ -5,10 +5,10 @@
 
 @plugin "@tailwindcss/forms";
 
-@theme {
+/* static: all variables are in the build, also those only used in SCSS files */
+@theme static {
   --font-logo: "Bungee Shade";
 
-  --color-defaultColor: rgb(29, 29, 29);
   --color-accentColor: #7400c2;
   --color-accentColorHover: #aa42f0;
   /* accent for text: the one above is too dark to read on the dark background */
@@ -26,8 +26,6 @@
   /* navbar and its menus */
   --color-glass: rgb(10 4 24);
 
-  --color-greyTransparent: #9f9f9fa3;
-  --color-greyTransparentHover: #dbdbdbe0;
 
   --color-videoflixRed: #d90505;
   --color-danger: #f55c5c;
@@ -56,6 +54,7 @@
   --animate-stagger-in: stagger-in 255ms ease-out both;
   --animate-slide-down: slide-down 225ms ease-in-out both;
   --animate-slide-up: slide-up 225ms ease-in-out both;
+  --animate-search-in: search-in 260ms ease-out backwards;
   --animate-preview-in: preview-in 180ms ease-out both;
   --animate-preview-out: preview-out 120ms ease-in both;
 
@@ -64,13 +63,55 @@
   @keyframes stagger-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes slide-down { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: translateY(0); } }
   @keyframes slide-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-100%); } }
+  @keyframes search-in { from { opacity: 0; clip-path: inset(0 30% round 999px); } to { opacity: 1; clip-path: inset(0 round 999px); } }
   @keyframes preview-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
   @keyframes preview-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.9); } }
 }
 
-/* Highlighted entry of the navbar; as utility, so it wins over the colours of the link */
-@utility nav-active {
+/*
+ * Purple with a soft glow: main buttons and whatever is selected (navbar, seasons).
+ * A utility, so it wins over the plain colours of an element.
+ */
+@utility accent-glow {
   color: white !important;
   background-image: linear-gradient(135deg, var(--color-accentColor), var(--color-accentColorHover));
+  background-origin: border-box;
   box-shadow: 0 0 22px rgb(170 66 240 / 0.5);
+
+  &:is(a, button):hover:not(:disabled) {
+    background-image: linear-gradient(135deg, #9420e0, #b95cf7);
+    box-shadow: 0 0 30px rgb(170 66 240 / 0.75);
+  }
+
+  &:disabled {
+    box-shadow: none;
+  }
+}
+
+/*
+ * Dark glass for everything beside the main button: readable on any picture, lights up purple when
+ * pointed at. `selected`: what it stands for is on (on the watchlist, info open).
+ */
+@utility glass-button {
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background-color: rgb(16 7 36 / 0.62);
+  color: rgb(240 248 255 / 0.95);
+  backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+
+  &.selected {
+    border-color: rgb(192 132 252 / 0.75);
+    background-color: rgb(96 0 170 / 0.75);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: rgb(192 132 252 / 0.9);
+    background-color: rgb(116 0 194 / 0.85);
+    color: white;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 18px rgb(170 66 240 / 0.5);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
 }

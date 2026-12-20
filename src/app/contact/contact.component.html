@@ -109,9 +109,7 @@
           </div>
           <div class="mt-20">
             <button type="submit" [disabled]="contactForm.invalid || loading"
-                class="h-[50px] sm:h-14 flex w-full justify-center rounded-lg bg-accentColor px-3 py-4 text-lg font-semibold 
-        leading-6 text-white shadow-lg hover:bg-accentColorHover focus:outline-hidden focus-visible:ring-2 
-        focus-visible:ring-offset-2 focus-visible:ring-accentColor disabled:opacity-60 disabled:hover:bg-accentColor">
+                class="accent-glow h-[50px] sm:h-14 flex w-full justify-center rounded-full px-3 py-4 text-lg font-semibold leading-6 disabled:opacity-60">
               @if (!loading) {
                 <span>Let's talk</span>
               }

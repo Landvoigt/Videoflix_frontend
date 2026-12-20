@@ -76,33 +76,28 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(240, 248, 255, 0.7);
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(240, 248, 255, 0.95);
-  // stays readable on bright video frames
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-
-  &:hover:not(:disabled) {
-    border-color: #aa42f0; // only the ring, the icon keeps its color
-  }
+  border-width: 1px;
 
   &:disabled {
     opacity: 0.5;
   }
 }
 
+// purple glow like the other main buttons (`accent-glow`), a bit tighter at this size
 .preview-btn-play {
-  border-color: #7400c2;
-  background: #7400c2;
+  border-color: transparent;
+  background: linear-gradient(135deg, #7400c2, #aa42f0) border-box;
+  box-shadow: 0 0 12px rgba(170, 66, 240, 0.65);
   color: white;
   padding-left: 2px;
 
   &:hover:not(:disabled) {
-    border-color: #aa42f0;
-    background: #aa42f0;
+    border-color: transparent;
+    background: linear-gradient(135deg, #9420e0, #b95cf7) border-box;
+    box-shadow: 0 0 16px rgba(170, 66, 240, 0.9);
   }
 }
 
@@ -156,12 +151,6 @@
   .preview-btn {
     pointer-events: auto;
   }
-}
-
-.preview-btn.active {
-  border-color: #aa42f0;
-  background: rgba(116, 0, 194, 0.85);
-  color: white;
 }
 
 // title + description instead of the video

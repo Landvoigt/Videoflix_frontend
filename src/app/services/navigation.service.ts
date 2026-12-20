@@ -11,12 +11,12 @@ export class NavigationService {
   private readonly router = inject(Router);
   private readonly locate = inject(Location);
 
-  /** Page the player was opened from. */
-  private beforePlayer: string | null = null;
+  /** Last page besides player and search; both lead back there. */
+  private lastPage: string | null = null;
 
   constructor() {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
-      if (!event.urlAfterRedirects.startsWith('/watch/')) this.beforePlayer = event.urlAfterRedirects;
+      if (!/^\/(watch|search)\b/.test(event.urlAfterRedirects)) this.lastPage = event.urlAfterRedirects;
     });
   }
 
@@ -85,10 +85,15 @@ export class NavigationService {
     this.router.navigate(['/watch', videoKey], { replaceUrl: true });
   }
 
+  /** Ends the search where it was started; opened by link: on the dashboard. */
+  leaveSearch() {
+    this.router.navigateByUrl(this.lastPage ?? '/dashboard');
+  }
+
   /** Leaves the player to where it was opened; opened by link: to the series or the dashboard. */
   leavePlayer(seriesKey: string | null | undefined) {
-    if (this.beforePlayer) {
-      this.router.navigateByUrl(this.beforePlayer);
+    if (this.lastPage) {
+      this.router.navigateByUrl(this.lastPage);
     } else if (seriesKey) {
       this.series(seriesKey);
     } else {
