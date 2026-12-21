@@ -7,7 +7,9 @@ const CELL = 46;
   selector: 'app-maze-background',
   templateUrl: './maze-background.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './maze-background.component.scss'
+  styleUrl: './maze-background.component.scss',
+  // behind the content of the page; the parent needs `isolate` (or another stacking context)
+  host: { class: 'pointer-events-none absolute inset-0 -z-1 overflow-hidden' }
 })
 export class MazeBackgroundComponent {
   private readonly maze = viewChild.required<ElementRef<HTMLCanvasElement>>('maze');

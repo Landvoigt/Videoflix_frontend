@@ -10,7 +10,8 @@ import * as Interfaces from '../interfaces';
   imports: [VideoComponent, SeriesCardComponent],
   templateUrl: './video-row.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './video-row.component.scss'
+  styleUrl: './video-row.component.scss',
+  host: { class: 'block' }
 })
 export class VideoRowComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) title!: string;

@@ -9,7 +9,8 @@ import * as Interfaces from '../interfaces';
   imports: [RouterLink],
   templateUrl: './series-card.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './series-card.component.scss'
+  styleUrl: './series-card.component.scss',
+  host: { class: 'block min-w-0' }
 })
 export class SeriesCardComponent {
   @Input({ required: true }) series!: Interfaces.Series;

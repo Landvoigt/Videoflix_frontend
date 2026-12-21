@@ -17,22 +17,22 @@
       <div class="mt-16 flex justify-center"><div class="-mt-0.5 size-[27px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div></div>
     } @else if (user) {
       <!-- Details -->
-      <section class="account-card mt-10">
-        <h3 class="account-card-title">Personal details</h3>
+      <section class="rounded-xl bg-[rgba(29,29,29,0.6)] p-6 backdrop-blur-[4px] border border-[#e3d9ffb8] mt-10">
+        <h3 class="text-[1.25rem] font-semibold text-textColorPrimary">Personal details</h3>
         <form [formGroup]="detailsForm" (ngSubmit)="saveDetails()" class="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
           <div class="sm:col-span-2">
-            <label for="accountEmail" class="account-label">Email</label>
+            <label for="accountEmail" class="block text-[1rem] font-medium text-textColorPrimary">Email</label>
             <div class="mt-2">
               <input id="accountEmail" type="email" [value]="user.email" disabled
-                class="account-input cursor-not-allowed bg-gray-200! text-gray-500!">
+                class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0] cursor-not-allowed bg-gray-200! text-gray-500!">
             </div>
             <p class="mt-1 text-sm text-textColorSecondary">Member since {{ user.created_at.slice(0, 10) }}</p>
           </div>
 
           <div class="sm:col-span-2 relative">
-            <label for="accountUsername" class="account-label">Username</label>
+            <label for="accountUsername" class="block text-[1rem] font-medium text-textColorPrimary">Username</label>
             <div class="mt-2">
-              <input id="accountUsername" formControlName="username" type="text" autocomplete="username" maxlength="30" class="account-input">
+              <input id="accountUsername" formControlName="username" type="text" autocomplete="username" maxlength="30" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
             </div>
             @if (hasError(detailsForm, 'username', 'required')) {
               <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* Username is required</span>
@@ -43,21 +43,21 @@
           </div>
 
           <div>
-            <label for="accountFirstName" class="account-label">First name</label>
+            <label for="accountFirstName" class="block text-[1rem] font-medium text-textColorPrimary">First name</label>
             <div class="mt-2">
-              <input id="accountFirstName" formControlName="first_name" type="text" autocomplete="given-name" maxlength="150" class="account-input">
+              <input id="accountFirstName" formControlName="first_name" type="text" autocomplete="given-name" maxlength="150" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
             </div>
           </div>
 
           <div>
-            <label for="accountLastName" class="account-label">Last name</label>
+            <label for="accountLastName" class="block text-[1rem] font-medium text-textColorPrimary">Last name</label>
             <div class="mt-2">
-              <input id="accountLastName" formControlName="last_name" type="text" autocomplete="family-name" maxlength="150" class="account-input">
+              <input id="accountLastName" formControlName="last_name" type="text" autocomplete="family-name" maxlength="150" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
             </div>
           </div>
 
           <div class="sm:col-span-2 flex justify-end">
-            <button type="submit" [disabled]="detailsForm.invalid || detailsForm.pristine || saving !== null" class="account-btn accent-glow">
+            <button type="submit" [disabled]="detailsForm.invalid || detailsForm.pristine || saving !== null" class="flex h-[44px] min-w-40 items-center justify-center rounded-full px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60 accent-glow">
               @if (saving === 'details') {
                 <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               } @else {
@@ -69,14 +69,14 @@
       </section>
 
       <!-- Password -->
-      <section class="account-card mt-8">
-        <h3 class="account-card-title">Change password</h3>
+      <section class="rounded-xl bg-[rgba(29,29,29,0.6)] p-6 backdrop-blur-[4px] border border-[#e3d9ffb8] mt-8">
+        <h3 class="text-[1.25rem] font-semibold text-textColorPrimary">Change password</h3>
         <p class="mt-1 text-sm text-textColorSecondary">You stay logged in here, all other devices are logged out.</p>
         <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="mt-6 grid grid-cols-1 gap-y-8">
           <div class="relative">
-            <label for="currentPassword" class="account-label">Current password</label>
+            <label for="currentPassword" class="block text-[1rem] font-medium text-textColorPrimary">Current password</label>
             <div class="mt-2">
-              <input id="currentPassword" formControlName="current_password" type="password" autocomplete="current-password" class="account-input">
+              <input id="currentPassword" formControlName="current_password" type="password" autocomplete="current-password" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
             </div>
             @if (hasError(passwordForm, 'current_password', 'required')) {
               <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* Current password is required</span>
@@ -84,9 +84,9 @@
           </div>
 
           <div class="relative">
-            <label for="newPassword" class="account-label">New password</label>
+            <label for="newPassword" class="block text-[1rem] font-medium text-textColorPrimary">New password</label>
             <div class="mt-2">
-              <input id="newPassword" formControlName="password" type="password" autocomplete="new-password" class="account-input">
+              <input id="newPassword" formControlName="password" type="password" autocomplete="new-password" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
             </div>
             @if (hasError(passwordForm, 'password', 'required')) {
               <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* New password is required</span>
@@ -97,9 +97,9 @@
           </div>
 
           <div class="relative">
-            <label for="confirmNewPassword" class="account-label">Confirm new password</label>
+            <label for="confirmNewPassword" class="block text-[1rem] font-medium text-textColorPrimary">Confirm new password</label>
             <div class="mt-2">
-              <input id="confirmNewPassword" formControlName="confirmPassword" type="password" autocomplete="new-password" class="account-input">
+              <input id="confirmNewPassword" formControlName="confirmPassword" type="password" autocomplete="new-password" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
             </div>
             @if (hasError(passwordForm, 'confirmPassword', 'passwordsDoNotMatch')) {
               <span class="-bottom-[22px] right-1 left-0.5 absolute text-[0.85rem] text-danger italic">* Passwords do not match</span>
@@ -107,7 +107,7 @@
           </div>
 
           <div class="flex justify-end">
-            <button type="submit" [disabled]="passwordForm.invalid || saving !== null" class="account-btn accent-glow">
+            <button type="submit" [disabled]="passwordForm.invalid || saving !== null" class="flex h-[44px] min-w-40 items-center justify-center rounded-full px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60 accent-glow">
               @if (saving === 'password') {
                 <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
               } @else {
@@ -119,26 +119,26 @@
       </section>
 
       <!-- Delete -->
-      <section class="account-card account-card-danger mt-8 mb-10">
-        <h3 class="account-card-title">Delete account</h3>
+      <section class="rounded-xl bg-[rgba(29,29,29,0.6)] p-6 backdrop-blur-[4px] border border-[rgba(217,5,5,0.6)] mt-8 mb-10">
+        <h3 class="text-[1.25rem] font-semibold text-textColorPrimary">Delete account</h3>
         <p class="mt-1 text-sm text-textColorSecondary">
           Deletes your account with all profiles and your lists. This cannot be undone.
         </p>
         @if (!confirmDelete) {
           <div class="mt-6 flex justify-end">
-            <button type="button" (click)="askDelete()" class="account-btn account-btn-danger">Delete account</button>
+            <button type="button" (click)="askDelete()" class="flex h-[44px] min-w-40 items-center justify-center rounded-full px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-[#b30404] text-white hover:not-disabled:bg-[#d90505]">Delete account</button>
           </div>
         } @else {
           <form animate.enter="animate-fade-in" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" class="mt-6 grid grid-cols-1 gap-y-6">
             <div>
-              <label for="deletePassword" class="account-label">Enter your password to confirm</label>
+              <label for="deletePassword" class="block text-[1rem] font-medium text-textColorPrimary">Enter your password to confirm</label>
               <div class="mt-2">
-                <input id="deletePassword" formControlName="password" type="password" autocomplete="current-password" class="account-input">
+                <input id="deletePassword" formControlName="password" type="password" autocomplete="current-password" class="block w-full rounded-lg border-0 px-3 py-2.5 text-[#111827] [box-shadow:inset_0_0_0_1px_#d1d5db] focus:outline-none focus:[box-shadow:inset_0_0_0_2px_#aa42f0]">
               </div>
             </div>
             <div class="flex justify-end gap-4">
-              <button type="button" (click)="cancelDelete()" [disabled]="saving !== null" class="account-btn glass-button">Cancel</button>
-              <button type="submit" [disabled]="deleteForm.invalid || saving !== null" class="account-btn account-btn-danger">
+              <button type="button" (click)="cancelDelete()" [disabled]="saving !== null" class="flex h-[44px] min-w-40 items-center justify-center rounded-full px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60 glass-button">Cancel</button>
+              <button type="submit" [disabled]="deleteForm.invalid || saving !== null" class="flex h-[44px] min-w-40 items-center justify-center rounded-full px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60 bg-[#b30404] text-white hover:not-disabled:bg-[#d90505]">
                 @if (saving === 'delete') {
                   <div class="size-[22px] animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
                 } @else {

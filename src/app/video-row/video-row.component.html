@@ -1,24 +1,26 @@
 <section>
-  <div class="row-head">
-    <h2 class="row-title">{{ title }}</h2>
+  <div class="mx-10 mb-3 flex min-h-9 items-center justify-between gap-4 max-sm:mx-4 max-sm:mb-2 max-sm:min-h-0">
+    <h2 class="text-[1.35rem] font-semibold text-textColorPrimary text-shadow-md max-sm:text-[1.15rem]">{{ title }}</h2>
     @if (canScrollLeft() || canScrollRight()) {
-      <div class="row-arrows">
-        <button type="button" class="row-arrow glass-button" [disabled]="!canScrollLeft()" (click)="scroll(-1)" aria-label="Scroll left">
+      <div class="flex gap-2 [@media(hover:none)]:hidden">
+        <button type="button" class="glass-button flex size-9 items-center justify-center rounded-full disabled:opacity-30" [disabled]="!canScrollLeft()" (click)="scroll(-1)" aria-label="Scroll left">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
         </button>
-        <button type="button" class="row-arrow glass-button" [disabled]="!canScrollRight()" (click)="scroll(1)" aria-label="Scroll right">
+        <button type="button" class="glass-button flex size-9 items-center justify-center rounded-full disabled:opacity-30" [disabled]="!canScrollRight()" (click)="scroll(1)" aria-label="Scroll right">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
         </button>
       </div>
     }
   </div>
-  <div #track class="row-track" [class.more-left]="canScrollLeft()" [class.more-right]="canScrollRight()" (scroll)="updateArrows()">
+  <div #track
+    class="-my-5 flex snap-x snap-mandatory scroll-px-10 gap-3 overflow-x-auto px-10 py-5 [scrollbar-width:none] max-sm:scroll-px-4 max-sm:px-4 [--fade-left:0px] [--fade-right:0px] [&.more-left]:[--fade-left:4rem] [&.more-right]:[--fade-right:4rem] [mask-image:linear-gradient(to_right,transparent,black_var(--fade-left),black_calc(100%_-_var(--fade-right)),transparent)]"
+    [class.more-left]="canScrollLeft()" [class.more-right]="canScrollRight()" (scroll)="updateArrows()">
     <ng-content></ng-content>
     @for (video of videos; track video.key) {
-      <app-video class="row-item" [video]="video" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-video>
+      <app-video class="flex-[0_0_clamp(13.75rem,22.5vw,21.25rem)] snap-start" [video]="video" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-video>
     }
     @for (item of series; track item.key) {
-      <app-series-card class="row-item" [series]="item" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-series-card>
+      <app-series-card class="flex-[0_0_clamp(13.75rem,22.5vw,21.25rem)] snap-start" [series]="item" animate.enter="animate-stagger-in" [style.animation-delay.ms]="$index * 60"></app-series-card>
     }
   </div>
 </section>

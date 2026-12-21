@@ -14,28 +14,28 @@
 
 <!-- Continue watching -->
 @if (progress.continueWatching().length) {
-  <app-video-row title="Continue watching" animate.enter="animate-fade-in-slow" class="continue-watching">
+  <app-video-row title="Continue watching" animate.enter="animate-fade-in-slow" class="block pt-8 max-sm:pt-6">
     @for (item of progress.continueWatching(); track item.video.key) {
-      <div class="continue-card" animate.leave="animate-fade-out">
-        <button type="button" class="continue-card-open" (click)="resume(item)" [attr.aria-label]="'Continue ' + entryTitle(item) + ' ' + entryEpisode(item)">
-          <div class="continue-card-image">
+      <div class="group relative min-w-0 flex-[0_0_16rem] snap-start text-textColorPrimary" animate.leave="animate-fade-out">
+        <button type="button" class="block w-full text-left" (click)="resume(item)" [attr.aria-label]="'Continue ' + entryTitle(item) + ' ' + entryEpisode(item)">
+          <div class="relative aspect-video overflow-hidden rounded-md border border-[rgba(241,248,253,0.2)] [background:linear-gradient(to_right,#000510,#320e4d)_padding-box,linear-gradient(black,black)_border-box] transition-[border-color,box-shadow] duration-150 ease-[ease] group-hover:border-[rgba(192,132,252,0.9)] group-hover:shadow-[0_0_18px_rgba(170,66,240,0.5)]">
             @if (item.video.thumbnail_url) {
-              <img [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
+              <img class="size-full object-cover transition-[filter] duration-150 ease-[ease] group-hover:brightness-70" [src]="item.video.thumbnail_url" alt="" [attr.draggable]="false">
             }
-            <div class="continue-card-play">
+            <div class="absolute inset-0 flex items-center justify-center text-white opacity-0 transition-opacity duration-150 ease-[ease] group-hover:opacity-100">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-10" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
             </div>
-            <div class="continue-card-bar"><div [style.width.%]="progressPercent(item)"></div></div>
+            <div class="absolute inset-x-0 bottom-0 h-1 bg-white/25"><div class="h-full bg-brandRed" [style.width.%]="progressPercent(item)"></div></div>
           </div>
-          <div class="continue-card-text">
+          <div class="mt-1.5 flex justify-between gap-2 text-[0.9rem]">
             <span class="truncate">{{ entryTitle(item) }}</span>
-            <span class="continue-card-left">{{ remaining(item) }}</span>
+            <span class="shrink-0 text-[rgba(240,248,255,0.6)]">{{ remaining(item) }}</span>
           </div>
           @if (entryEpisode(item)) {
-            <div class="continue-card-episode truncate">{{ entryEpisode(item) }}</div>
+            <div class="truncate text-[0.8rem] text-[rgba(240,248,255,0.6)]">{{ entryEpisode(item) }}</div>
           }
         </button>
-        <button type="button" class="continue-card-remove glass-button" (click)="remove(item)"
+        <button type="button" class="glass-button absolute top-[0.4rem] right-[0.4rem] flex size-8 items-center justify-center rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100" (click)="remove(item)"
           [attr.aria-label]="'Remove ' + entryTitle(item) + ' from continue watching'" title="Remove from continue watching">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
         </button>
@@ -45,7 +45,7 @@
 }
 
 <!-- Rows -->
-<div class="dashboard-rows">
+<div class="flex flex-col gap-10 pt-10 pb-4 max-sm:gap-7 max-sm:pt-6">
   @if (newestFilms().length) {
     <app-video-row title="New on Liamov" [videos]="newestFilms()"></app-video-row>
   }

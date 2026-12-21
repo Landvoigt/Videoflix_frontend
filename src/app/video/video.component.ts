@@ -11,7 +11,8 @@ import * as Interfaces from '../interfaces';
   imports: [],
   templateUrl: './video.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './video.component.scss'
+  styleUrl: './video.component.scss',
+  host: { class: 'block' }
 })
 export class VideoComponent implements OnDestroy {
   @Input({ required: true }) video!: Interfaces.Video;

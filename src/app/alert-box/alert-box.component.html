@@ -1,7 +1,8 @@
 @if (message) {
   <div animate.enter="animate-fade-in-alert" animate.leave="animate-fade-out-alert">
-    <div class="alert-box" [ngClass]="type" [attr.role]="type === 'error' ? 'alert' : 'status'">
-      <div class="alert-wrapper">
+    <div class="fixed top-8 left-1/2 z-9999 flex min-h-14 w-max min-w-[min(350px,calc(100vw_-_2rem))] max-w-[min(600px,calc(100vw_-_2rem))] -translate-x-1/2 items-center rounded-lg px-4 py-3 text-[#252525] shadow-[0_2px_10px_rgba(0,0,0,0.1)]"
+      [ngClass]="{ 'bg-[#5ff182]': type === 'success', 'bg-[#ff919b]': type === 'error', 'bg-[#c39af9]': type === 'info', 'bg-[#edd896]': type === 'warning' }" [attr.role]="type === 'error' ? 'alert' : 'status'">
+      <div class="flex size-full items-center justify-between gap-4">
         @switch (type) {
           @case ('error') {
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -25,11 +26,11 @@
                   </svg>
                 }
               }
-              <div class="alert-text">{{ message }}</div>
+              <div class="flex-1 text-center text-[15px] font-medium">{{ message }}</div>
               @if (action) {
-                <button type="button" (click)="runAction()" class="alert-action">{{ action.label }}</button>
+                <button type="button" (click)="runAction()" class="rounded-full border-[1.5px] border-current px-3 py-1 text-[15px] font-bold hover:bg-black/12">{{ action.label }}</button>
               }
-              <button type="button" (click)="close()" class="alert-close" aria-label="Close">
+              <button type="button" (click)="close()" class="ml-auto cursor-pointer border-none bg-transparent" aria-label="Close">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                   stroke="currentColor" class="size-5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />

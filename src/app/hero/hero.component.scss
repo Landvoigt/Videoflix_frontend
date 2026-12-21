@@ -1,53 +1,6 @@
-.random-video-wrapper {
-  // above the section links on phones
-  --hero-bottom: 50px;
-  height: 100vh;
-  height: 100svh; // without the address bar of phones
-
-  @media (max-width: 767px) {
-    --hero-bottom: 110px;
-  }
-
-  position: relative;
-
-  video {
-    top: 0;
-    left: 0;
-    object-fit: cover;
-  }
-
-  .random-video-container {
-    transition: opacity 2s ease-in-out;
-
-    .hero-scrim {
-      position: absolute;
-      inset: 0;
-      z-index: 25; // above video (10) and thumbnail (20), below the info (30)
-      pointer-events: none;
-      // from the bottom, where the info sits
-      background: linear-gradient(to top, rgba(0, 5, 16, 0.92) 0%, rgba(0, 5, 16, 0.7) 25%, rgba(0, 5, 16, 0.3) 50%, transparent 70%);
-    }
-
-    .random-video-overlay {
-      left: 0;
-      top: 0;
-      // info at the bottom, its lower edge level with the mute button
-      padding: 0 5% var(--hero-bottom);
-
-      .fsk-logo {
-        top: 0;
-        margin-top: max(9%, 6rem);
-        right: 0;
-        z-index: 1;
-        background-color: rgba(0, 0, 0, 0.3);
-      }
-    }
-
-    .mute-btn-container {
-      right: 50px;
-      bottom: var(--hero-bottom);
-      z-index: 100;
-      border-radius: 9999px; // round, like the tile preview buttons
-    }
-  }
+// video.js moves the classes of the <video> to its wrapper, so the video element itself is styled here
+video {
+  top: 0;
+  left: 0;
+  object-fit: cover;
 }

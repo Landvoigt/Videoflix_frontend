@@ -24,7 +24,7 @@
       @for (profile of profiles; track profile.id) {
         <div class="group relative w-32 md:w-40 lg:w-44">
           <button type="button" class="profile-open block w-full rounded-[1.75rem]" (click)="startApp(profile)" [attr.aria-label]="'Watch as ' + profile.name">
-            <span class="picture">
+            <span class="block aspect-square overflow-hidden rounded-[1.75rem] border-2 border-white/16 transition-[scale,border-color,box-shadow,background-color] duration-250 ease-[ease] group-hover:scale-105 group-hover:border-accentText group-hover:shadow-[0_0_34px_rgba(170,66,240,0.65)]">
               <img [src]="profileImage(profile.avatar_id)" alt="" class="size-full object-cover">
             </span>
             <span class="mt-4 block truncate px-1 text-lg font-medium text-textColorSecondary transition-colors duration-200 group-hover:text-white">{{ profile.name }}</span>
@@ -45,7 +45,7 @@
       @if (state === 'ready' && profiles.length < 3) {
         <div class="group w-32 md:w-40 lg:w-44">
           <button type="button" (click)="openCreateProfile()" class="block w-full rounded-[1.75rem]" aria-label="Create a profile">
-            <span class="picture picture-new">
+            <span class="block aspect-square overflow-hidden rounded-[1.75rem] border-2 border-white/16 transition-[scale,border-color,box-shadow,background-color] duration-250 ease-[ease] group-hover:scale-105 group-hover:border-accentText group-hover:shadow-[0_0_34px_rgba(170,66,240,0.65)] flex items-center justify-center border-dashed bg-white/5 text-[rgba(240,248,255,0.8)] group-hover:bg-[rgba(116,0,194,0.35)] group-hover:text-white">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.25" stroke="currentColor" class="size-14 md:size-16" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>

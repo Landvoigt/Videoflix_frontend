@@ -37,14 +37,14 @@
       <form (ngSubmit)="createOrEdit()" class="flex min-h-0 min-w-0 flex-1 flex-col gap-5 p-5 md:p-8">
         <h2 id="dialogTitle" class="text-2xl font-bold max-md:sr-only md:pr-12">{{ isEdit ? 'Edit profile' : 'New profile' }}</h2>
 
-        <div class="flex shrink-0 gap-3">
+        <div class="flex shrink-0 gap-3 max-[400px]:flex-col">
           <label class="min-w-0 flex-1 text-sm text-textColorSecondary">
             Name
-            <input #nameInput id="profileName" name="name" type="text" [(ngModel)]="profile.name" maxlength="25" autocomplete="off" placeholder="At least 3 characters" class="glass-input mt-1.5">
+            <input #nameInput id="profileName" name="name" type="text" [(ngModel)]="profile.name" maxlength="25" autocomplete="off" placeholder="At least 3 characters" class="block h-[46px] w-full rounded-full border border-white/20 bg-white/7 px-[1.1rem] text-[1rem] text-[rgba(240,248,255,0.95)] [color-scheme:dark] placeholder:text-[rgba(240,248,255,0.5)] focus:border-accentColorHover focus:[box-shadow:0_0_14px_rgba(170,66,240,0.35)] [&_option]:bg-[#0a0418] mt-1.5">
           </label>
-          <label class="w-32 shrink-0 text-sm text-textColorSecondary md:w-36">
+          <label class="w-32 shrink-0 text-sm text-textColorSecondary max-[400px]:w-full md:w-36">
             Language
-            <select id="profileLanguage" name="language" [(ngModel)]="profile.language" class="glass-input mt-1.5">
+            <select id="profileLanguage" name="language" [(ngModel)]="profile.language" class="block h-[46px] w-full rounded-full border border-white/20 bg-white/7 px-[1.1rem] text-[1rem] text-[rgba(240,248,255,0.95)] [color-scheme:dark] placeholder:text-[rgba(240,248,255,0.5)] focus:border-accentColorHover focus:[box-shadow:0_0_14px_rgba(170,66,240,0.35)] [&_option]:bg-[#0a0418] mt-1.5 pr-9 bg-position-[right_0.75rem_center]">
               @for (language of languages; track language.code) {
                 <option [value]="language.code">{{ language.label }}</option>
               }
@@ -52,9 +52,10 @@
           </label>
         </div>
 
-        <div class="pictures" role="group" aria-label="Profile picture">
+        <div class="-mx-3 grid min-h-24 flex-[0_1_auto] auto-rows-max grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-3 overflow-y-auto px-3 pt-3 pb-6 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem,black_calc(100%_-_1.5rem),transparent)]" role="group" aria-label="Profile picture">
           @for (pic of profileImages; track pic; let i = $index) {
-            <button type="button" (click)="selectImage(i)" class="picture" [class.selected]="i === selectedImageIndex"
+            <button type="button" (click)="selectImage(i)" [class.selected]="i === selectedImageIndex"
+              class="aspect-square overflow-hidden rounded-[1.1rem] border-2 border-transparent opacity-70 hover:not-[.selected]:border-[rgba(192,132,252,0.7)] hover:opacity-100 [&.selected]:border-accentText [&.selected]:opacity-100 [&.selected]:shadow-[0_0_18px_rgba(170,66,240,0.75)]"
               [attr.aria-label]="'Picture ' + (i + 1)" [attr.aria-pressed]="i === selectedImageIndex">
               <img [src]="pic" alt="" loading="lazy" class="size-full object-cover">
             </button>

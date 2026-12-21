@@ -4,9 +4,9 @@
 
   @if (!loading) {
     <main class="relative flex min-h-dvh flex-col items-center justify-center gap-5 px-6 text-center" animate.enter="animate-fade-in-slow">
-      <h1 class="wordmark" aria-label="Liamov">LIA<span class="wordmark-accent"><span class="wordmark-dot">.</span>MOV</span></h1>
+      <h1 class="text-[length:clamp(3.4rem,10vw,8.5rem)] leading-[0.95] font-black tracking-[-0.04em] text-[rgba(240,248,255,0.94)]" aria-label="Liamov">LIA<span class="bg-[linear-gradient(135deg,#c27cfa,#7400c2)] bg-clip-text pr-[0.06em] text-transparent drop-shadow-[0_0_24px_rgba(170,66,240,0.55)]"><span class="mx-[0.06em] text-[0.6em]">.</span>MOV</span></h1>
 
-      <p class="slogan"><b>L</b>ost&ngsp;<b>i</b>n&ngsp;<b>a</b>&ngsp;<b>m</b>aze&ngsp;<b>o</b>f&ngsp;<b>v</b>ideos</p>
+      <p class="text-[length:clamp(1.05rem,2.5vw,1.85rem)] font-light tracking-[0.32em] text-[rgba(240,248,255,0.6)] uppercase max-[480px]:text-[length:min(0.95rem,3.7vw)] max-[480px]:tracking-[0.22em] max-[480px]:whitespace-nowrap [&_b]:font-extrabold [&_b]:text-accentText [&_b]:[text-shadow:0_0_14px_rgba(170,66,240,0.8)]"><b>L</b>ost&ngsp;<b>i</b>n&ngsp;<b>a</b>&ngsp;<b>m</b>aze&ngsp;<b>o</b>f&ngsp;<b>v</b>ideos</p>
 
       <div class="mt-6 flex items-center justify-center gap-x-5">
         <a [routerLink]="loggedIn ? '/selection' : '/register'" class="accent-glow cursor-pointer rounded-full px-6 py-2 text-md font-semibold md:py-2.5 md:text-lg">
