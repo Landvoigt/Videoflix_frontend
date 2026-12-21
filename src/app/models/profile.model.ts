@@ -18,7 +18,7 @@ export class Profile {
 
 /** Profile pictures; a profile stores the index, so new ones are only added at the end. */
 export const ProfileImages: string[] = Array.from(
-    { length: 18 },
+    { length: 36 },
     (_, i) => `/assets/img/profile-images/profile_${i + 1}.webp`
 );
 
