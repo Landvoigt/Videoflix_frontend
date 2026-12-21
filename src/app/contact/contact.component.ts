@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { finalize } from 'rxjs';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 import { AlertService } from '../services/alert.service';
 import { RestService } from '../services/rest.service';
 import { ErrorService } from '../services/error.service';
@@ -12,8 +13,10 @@ import * as Interfaces from '../interfaces';
 
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule, NavbarComponent, FooterComponent],
+  imports: [ReactiveFormsModule, NavbarComponent, FooterComponent, MazeBackgroundComponent],
   templateUrl: './contact.component.html',
+  // page and footer fill the screen together, without scrolling when the page is short
+  host: { class: 'flex min-h-dvh flex-col' },
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ContactComponent {

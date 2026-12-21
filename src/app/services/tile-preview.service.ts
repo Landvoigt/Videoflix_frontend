@@ -34,8 +34,10 @@ export class TilePreviewService {
 
   constructor() {
     inject(Router).events.pipe(filter((event) => event instanceof NavigationStart)).subscribe(() => this.close());
-    // the card is positioned for the current scroll position
-    window.addEventListener('scroll', () => this.close(), { passive: true, capture: true });
+    // the card is positioned for the current scroll position; scrolling its own description keeps it open
+    window.addEventListener('scroll', (event) => {
+      if (!(event.target instanceof Element && event.target.closest('[data-tile-preview]'))) this.close();
+    }, { passive: true, capture: true });
     window.addEventListener('resize', () => this.close(), { passive: true });
   }
 

@@ -17,9 +17,11 @@ import { formatDuration } from '../utils/format';
 import * as Interfaces from '../interfaces';
 
 /** Series page: info, season tabs and episode list. */
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
+import { MazeTransitionComponent } from '../maze-transition/maze-transition.component';
 @Component({
   selector: 'app-series-detail',
-  imports: [RouterLink, NavbarComponent, FooterComponent],
+  imports: [RouterLink, NavbarComponent, FooterComponent, MazeBackgroundComponent, MazeTransitionComponent],
   templateUrl: './series-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './series-detail.component.scss'

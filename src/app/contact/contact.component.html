@@ -1,10 +1,11 @@
 <navbar></navbar>
-<div animate.enter="animate-fade-in" class="bg-linear-to-r from-default-from to-default-to min-h-screen px-6 pt-28 pb-12 lg:px-8">
-  <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-6 mx-auto max-w-xl">
+<div animate.enter="animate-fade-in" class="relative isolate flex-1 bg-linear-to-r from-default-from to-default-to px-4 pt-42 pb-4 lg:px-8">
+  <app-maze-background class="blurred page"></app-maze-background>
+  <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-6 mx-auto w-full max-w-2xl px-5 py-8 sm:px-10 rounded-[2rem] border border-white/10 bg-glass/45 shadow-[0_0_90px_rgb(116_0_194/0.25)] backdrop-blur-[14px]">
     <div class="mx-auto max-w-2xl text-center">
       <h2 class="text-3xl font-bold tracking-tight text-textColorPrimary sm:text-4xl">Contact us</h2>
     </div>
-    <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 mt-10">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 mt-6">
       <div>
         <label for="firstName"
           class="block text-md sm:text-lg md:text-lg lg:text-lg font-medium leading-6 text-textColorPrimary">First
@@ -101,7 +102,7 @@
                 </div>
               </div>
           </div>
-          <div class="mt-20">
+          <div class="mt-10">
             <button type="submit" [disabled]="contactForm.invalid || loading"
                 class="accent-glow h-[50px] sm:h-14 flex w-full justify-center rounded-full px-3 py-4 text-lg font-semibold leading-6 disabled:opacity-60">
               @if (!loading) {

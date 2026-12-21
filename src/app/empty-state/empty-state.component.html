@@ -1,9 +1,13 @@
-<div class="flex flex-col items-center gap-2 px-6 py-24 text-center text-textColorSecondary">
-  <h2 class="text-[1.5rem] font-semibold text-textColorPrimary">{{ heading }}</h2>
-  @if (text) {
-    <p>{{ text }}</p>
-  }
-  @if (action) {
-    <button type="button" class="accent-glow mt-4 rounded-full px-6 py-2 font-semibold" (click)="actionClick.emit()">{{ action }}</button>
-  }
+<div class="px-4 pt-14 pb-20">
+  <!-- light glass like the dialogs, so the text stands out from the maze -->
+  <div class="mx-auto flex w-fit max-w-xl flex-col items-center gap-2 rounded-[2rem] border border-white/10 bg-glass/45 px-8 py-9 text-center text-textColorSecondary
+    shadow-[0_0_90px_rgb(116_0_194/0.25)] backdrop-blur-[14px] md:px-12">
+    <h2 class="text-[1.5rem] font-semibold text-textColorPrimary">{{ heading }}</h2>
+    @if (text) {
+      <p>{{ text }}</p>
+    }
+    @if (action) {
+      <button type="button" class="accent-glow mt-4 rounded-full px-6 py-2 font-semibold" (click)="actionClick.emit()">{{ action }}</button>
+    }
+  </div>
 </div>

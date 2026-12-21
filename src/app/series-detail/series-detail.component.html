@@ -1,5 +1,6 @@
 <navbar></navbar>
-<main class="series-detail min-h-screen bg-linear-to-r from-default-from to-default-to">
+<main class="series-detail relative isolate min-h-screen bg-linear-to-r from-default-from to-default-to">
+  <app-maze-background class="blurred page"></app-maze-background>
   @if (loading()) {
     <div class="flex justify-center items-center py-40"><img src="assets/svg/rings.svg" alt="Loading"></div>
   } @else if (series(); as series) {
@@ -33,6 +34,8 @@
         }
       </div>
     </section>
+
+    <app-maze-transition></app-maze-transition>
 
     <!-- Episodes -->
     <section class="max-w-[64rem] px-10 pt-4 pb-12 max-sm:px-4 max-sm:pb-10">

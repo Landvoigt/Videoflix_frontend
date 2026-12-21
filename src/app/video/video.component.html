@@ -1,15 +1,25 @@
-<button type="button"
-  class="relative block aspect-video w-full overflow-hidden rounded-md border border-[rgba(241,248,253,0.15)] text-left [background:linear-gradient(to_right,#000510,#320e4d)_padding-box,linear-gradient(black,black)_border-box] transition-[border-color,box-shadow] duration-150 ease-[ease] hover:border-[rgba(192,132,252,0.9)] hover:shadow-[0_0_18px_rgba(170,66,240,0.5)] focus-visible:border-[rgba(192,132,252,0.9)] focus-visible:shadow-[0_0_18px_rgba(170,66,240,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accentColorHover" (mouseenter)="onEnter()" (mouseleave)="onLeave()" (click)="play()"
+<!-- picture on top, title below (like all cards in the rows); hover and keyboard focus frame both with the purple glow -->
+<button type="button" class="group block w-full text-left rounded-md border border-transparent transition-[border-color,box-shadow] duration-150 ease-[ease] hover:border-[rgba(192,132,252,0.9)] hover:shadow-[0_0_18px_rgba(170,66,240,0.5)] focus-visible:border-[rgba(192,132,252,0.9)] focus-visible:shadow-[0_0_18px_rgba(170,66,240,0.5)] focus-visible:outline-none" (mouseenter)="onEnter()" (mouseleave)="onLeave()" (click)="play()"
   [attr.aria-label]="'Play ' + video.title">
-  @if (video.thumbnail_url) {
-    <img class="size-full object-cover" [src]="video.thumbnail_url" alt="" loading="lazy" [attr.draggable]="false">
-  } @else {
-    <span class="absolute inset-0 flex items-center justify-center text-[2.5rem] text-[rgba(240,248,255,0.5)] mr-4 font-black max-md:m-0">L</span>
-  }
-  <span class="absolute inset-x-0 bottom-0 flex items-baseline gap-1.5 bg-[linear-gradient(to_top,rgba(0,0,0,0.85),transparent)] px-2.5 pt-7 pb-2 text-[0.9rem] font-semibold text-textColorPrimary text-shadow-sm">
-    @if (video.series) {
-      <span class="shrink-0 text-[0.75rem] text-[rgba(240,248,255,0.7)]">{{ episodeLabel(video) }}</span>
+  <!-- gradient only inside (for missing pictures): the see-through border sits on black, so it never looks purple.
+    Hover and keyboard focus: same purple edge and glow as the glass buttons ("Add to watchlist"). -->
+  <span #thumb class="relative block aspect-video overflow-hidden rounded-t-md border border-[rgba(241,248,253,0.15)]
+    [background:linear-gradient(to_right,#000510,#320e4d)_padding-box,linear-gradient(black,black)_border-box]
+    transition-[border-color,box-shadow] duration-150 ease-[ease]
+    group-hover:border-transparent group-focus-visible:border-transparent">
+    @if (video.thumbnail_url) {
+      <img class="size-full object-cover" [src]="video.thumbnail_url" alt="" loading="lazy" [attr.draggable]="false">
+    } @else {
+      <span class="absolute inset-0 flex items-center justify-center text-[2.5rem] font-black text-[rgba(240,248,255,0.5)]">L</span>
     }
-    <span class="truncate">{{ video.title }}</span>
+    @if (video.duration) {
+      <span class="absolute top-2 right-2 rounded-sm bg-black/60 px-1.5 text-[0.75rem] leading-5 text-textColorPrimary">{{ formatDuration(video.duration) }}</span>
+    }
+  </span>
+  <span class="block truncate bg-[linear-gradient(to_bottom,rgba(8,6,16,0.75),transparent)] px-2.5 pt-1.5 pb-2.5 text-[0.9rem] font-semibold text-textColorPrimary">
+    @if (video.series) {
+      <span class="mr-1 text-[0.8rem] font-normal text-[rgba(240,248,255,0.6)]">{{ episodeLabel(video) }}</span>
+    }
+    {{ video.title }}
   </span>
 </button>

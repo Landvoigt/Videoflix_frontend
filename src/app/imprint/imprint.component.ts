@@ -1,11 +1,14 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 
 @Component({
   selector: 'app-imprint',
-  imports: [NavbarComponent, FooterComponent],
+  imports: [NavbarComponent, FooterComponent, MazeBackgroundComponent],
   templateUrl: './imprint.component.html',
+  // page and footer fill the screen together, without scrolling when the page is short
+  host: { class: 'flex min-h-dvh flex-col' },
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ImprintComponent {}

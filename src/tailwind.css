@@ -59,6 +59,7 @@
   --animate-preview-out: preview-out 120ms ease-in both;
   --animate-maze-drift: maze-drift 18s ease-in-out infinite alternate;
   --animate-maze-shine: maze-shine 7.7s linear infinite;
+  --animate-line-shine: line-shine 5s ease-in-out infinite;
 
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -70,6 +71,7 @@
   @keyframes preview-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.9); } }
   @keyframes maze-drift { to { transform: translate(-90px, -70px); } }
   @keyframes maze-shine { from { background-position: 100% 100%; } to { background-position: 0% 0%; } }
+  @keyframes line-shine { from { transform: translateX(-100%); } 70%, to { transform: translateX(300%); } }
 }
 
 /*

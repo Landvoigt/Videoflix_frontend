@@ -1,30 +1,33 @@
-import { Component, ChangeDetectionStrategy, ElementRef, Input, OnDestroy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, Input, OnDestroy, ViewChild, inject } from '@angular/core';
 import { NavigationService } from '../services/navigation.service';
 import { TilePreviewService } from '../services/tile-preview.service';
 import { episodeLabel } from '../utils/episodes';
+import { formatDuration } from '../utils/format';
 
 import * as Interfaces from '../interfaces';
 
-/** Video tile: 16:9 thumbnail with title. Hover opens the floating preview, click plays. */
+/** Video tile: 16:9 thumbnail, title below. Hover opens the floating preview, click plays. */
 @Component({
   selector: 'app-video',
   imports: [],
   templateUrl: './video.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './video.component.scss',
-  host: { class: 'block' }
+  host: { class: 'block min-w-0' }
 })
 export class VideoComponent implements OnDestroy {
   @Input({ required: true }) video!: Interfaces.Video;
+  /** The picture: the preview opens over it. */
+  @ViewChild('thumb', { static: true }) thumb!: ElementRef<HTMLElement>;
 
   readonly episodeLabel = episodeLabel;
+  readonly formatDuration = formatDuration;
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly preview = inject(TilePreviewService);
   private readonly nav = inject(NavigationService);
 
   onEnter(): void {
-    this.preview.enterTile(this.video, this.host.nativeElement);
+    this.preview.enterTile(this.video, this.thumb.nativeElement);
   }
 
   onLeave(): void {

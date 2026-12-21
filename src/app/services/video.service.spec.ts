@@ -24,6 +24,8 @@ describe('VideoService', () => {
         http.expectOne(`${PROFILE(1)}/watchlist/`).flush([]);
     });
 
+    afterEach(() => http.verify());
+
     it('ignores a late watchlist of the previous profile', () => {
         service.loadWatchlist(1);
         const late = http.expectOne(`${PROFILE(1)}/watchlist/`);

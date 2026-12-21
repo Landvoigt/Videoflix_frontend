@@ -2,23 +2,30 @@ import { Component, ChangeDetectionStrategy, OnInit, computed, inject } from '@a
 import { HeroComponent } from '../../hero/hero.component';
 import { VideoRowComponent } from '../../video-row/video-row.component';
 import { EmptyStateComponent } from '../../empty-state/empty-state.component';
+import { MazeTransitionComponent } from '../../maze-transition/maze-transition.component';
 import { VideoService } from '../../services/video.service';
 import { ProgressService } from '../../services/progress.service';
 import { NavigationService } from '../../services/navigation.service';
 import { episodeLabel } from '../../utils/episodes';
-import { durationSeconds, formatSeconds } from '../../utils/format';
+import { durationSeconds, formatDuration } from '../../utils/format';
 
 import * as Interfaces from '../../interfaces';
 
 /** Start page: preview of a random film, "continue watching", newest films and series, the watchlist. */
 @Component({
   selector: 'app-dashboard',
-  imports: [HeroComponent, VideoRowComponent, EmptyStateComponent],
+  imports: [HeroComponent, VideoRowComponent, EmptyStateComponent, MazeTransitionComponent],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit {
+  readonly formatDuration = formatDuration;
+  /** Films in the row of new ones. */
+  private readonly NEWEST: number = 10;
+  /** At most this many per row; the pages Films, Series and Watchlist show everything. */
+  private readonly ROW_LIMIT: number = 30;
+
   /** Film shown in the big preview. */
   heroFilm?: Interfaces.Video;
 
@@ -26,9 +33,14 @@ export class DashboardComponent implements OnInit {
   readonly videoService = inject(VideoService);
   readonly progress = inject(ProgressService);
 
+  /** The newest films (the row "Films" has all of them). */
+  readonly newestFilms = computed(() => newestFirst(this.videoService.films()).slice(0, this.NEWEST));
+  /** Films A to Z. */
+  readonly filmsByTitle = computed(() => [...this.videoService.films()].sort((a, b) => a.title.localeCompare(b.title)).slice(0, this.ROW_LIMIT));
   /** Newest first. */
-  readonly newestFilms = computed(() => newestFirst(this.videoService.films()));
-  readonly newestSeries = computed(() => newestFirst(this.videoService.series()));
+  readonly newestSeries = computed(() => newestFirst(this.videoService.series()).slice(0, this.ROW_LIMIT));
+  readonly watchlistRow = computed(() => this.videoService.watchlist().slice(0, this.ROW_LIMIT));
+  readonly continueRow = computed(() => this.progress.continueWatching().slice(0, this.ROW_LIMIT));
 
   /** Nothing to show in the big preview, but there are rows. */
   readonly onlyRows = computed(() => !this.videoService.loadFailed() && (this.newestSeries().length > 0 || this.progress.continueWatching().length > 0));
@@ -66,12 +78,6 @@ export class DashboardComponent implements OnInit {
   progressPercent(item: Interfaces.ContinueWatchingItem): number {
     const total = durationSeconds(item.video.duration);
     return total ? Math.min(100, Math.round(item.position / total * 100)) : 0;
-  }
-
-  /** Remaining time of an entry, e.g. "23min left". */
-  remaining(item: Interfaces.ContinueWatchingItem): string {
-    const left = durationSeconds(item.video.duration) - item.position;
-    return left > 0 ? `${formatSeconds(left)} left` : '';
   }
 }
 

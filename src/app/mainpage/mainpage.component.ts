@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { LoadingScreenComponent } from '../loading-screen/loading-screen.component';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { FooterComponent } from '../footer/footer.component';
+import { MazeBackgroundComponent } from '../maze-background/maze-background.component';
 import { VideoService } from '../services/video.service';
 import { ProfileService } from '../services/profile.service';
 import { NavigationService } from '../services/navigation.service';
@@ -12,7 +13,7 @@ import { ErrorService } from '../services/error.service';
 /** Frame of the sections (dashboard, films, series, watchlist, search): navbar, loading screen, footer. */
 @Component({
   selector: 'app-mainpage',
-  imports: [AsyncPipe, RouterOutlet, LoadingScreenComponent, NavbarComponent, FooterComponent],
+  imports: [AsyncPipe, RouterOutlet, LoadingScreenComponent, NavbarComponent, FooterComponent, MazeBackgroundComponent],
   templateUrl: './mainpage.component.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })
