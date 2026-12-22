@@ -9,8 +9,8 @@ import * as Interfaces from '../interfaces';
   selector: 'app-alert-box',
   imports: [CommonModule],
   templateUrl: './alert-box.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './alert-box.component.scss'
+  styleUrl: './alert-box.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AlertBoxComponent implements OnInit, OnDestroy {
   message: string = '';

@@ -22,8 +22,8 @@ type Player = ReturnType<typeof videojs>;
   selector: 'app-tile-preview',
   imports: [],
   templateUrl: './tile-preview.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './tile-preview.component.scss'
+  styleUrl: './tile-preview.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class TilePreviewComponent implements OnDestroy {
   readonly formatDuration = formatDuration;

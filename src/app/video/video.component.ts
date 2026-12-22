@@ -11,8 +11,8 @@ import * as Interfaces from '../interfaces';
   selector: 'app-video',
   imports: [],
   templateUrl: './video.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './video.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'block min-w-0' }
 })
 export class VideoComponent implements OnDestroy {

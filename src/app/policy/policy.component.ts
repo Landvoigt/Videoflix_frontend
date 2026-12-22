@@ -8,8 +8,8 @@ import { MazeBackgroundComponent } from '../maze-background/maze-background.comp
   selector: 'app-policy',
   imports: [RouterLink, NavbarComponent, FooterComponent, MazeBackgroundComponent],
   templateUrl: './policy.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   // page and footer fill the screen together, without scrolling when the page is short
-  host: { class: 'flex min-h-dvh flex-col' },
-  changeDetection: ChangeDetectionStrategy.Eager
+  host: { class: 'flex min-h-dvh flex-col' }
 })
 export class PolicyComponent {}

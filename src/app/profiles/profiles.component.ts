@@ -14,8 +14,8 @@ import * as Models from '../models';
   selector: 'app-profiles',
   imports: [RouterLink, DialogCreateProfileComponent, MazeBackgroundComponent],
   templateUrl: './profiles.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './profiles.component.scss'
+  styleUrl: './profiles.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ProfilesComponent implements OnInit, OnDestroy {
   profiles: Models.Profile[] = [];

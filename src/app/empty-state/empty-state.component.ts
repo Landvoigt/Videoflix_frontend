@@ -5,8 +5,8 @@ import { Component, ChangeDetectionStrategy, EventEmitter, Input, Output } from 
   selector: 'app-empty-state',
   imports: [],
   templateUrl: './empty-state.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './empty-state.component.scss'
+  styleUrl: './empty-state.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EmptyStateComponent {
   @Input({ required: true }) heading!: string;

@@ -12,8 +12,8 @@ import * as Models from '../models';
   selector: 'app-dialog-create-profile',
   imports: [NgTemplateOutlet, FormsModule],
   templateUrl: './dialog-create-profile.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './dialog-create-profile.component.scss'
+  styleUrl: './dialog-create-profile.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class DialogCreateProfileComponent implements OnInit, AfterViewInit {
   @Input() isEdit: boolean = false;

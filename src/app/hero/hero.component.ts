@@ -13,8 +13,8 @@ import * as Interfaces from '../interfaces';
   selector: 'app-hero',
   imports: [],
   templateUrl: './hero.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './hero.component.scss'
+  styleUrl: './hero.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class HeroComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) video!: Interfaces.Video;

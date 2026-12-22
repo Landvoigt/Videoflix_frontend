@@ -13,8 +13,8 @@ import * as Interfaces from '../../interfaces';
   selector: 'app-series',
   imports: [SeriesCardComponent, EmptyStateComponent],
   templateUrl: './series.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './series.component.scss'
+  styleUrl: './series.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SeriesComponent implements OnInit {
   readonly sections = signal<CatalogSection<Interfaces.Series>[]>([]);

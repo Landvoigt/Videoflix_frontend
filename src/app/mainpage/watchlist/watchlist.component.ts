@@ -8,8 +8,8 @@ import { VideoService } from '../../services/video.service';
   selector: 'app-watchlist',
   imports: [VideoComponent, EmptyStateComponent],
   templateUrl: './watchlist.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './watchlist.component.scss'
+  styleUrl: './watchlist.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class WatchlistComponent {
   readonly videoService = inject(VideoService);

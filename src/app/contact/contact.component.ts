@@ -15,9 +15,9 @@ import * as Interfaces from '../interfaces';
   selector: 'app-contact',
   imports: [ReactiveFormsModule, NavbarComponent, FooterComponent, MazeBackgroundComponent],
   templateUrl: './contact.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   // page and footer fill the screen together, without scrolling when the page is short
-  host: { class: 'flex min-h-dvh flex-col' },
-  changeDetection: ChangeDetectionStrategy.Eager
+  host: { class: 'flex min-h-dvh flex-col' }
 })
 export class ContactComponent {
   readonly contactForm = new FormGroup<Interfaces.ContactFormModel>({

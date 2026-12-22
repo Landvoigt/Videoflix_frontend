@@ -19,8 +19,8 @@ type Section = 'details' | 'password' | 'delete';
   selector: 'app-account',
   imports: [ReactiveFormsModule, NavbarComponent, FooterComponent],
   templateUrl: './account.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './account.component.scss'
+  styleUrl: './account.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AccountComponent implements OnInit {
   readonly detailsForm = new FormGroup<Interfaces.AccountFormModel>({

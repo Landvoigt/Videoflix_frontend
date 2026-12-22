@@ -23,8 +23,8 @@ import { MazeTransitionComponent } from '../maze-transition/maze-transition.comp
   selector: 'app-series-detail',
   imports: [RouterLink, NavbarComponent, FooterComponent, MazeBackgroundComponent, MazeTransitionComponent],
   templateUrl: './series-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './series-detail.component.scss'
+  styleUrl: './series-detail.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SeriesDetailComponent implements OnInit {
   readonly formatDuration = formatDuration;

@@ -8,8 +8,8 @@ import * as Interfaces from '../interfaces';
   selector: 'app-series-card',
   imports: [RouterLink],
   templateUrl: './series-card.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './series-card.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'block min-w-0' }
 })
 export class SeriesCardComponent {

@@ -27,8 +27,8 @@ type Player = ReturnType<typeof videojs>;
   selector: 'app-watch',
   imports: [],
   templateUrl: './watch.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './watch.component.scss'
+  styleUrl: './watch.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class WatchComponent implements OnInit, OnDestroy {
   @ViewChild('player', { static: true }) playerRef!: ElementRef<HTMLVideoElement>;

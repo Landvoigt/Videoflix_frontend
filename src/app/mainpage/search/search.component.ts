@@ -11,8 +11,8 @@ import { search } from '../../utils/search';
   selector: 'app-search',
   imports: [VideoComponent, SeriesCardComponent, EmptyStateComponent],
   templateUrl: './search.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './search.component.scss'
+  styleUrl: './search.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class SearchComponent implements OnInit {
   private readonly videoService = inject(VideoService);

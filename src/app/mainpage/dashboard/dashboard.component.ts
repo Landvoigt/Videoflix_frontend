@@ -16,8 +16,8 @@ import * as Interfaces from '../../interfaces';
   selector: 'app-dashboard',
   imports: [HeroComponent, VideoRowComponent, EmptyStateComponent, MazeTransitionComponent],
   templateUrl: './dashboard.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './dashboard.component.scss'
+  styleUrl: './dashboard.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class DashboardComponent implements OnInit {
   readonly formatDuration = formatDuration;

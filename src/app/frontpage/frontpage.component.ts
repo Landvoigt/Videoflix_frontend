@@ -7,8 +7,8 @@ import { MazeBackgroundComponent } from '../maze-background/maze-background.comp
   selector: 'app-frontpage',
   imports: [RouterLink, MazeBackgroundComponent],
   templateUrl: './frontpage.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './frontpage.component.scss'
+  styleUrl: './frontpage.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FrontpageComponent implements OnInit {
   loading: boolean = true;

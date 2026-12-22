@@ -9,8 +9,8 @@ import * as Interfaces from '../interfaces';
   selector: 'app-video-row',
   imports: [VideoComponent, SeriesCardComponent],
   templateUrl: './video-row.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './video-row.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'block' }
 })
 export class VideoRowComponent implements AfterViewInit, OnDestroy {

@@ -1,7 +1,7 @@
 <!-- drifting maze, bigger than the page so its edge never shows; fades out towards the middle,
   softer with class `blurred`; with class `page` (behind whole pages) it fades out towards the footer instead -->
 <div class="absolute -inset-[100px] animate-maze-drift [mask-image:radial-gradient(ellipse_60%_55%_at_50%_50%,transparent_30%,black_85%)] motion-reduce:animate-none in-[.blurred]:blur-[1px] in-[.page]:[mask-image:linear-gradient(to_bottom,black,black_calc(100%_-_100px_-_11rem),transparent_calc(100%_-_100px_-_4rem))]" aria-hidden="true">
-  <canvas #maze class="absolute inset-0 size-full"></canvas>
+  <canvas #maze class="absolute inset-x-0 top-0 w-full"></canvas>
   <!-- light band that only shows on the walls (masked with the drawn maze) -->
-  <div #shine class="absolute inset-0 size-full animate-maze-shine bg-[linear-gradient(115deg,transparent_42%,rgba(233,213,255,0.95)_50%,transparent_58%)] bg-size-[300%_300%] bg-no-repeat [mask-size:100%_100%] motion-reduce:hidden"></div>
+  <div #shine class="absolute inset-x-0 top-0 w-full animate-maze-shine bg-[linear-gradient(115deg,transparent_42%,rgba(233,213,255,0.95)_50%,transparent_58%)] bg-size-[300%_300%] bg-no-repeat [mask-size:100%_100%] motion-reduce:hidden"></div>
 </div>
