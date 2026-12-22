@@ -11,6 +11,7 @@ import { NavigationService } from '../services/navigation.service';
 import { ProfileService } from '../services/profile.service';
 import { ProgressService } from '../services/progress.service';
 import { VolumeService } from '../services/volume.service';
+import { SettingsService } from '../services/settings.service';
 import { pageTitle } from '../services/title.strategy';
 import { episodeAfter, episodeLabel } from '../utils/episodes';
 import { formatDuration, formatResolution } from '../utils/format';
@@ -76,6 +77,7 @@ export class WatchComponent implements OnInit, OnDestroy {
   private readonly profileService = inject(ProfileService);
   private readonly progress = inject(ProgressService);
   private readonly volume = inject(VolumeService);
+  private readonly settings = inject(SettingsService);
   private readonly nav = inject(NavigationService);
 
   /** Loads the video of the address; also when it changes to the next episode. */
@@ -191,10 +193,10 @@ export class WatchComponent implements OnInit, OnDestroy {
     return player;
   }
 
-  /** Offers the next episode. */
+  /** Offers the next episode (unless turned off in the settings; the button in the overlay stays). */
   private onEnded(): void {
     this.saveProgress(true);
-    if (this.nextEpisode()) this.startCountdown();
+    if (this.nextEpisode() && this.settings.autoplayNext()) this.startCountdown();
   }
 
   private onError(): void {

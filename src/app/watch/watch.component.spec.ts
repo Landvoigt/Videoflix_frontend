@@ -8,6 +8,7 @@ import { environment } from '../../environments/environment';
 import { Profile } from '../models';
 import { ProfileService } from '../services/profile.service';
 import { VolumeService } from '../services/volume.service';
+import { SettingsService } from '../services/settings.service';
 import { WatchComponent } from './watch.component';
 
 const API = environment.API_BASE_URL;
@@ -119,6 +120,14 @@ describe('WatchComponent', () => {
         const next = new FakePlayer();
         TestBed.inject(VolumeService).connect(next as never);
         expect([next.level, next.isMuted]).toEqual([0.3, true]);
+    });
+
+    it('does not count down when autoplay is turned off', () => {
+        http.expectOne(progressOf('e1')).flush(null, { status: 404, statusText: 'Not Found' });
+        TestBed.inject(SettingsService).setAutoplayNext(false);
+        player.handlers['ended']();
+        expect(component.countdown()).toBeNull();
+        expect(component.nextEpisode()?.key).toBe('e2'); // the button in the overlay stays
     });
 
     it('stays when the countdown is cancelled', () => {

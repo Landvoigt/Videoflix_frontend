@@ -140,6 +140,17 @@ export class ProgressService {
     });
   }
 
+  /** Forgets every saved position of the selected profile ("continue watching" is empty afterwards). */
+  clearHistory(): Observable<void> {
+    const profileId = this.profileId;
+    if (!profileId) return of(undefined);
+    return this.rest.clearProgress(profileId).pipe(tap(() => {
+      if (this.profileId !== profileId) return;
+      this.continueWatching.set([]);
+      this.positions.set({});
+    }));
+  }
+
   /** Deletes these positions, emits them afterwards. */
   private deletePositions(profileId: number, saved: SavedPosition[]): Observable<SavedPosition[]> {
     if (!saved.length) return of(saved);

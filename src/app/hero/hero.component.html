@@ -48,6 +48,7 @@
       </div>
     </div>
 
+    @if (player()) {
     <button type="button" class="accent-glow absolute right-[50px] bottom-(--hero-bottom) z-100 flex justify-center items-center rounded-full p-2 border-2 border-textColorPrimary"
       (click)="player()?.toggleMute()" [attr.aria-label]="(player()?.muted() ?? true) ? 'Unmute' : 'Mute'">
       @if (player()?.muted() ?? true) {
@@ -62,5 +63,6 @@
         </svg>
       }
     </button>
+    }
   </div>
 </div>

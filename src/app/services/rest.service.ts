@@ -140,6 +140,10 @@ export class RestService {
   }
 
   /** DELETE position (counts as never watched). */
+  clearProgress(profileId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiBaseUrl}/profiles/${profileId}/progress/`);
+  }
+
   deleteProgress(profileId: number, videoKey: string): Observable<void> {
     return this.http.delete<void>(`${this.apiBaseUrl}/profiles/${profileId}/progress/${videoKey}/`);
   }

@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { SettingsService } from './settings.service';
+
 import * as Interfaces from '../interfaces';
 
 /** Position of the hovered tile on screen. */
@@ -29,6 +31,7 @@ export class TilePreviewService {
   readonly video = signal<Interfaces.Video | null>(null);
   readonly anchor = signal<TileAnchor | null>(null);
 
+  private readonly settings = inject(SettingsService);
   private openTimeout?: ReturnType<typeof setTimeout>;
   private closeTimeout?: ReturnType<typeof setTimeout>;
 
@@ -44,6 +47,7 @@ export class TilePreviewService {
   /** Pointer entered a tile: open its preview after `OPEN_DELAY`. */
   enterTile(video: Interfaces.Video, element: HTMLElement): void {
     if (window.matchMedia('(hover: none)').matches) return; // touch: tiles open the player directly
+    if (this.settings.tilePreview() === 'off') return;
     this.cancelClose();
     clearTimeout(this.openTimeout);
     this.openTimeout = setTimeout(() => {

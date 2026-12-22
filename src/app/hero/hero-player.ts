@@ -38,8 +38,9 @@ export class HeroPlayer {
   private readonly startVolume: number;
   private readonly fullVolume: number;
 
-  /** `chosenVolume`: volume the user chose in the player (0 to 1). */
-  constructor(element: HTMLVideoElement, src: string, chosenVolume: number) {
+  /** `chosenVolume`: volume the user chose in the player (0 to 1); `startMuted`: plays without sound until unmuted. */
+  constructor(element: HTMLVideoElement, src: string, chosenVolume: number, startMuted: boolean = false) {
+    this.mutedByUser = startMuted;
     this.startVolume = START_SHARE * chosenVolume;
     this.fullVolume = FULL_SHARE * chosenVolume;
     this.player = videojs(element, {

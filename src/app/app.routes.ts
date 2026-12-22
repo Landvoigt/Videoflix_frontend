@@ -18,6 +18,7 @@ import { SeriesComponent } from './mainpage/series/series.component';
 import { WatchlistComponent } from './mainpage/watchlist/watchlist.component';
 import { SearchComponent } from './mainpage/search/search.component';
 import { ErrorPageComponent } from './error-page/error-page.component';
+import { SettingsComponent } from './settings/settings.component';
 import { AuthService } from './services/auth.service';
 
 const loggedIn = () => inject(AuthService).canActivate();
@@ -50,6 +51,7 @@ export const routes: Routes = [
 
     { path: 'selection', title: 'Profiles', component: ProfilesComponent, canActivate: [loggedIn] },
     { path: 'account', title: 'Account', component: AccountComponent, canActivate: [loggedIn] },
+    { path: 'settings', title: 'Settings', component: SettingsComponent, canActivate: [loggedIn] },
     { path: 'series/:key', title: 'Series', component: SeriesDetailComponent, canActivate: [loggedIn] },
     { path: 'watch/:key', title: 'Player', component: WatchComponent, canActivate: [loggedIn] },
 

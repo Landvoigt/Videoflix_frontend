@@ -3,6 +3,7 @@ import { NavigationService } from '../services/navigation.service';
 import { TilePreviewService } from '../services/tile-preview.service';
 import { VideoService } from '../services/video.service';
 import { VolumeService } from '../services/volume.service';
+import { SettingsService } from '../services/settings.service';
 import { formatResolution } from '../utils/format';
 import { HeroPlayer } from './hero-player';
 
@@ -27,6 +28,7 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   private readonly nav = inject(NavigationService);
   private readonly tilePreview = inject(TilePreviewService);
   private readonly volume = inject(VolumeService);
+  private readonly settings = inject(SettingsService);
 
   constructor() {
     // a tile preview takes over the sound
@@ -36,7 +38,9 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.player.set(new HeroPlayer(this.videoElement.nativeElement, this.video.hls_url, this.volume.level));
+    const mode = this.settings.heroPreview();
+    if (mode === 'off') return; // only the picture
+    this.player.set(new HeroPlayer(this.videoElement.nativeElement, this.video.hls_url, this.volume.level, mode === 'muted'));
   }
 
   /** Other tab: the preview pauses. It goes on while the page is scrolled. */

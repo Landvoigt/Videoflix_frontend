@@ -4,6 +4,7 @@ import { TilePreviewService } from '../services/tile-preview.service';
 import { VideoService } from '../services/video.service';
 import { ProgressService } from '../services/progress.service';
 import { VolumeService } from '../services/volume.service';
+import { SettingsService } from '../services/settings.service';
 import { NavigationService } from '../services/navigation.service';
 import { episodeLabel } from '../utils/episodes';
 import { formatDuration, formatResolution } from '../utils/format';
@@ -35,6 +36,7 @@ export class TilePreviewComponent implements OnDestroy {
   readonly progress = inject(ProgressService);
   private readonly nav = inject(NavigationService);
   private readonly volume = inject(VolumeService);
+  private readonly settings = inject(SettingsService);
 
   private readonly mediaRef = viewChild<ElementRef<HTMLElement>>('media');
 
@@ -46,7 +48,7 @@ export class TilePreviewComponent implements OnDestroy {
   /** Title and description are shown instead of the video. */
   readonly infoOpen = signal(false);
 
-  /** User turned the sound on: next previews start with sound too. */
+  /** Previews start with sound (settings, or the user turned it on in the last one). */
   private wantsSound: boolean = false;
 
   /** Card size and position. */
@@ -58,6 +60,7 @@ export class TilePreviewComponent implements OnDestroy {
   private player?: Player;
 
   constructor() {
+    effect(() => this.wantsSound = this.settings.tilePreview() === 'sound');
     effect(() => {
       const video = this.preview.video();
       const media = this.mediaRef()?.nativeElement;

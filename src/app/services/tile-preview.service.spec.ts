@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Video } from '../interfaces';
 import { TilePreviewService } from './tile-preview.service';
+import { SettingsService } from './settings.service';
 
 @Component({ template: '' })
 class PageComponent { }
@@ -14,6 +15,7 @@ describe('TilePreviewService', () => {
 
     beforeEach(() => {
         vi.useFakeTimers();
+        localStorage.clear();
         vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList); // a device with a mouse
         document.body.append(tile);
         TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([{ path: '**', component: PageComponent }])] });
@@ -62,6 +64,12 @@ describe('TilePreviewService', () => {
         document.dispatchEvent(new Event('scroll'));
         expect(preview.video()).toBeNull();
         card.remove();
+    });
+
+    it('stays closed when previews are turned off', () => {
+        TestBed.inject(SettingsService).setTilePreview('off');
+        open();
+        expect(preview.video()).toBeNull();
     });
 
     it('does not open for a tile that is gone meanwhile', () => {

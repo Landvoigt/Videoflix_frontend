@@ -1,0 +1,88 @@
+<navbar></navbar>
+<div animate.enter="animate-fade-in" class="relative isolate flex-1 bg-linear-to-r from-default-from to-default-to px-4 pt-42 pb-12 lg:px-8">
+  <app-maze-background class="blurred page"></app-maze-background>
+
+  <div class="mx-auto w-full max-w-2xl rounded-[2rem] border border-white/10 bg-glass/45 px-5 pt-8 pb-6 shadow-[0_0_90px_rgb(116_0_194/0.25)] backdrop-blur-[14px] sm:px-10">
+    <div class="text-center">
+      <h2 class="text-3xl font-bold tracking-tight text-textColorPrimary sm:text-4xl">Settings</h2>
+      <p class="mt-2 text-textColorSecondary">These settings apply to all profiles on this device.</p>
+    </div>
+
+    <!-- Playback -->
+    <h3 class="mt-10 mb-2 text-sm font-semibold tracking-widest text-accentText uppercase">Playback</h3>
+    <div class="flex items-center justify-between gap-6 border-b border-white/10 py-4">
+      <div>
+        <p class="font-semibold text-textColorPrimary">Play the next episode automatically</p>
+        <p class="text-sm text-textColorSecondary">A countdown starts at the end of an episode.</p>
+      </div>
+      <ng-container [ngTemplateOutlet]="toggle" [ngTemplateOutletContext]="{ on: settings.autoplayNext(), set: settings.setAutoplayNext.bind(settings), label: 'Play the next episode automatically' }"></ng-container>
+    </div>
+
+    <!-- Previews -->
+    <h3 class="mt-8 mb-2 text-sm font-semibold tracking-widest text-accentText uppercase">Previews</h3>
+    <div class="flex items-center justify-between gap-6 border-b border-white/10 py-4 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+      <div>
+        <p class="font-semibold text-textColorPrimary">Big preview on the dashboard</p>
+        <p class="text-sm text-textColorSecondary">The film at the top of the dashboard.</p>
+      </div>
+      <ng-container [ngTemplateOutlet]="modes" [ngTemplateOutletContext]="{ value: settings.heroPreview(), set: settings.setHeroPreview.bind(settings), label: 'Big preview on the dashboard' }"></ng-container>
+    </div>
+    <div class="flex items-center justify-between gap-6 border-b border-white/10 py-4 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+      <div>
+        <p class="font-semibold text-textColorPrimary">Previews on the tiles</p>
+        <p class="text-sm text-textColorSecondary">The small player when you rest on a film.</p>
+      </div>
+      <ng-container [ngTemplateOutlet]="modes" [ngTemplateOutletContext]="{ value: settings.tilePreview(), set: settings.setTilePreview.bind(settings), label: 'Previews on the tiles' }"></ng-container>
+    </div>
+
+    <!-- Appearance -->
+    <h3 class="mt-8 mb-2 text-sm font-semibold tracking-widest text-accentText uppercase">Appearance</h3>
+    <div class="flex items-center justify-between gap-6 border-b border-white/10 py-4">
+      <div>
+        <p class="font-semibold text-textColorPrimary">Animated background</p>
+        <p class="text-sm text-textColorSecondary">The maze drifts and shimmers. Off saves battery.</p>
+      </div>
+      <ng-container [ngTemplateOutlet]="toggle" [ngTemplateOutletContext]="{ on: settings.backgroundMotion(), set: settings.setBackgroundMotion.bind(settings), label: 'Animated background' }"></ng-container>
+    </div>
+
+    <!-- Profile -->
+    <h3 class="mt-8 mb-2 text-sm font-semibold tracking-widest text-accentText uppercase">Profile{{ profile() ? ' · ' + profile()!.name : '' }}</h3>
+    <div class="flex items-center justify-between gap-6 py-4 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+      <div>
+        <p class="font-semibold text-textColorPrimary">Clear watch history</p>
+        <p class="text-sm text-textColorSecondary">Empties “Continue watching” and forgets where you stopped. The watchlist stays.</p>
+      </div>
+      @if (!confirmClear()) {
+        <button type="button" (click)="confirmClear.set(true)" [disabled]="!profile()"
+          class="h-10 shrink-0 rounded-full border border-danger/45 bg-danger/10 px-5 font-semibold whitespace-nowrap text-danger hover:border-danger hover:bg-danger/85 hover:text-white disabled:opacity-50">Clear</button>
+      } @else {
+        <div class="flex shrink-0 gap-2" animate.enter="animate-fade-in">
+          <button type="button" (click)="confirmClear.set(false)" [disabled]="clearing()" class="glass-button h-10 rounded-full px-5 font-semibold">Cancel</button>
+          <button type="button" (click)="clearHistory()" [disabled]="clearing()"
+            class="h-10 rounded-full bg-[#cf3945] px-5 font-semibold whitespace-nowrap text-white shadow-[0_0_22px_rgb(207_57_69/0.5)] hover:bg-[#e5525e] disabled:opacity-60">Clear for good</button>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+<footer></footer>
+
+<!-- on/off switch -->
+<ng-template #toggle let-on="on" let-set="set" let-label="label">
+  <button type="button" role="switch" [attr.aria-checked]="on" [attr.aria-label]="label" (click)="set(!on)"
+    class="relative h-7 w-12 shrink-0 rounded-full border transition-colors duration-200"
+    [class]="on ? 'border-transparent bg-linear-135 from-accentColor to-accentColorHover shadow-[0_0_14px_rgb(170_66_240/0.55)]' : 'border-white/25 bg-white/10'">
+    <span class="absolute top-0.5 left-0.5 size-5.5 rounded-full bg-white shadow transition-transform duration-200" [class.translate-x-5]="on"></span>
+  </button>
+</ng-template>
+
+<!-- with sound / muted / off -->
+<ng-template #modes let-value="value" let-set="set" let-label="label">
+  <div class="flex shrink-0 gap-1 rounded-full border border-white/15 bg-white/5 p-1" role="radiogroup" [attr.aria-label]="label">
+    @for (option of previewModes; track option.mode) {
+      <button type="button" role="radio" [attr.aria-checked]="value === option.mode" (click)="set(option.mode)"
+        class="rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap"
+        [class]="value === option.mode ? 'accent-glow' : 'text-textColorSecondary hover:bg-white/10 hover:text-white'">{{ option.label }}</button>
+    }
+  </div>
+</ng-template>

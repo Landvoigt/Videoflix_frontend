@@ -9,6 +9,4 @@ import { TilePreviewComponent } from './tile-preview/tile-preview.component';
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.Eager
 })
-export class App {
-
-}
+export class App { }
